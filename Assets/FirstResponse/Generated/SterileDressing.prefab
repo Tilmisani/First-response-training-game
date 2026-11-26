@@ -84,6 +84,7 @@ MonoBehaviour:
   cue: {fileID: 7641381117321258589}
   pickup: {fileID: 8889480984912680096}
   water: {fileID: 0}
+  waterStream: {fileID: 0}
 --- !u!82 &7641381117321258589
 AudioSource:
   m_ObjectHideFlags: 0

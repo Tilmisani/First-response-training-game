@@ -16,6 +16,7 @@ namespace FirstResponse
             actor.animator.runtimeAnimatorController = poses;
             actor.animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             actor.sound = Spatial(person, 5);
+            if (index == 0) actor.coolingAngle = -50;
             var rig = Node(person, "Rig", Vector3.zero);
             actor.rig = rig;
             var skin = Mat("Skin " + index, new[] { 0xd49d75, 0x935f46, 0xbc815b, 0xa47053, 0xc8936a }[index]);
@@ -52,11 +53,16 @@ namespace FirstResponse
                 Ellipsoid(elbow, "Forearm", Spot(0, -.116f, 0), Size(.105f, .26f, .11f), skin);
                 Ellipsoid(elbow, "Hand", Spot(0, -.26f, 0), Size(.085f, .135f, .09f), skin);
                 if (s > 0 && index < 2)
+                {
                     Ellipsoid(elbow, "Injury cue", Spot(0, -.115f, -.048f), Size(.067f, .11f, .022f), ruby);
+                    actor.dressing = EllipsoidTransform(elbow, "Applied dressing", Spot(0, -.115f, -.029f), Size(.113f, .135f, .105f), paper);
+                    actor.dressing.gameObject.SetActive(false);
+                }
                 var hip = Node(rig, side + "Leg", Spot(.108f * s, .89f, 0));
-                Ellipsoid(hip, "Trouser thigh", Spot(0, -.20f, 0), Size(.18f, .48f, .185f), pants);
+                Ellipsoid(hip, "Trouser thigh", Spot(0, -.20f, 0), Size(.184f, .515f, .188f), pants);
                 var knee = Node(hip, "Knee", Spot(0, -.44f, 0));
-                Ellipsoid(knee, "Trouser calf", Spot(0, -.20f, .01f), Size(.135f, .43f, .145f), pants);
+                Ellipsoid(knee, "Knee fabric", Spot(0, -.012f, .003f), Size(.145f, .17f, .152f), pants);
+                Ellipsoid(knee, "Trouser calf", Spot(0, -.20f, .01f), Size(.140f, .457f, .146f), pants);
                 Ellipsoid(knee, "Shoe", Spot(0, -.405f, -.067f), Size(.149f, .113f, .266f), dark);
             }
 
@@ -81,17 +87,22 @@ namespace FirstResponse
             return t;
         }
 
-        static void Ellipsoid(Transform parent, string name, Vector3 pos, Vector3 scale, Material material)
+        static Transform EllipsoidTransform(Transform parent, string name, Vector3 pos, Vector3 scale, Material material)
             => Shape(parent, name, pos, scale, material, PrimitiveType.Sphere);
+        static void Ellipsoid(Transform parent, string name, Vector3 pos, Vector3 scale, Material material)
+            => EllipsoidTransform(parent, name, pos, scale, material);
 
         static RuntimeAnimatorController BuildAnimator()
         {
             string path = Generated + "/Casualty.controller";
-            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(path)) AssetDatabase.DeleteAsset(path);
-            var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
+            if (!controller) controller = AnimatorController.CreateAnimatorControllerAtPath(path);
+            var machine = controller.layers[0].stateMachine;
+            foreach (var transition in machine.anyStateTransitions) machine.RemoveAnyStateTransition(transition);
+            foreach (var child in machine.states) machine.RemoveState(child.state);
+            while (controller.parameters.Length > 0) controller.RemoveParameter(0);
             controller.AddParameter("Pose", AnimatorControllerParameterType.Int);
             controller.AddParameter("Intervention", AnimatorControllerParameterType.Trigger);
-            var machine = controller.layers[0].stateMachine;
             foreach (CasualtyPose pose in Enum.GetValues(typeof(CasualtyPose)))
             {
                 var state = machine.AddState(pose.ToString());
@@ -161,14 +172,18 @@ namespace FirstResponse
             bool choke = pose == CasualtyPose.Choking;
             bool treat = pose == CasualtyPose.Treatment;
             float breath = pose is CasualtyPose.Breathing or CasualtyPose.Recovery ? 1.7f : lying ? 0f : 2.4f;
-            euler(clip, "Rig", new Vector3(lying ? 90 : 0, side ? -68 : 0, side ? 6 : 0), 0, duration);
+            var body = Quaternion.AngleAxis(lying ? 90 : 0, Vector3.right);
+            if (side) body = Quaternion.AngleAxis(-68, Vector3.forward) * body;
+            euler(clip, "Rig", body.eulerAngles, 0, duration);
+            AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve("Rig", typeof(Transform), "m_LocalPosition.y"),
+                AnimationCurve.Constant(0, duration, side ? .03f : 0));
             euler(clip, "Rig/Torso", new Vector3(choke ? -9 : injured ? -5 : 0, 0, injured ? 5 : 0),
                 gesture ? (choke ? -12 : 7) : breath, duration);
             euler(clip, "Rig/Torso/Head", new Vector3(choke ? -12 : injured ? -13 : 1, side ? -16 : 0, injured ? -7 : 0), lying ? 0 : 2, duration);
-            euler(clip, "Rig/Torso/LArm", new Vector3(choke ? 48 : injured ? 33 : treat ? 62 : side ? 30 : 3, -4, side ? -73 : -8), 0, duration);
-            euler(clip, "Rig/Torso/RArm", new Vector3(choke ? 55 : injured ? 47 : treat ? 64 : side ? 39 : 3, 5, side ? 63 : 8), 0, duration);
-            euler(clip, "Rig/Torso/LArm/Elbow", new Vector3(choke ? 119 : injured ? 98 : treat ? 11 : side ? 62 : 8, injured ? 34 : 8, 0), choke ? 6 : 0, duration);
-            euler(clip, "Rig/Torso/RArm/Elbow", new Vector3(choke ? 111 : injured ? 82 : treat ? 15 : side ? 43 : 8, injured ? -23 : 0, 0), choke ? 5 : 0, duration);
+            euler(clip, "Rig/Torso/LArm", new Vector3(choke ? 48 : injured ? 33 : treat ? 55 : side ? 39 : 3, -4, side ? 39 : -8), 0, duration);
+            euler(clip, "Rig/Torso/RArm", new Vector3(choke ? 55 : injured ? 47 : treat ? 66 : side ? 24 : 3, 5, side ? -28 : 8), 0, duration);
+            euler(clip, "Rig/Torso/LArm/Elbow", new Vector3(choke ? 119 : injured ? 98 : treat ? 11 : side ? 72 : 8, injured ? 34 : 8, 0), choke ? 6 : 0, duration);
+            euler(clip, "Rig/Torso/RArm/Elbow", new Vector3(choke ? 111 : injured ? 82 : treat ? 15 : side ? 54 : 8, injured ? -23 : 0, 0), choke ? 5 : 0, duration);
             euler(clip, "Rig/LLeg", new Vector3(side ? 42 : 0, 0, -3), 0, duration);
             euler(clip, "Rig/RLeg", new Vector3(side ? -18 : 0, 0, 3), 0, duration);
             euler(clip, "Rig/LLeg/Knee", new Vector3(side ? -56 : 0, 0, 0), 0, duration);

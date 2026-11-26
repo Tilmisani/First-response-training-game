@@ -34,12 +34,24 @@ namespace FirstResponse
             pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * sensitivity, -77, 77);
             eyes.transform.localRotation = Quaternion.Euler(pitch, 0, 0);
             var move = Vector3.ClampMagnitude(new Vector3(Input.GetAxisRaw("Horizontal"), 0, Input.GetAxisRaw("Vertical")), 1);
-            fall = motor.isGrounded && fall < 0 ? -2f : fall - 20f * Time.deltaTime;
-            motor.Move((transform.TransformDirection(move) * 3.5f + Vector3.up * fall) * Time.deltaTime);
+            Move(move, Time.deltaTime);
+            RefreshFocus();
+        }
+
+        internal void Move(Vector3 move, float seconds)
+        {
+            fall = motor.isGrounded && fall < 0 ? -2f : fall - 20f * seconds;
+            motor.Move((transform.TransformDirection(move) * 3.5f + Vector3.up * fall) * seconds);
+        }
+
+        internal void RefreshFocus() => SetFocus(FindStation());
+
+        internal Station FindStation()
+        {
             Station station = null;
             if (Physics.Raycast(eyes.transform.position, eyes.transform.forward, out var hit, 3.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 station = hit.collider.GetComponentInParent<Station>();
-            SetFocus(station);
+            return station;
         }
 
         void SetFocus(Station station)
@@ -78,6 +90,7 @@ namespace FirstResponse
             carrying.pickup.position = rest;
             carrying.pickup.rotation = restRotation;
             carrying.pickup.detectCollisions = true;
+            carrying.pickup.isKinematic = false;
             carrying = null;
         }
     }

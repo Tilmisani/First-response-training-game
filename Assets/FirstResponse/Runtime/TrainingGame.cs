@@ -14,11 +14,13 @@ namespace FirstResponse
         public CasualtyActor[] casualties;
         public Station[] doors;
         public Station faucet;
+        public Station chokingCpr;
         public Transform aedHome;
         public Transform aedBesideCasualty;
         public Station aedTrainer;
         public AudioSource[] ambience;
         public LocalSign[] signs;
+        public Renderer stoveLight;
 
         public TrainingProgress Data { get; private set; }
         public Localization Text { get; private set; }
@@ -32,10 +34,12 @@ namespace FirstResponse
         public float HoldFraction { get; private set; }
         public CompressionRhythm Rhythm { get; private set; }
         public float RhythmTime { get; private set; }
+        public float BeatFraction => Mathf.Clamp01((nextBeat - RhythmTime) * 110f / 60f);
         public float AnalysisRemaining => Mathf.Max(0, analysisEnd - Time.time);
         public bool InRoom => Attempt != null;
         public int Room => Attempt?.Room ?? -1;
         Station holding;
+        bool verifying;
         Station rhythmStation;
         float analysisEnd;
         float nextBeat;
@@ -51,6 +55,13 @@ namespace FirstResponse
             AudioListener.volume = Data.volume;
             ReturnHub();
             SetMode(Data.language == "" ? ScreenMode.Language : ScreenMode.Menu);
+            string output = StandaloneVerification.OutputDirectory;
+            if (output != null)
+            {
+                verifying = true;
+                Application.runInBackground = true;
+                StandaloneVerification.Begin(this, output);
+            }
         }
 
         public void SetMode(ScreenMode mode)
@@ -90,6 +101,7 @@ namespace FirstResponse
 
         public void Back()
         {
+            if (Mode == ScreenMode.Settings) Data.Save();
             SetMode(Mode switch
             {
                 ScreenMode.Settings => settingsBack,
@@ -138,7 +150,8 @@ namespace FirstResponse
         {
             if (!Data.Unlocked(room)) { Feedback = "locked"; return; }
             player.Warp(roomSpawns[room]);
-            Attempt = new Attempt(room);
+            Attempt = new Attempt(room, room == 2 && Data.attempts[2] % 2 == 1);
+            chokingCpr.gameObject.SetActive(false);
             casualties[room].SetPads(false, false);
             if (room == 4)
             {
@@ -146,6 +159,7 @@ namespace FirstResponse
                 aedTrainer.GetComponent<AedTrainer>().SetPhase(AedPhase.AwaitingDevice);
             }
             faucet.SetWater(false);
+            if (room == 0) stoveLight.enabled = true;
             StartAmbience(room + 1);
             Feedback = "intro" + room;
             Subtitle = null;
@@ -183,6 +197,7 @@ namespace FirstResponse
             }
 
             if (Mode == ScreenMode.Rhythm) { TickRhythm(); return; }
+            if (verifying) return;
             if (Mode == ScreenMode.Objectives && Input.GetKeyDown(KeyCode.Tab)) { Back(); return; }
             if (Mode == ScreenMode.Handbook && Input.GetKeyDown(KeyCode.F)) { Back(); return; }
             if (Mode != ScreenMode.Play) return;
@@ -195,15 +210,15 @@ namespace FirstResponse
             if (!target) { holding = null; HoldFraction = 0; return; }
             if (target.kind == StationKind.Hold)
             {
-                TickHold(target);
+                TickHold(target, Input.GetMouseButton(0), Time.deltaTime);
                 return;
             }
             if (Input.GetKeyDown(KeyCode.E) || Input.GetMouseButtonDown(0)) Interact(target);
         }
 
-        void TickHold(Station target)
+        internal void TickHold(Station target, bool pressed, float elapsed)
         {
-            if (!Input.GetMouseButton(0) || Attempt.Has(target.key))
+            if (!pressed || Attempt.Has(target.key))
             {
                 holding = null;
                 HoldFraction = 0;
@@ -212,7 +227,7 @@ namespace FirstResponse
             string blocked = Attempt.Block(target.key);
             if (blocked != null) { Feedback = blocked; return; }
             if (holding != target) { holding = target; HoldFraction = 0; target.Play(1); }
-            HoldFraction += Time.deltaTime / target.seconds;
+            HoldFraction += elapsed / target.seconds;
             if (HoldFraction >= 1)
             {
                 Act(target.key, target);
@@ -221,7 +236,7 @@ namespace FirstResponse
             }
         }
 
-        void Interact(Station target)
+        internal void Interact(Station target)
         {
             switch (target.kind)
             {
@@ -230,6 +245,10 @@ namespace FirstResponse
                     else Feedback = "locked";
                     return;
                 case StationKind.Exit: ReturnHub(); return;
+                case StationKind.Report:
+                    if (Data.Complete) SetMode(ScreenMode.Results);
+                    else SetMode(ScreenMode.Levels);
+                    return;
                 case StationKind.Choice:
                     Choice = target;
                     if (target.key == "inspect")
@@ -263,6 +282,11 @@ namespace FirstResponse
             bool already = Attempt.Has(key);
             var phase = Attempt.Aed;
             Feedback = Attempt.Act(key);
+            if (key == "thrust" && Attempt.ChokingUnresponsive)
+            {
+                chokingCpr.gameObject.SetActive(true);
+                Subtitle = "chokingCollapse";
+            }
             if (Feedback.StartsWith("need.", StringComparison.Ordinal)) return;
             if (key == "breathing")
             {
@@ -271,10 +295,15 @@ namespace FirstResponse
             }
             if (key == "airway") Subtitle = "chokeSay";
             if (Feedback == "ok.clear") Subtitle = "clearSay";
+            if (key == "stove") stoveLight.enabled = false;
             if (key == "faucet" && !already) faucet.SetWater(true);
             else if (station) station.Play(key == "aed" ? 4 : 1);
             if (key == "cool") faucet.SetWater(false);
-            if (key == "cover" || key == "pressure") player.RestoreEquipment();
+            if (key == "cover" || key == "pressure")
+            {
+                player.RestoreEquipment();
+                Attempt.Equipment = null;
+            }
             if (key == "padA" || key == "padB")
                 casualties[Room].SetPads(Attempt.Has("padA"), Attempt.Has("padB"));
             if (key is "blow" or "thrust") casualties[Room].Impact();
@@ -289,7 +318,7 @@ namespace FirstResponse
 
         void StartRhythm(Station station)
         {
-            string blocked = Attempt.Block("cpr");
+            string blocked = Attempt.Block(station.key);
             if (blocked != null) { Feedback = blocked; return; }
             rhythmStation = station;
             Rhythm = new CompressionRhythm();
@@ -306,11 +335,16 @@ namespace FirstResponse
                 rhythmStation.Play(4);
                 nextBeat = RhythmTime + 60f / 110;
             }
-            if (!Input.GetKeyDown(KeyCode.Space) && !Input.GetMouseButtonDown(0)) return;
-            Rhythm.Tap(RhythmTime);
+            if (verifying || (!Input.GetKeyDown(KeyCode.Space) && !Input.GetMouseButtonDown(0))) return;
+            ApplyCompression(RhythmTime);
+        }
+
+        internal void ApplyCompression(float timestamp)
+        {
+            Rhythm.Tap(timestamp);
             casualties[Room].Impact();
             if (Rhythm.OnTarget < (Attempt.Aed == AedPhase.Resume ? 7 : 9)) return;
-            Act("cpr", rhythmStation);
+            Act(rhythmStation.key, rhythmStation);
             SetMode(ScreenMode.Play);
         }
     }

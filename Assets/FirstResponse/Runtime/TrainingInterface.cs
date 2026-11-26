@@ -15,20 +15,23 @@ namespace FirstResponse
         static readonly Color White = new(.94f, .98f, .99f);
         TrainingGame game;
         GUIStyle label, button, flow;
+        ArabicGlyphRenderer arabic;
         Texture2D normal, hovered, selected;
         int bookIndex;
-        bool settingsDirty;
         bool Ar => game.Text.Arabic;
 
         void Awake() => game = GetComponent<TrainingGame>();
 
         void Init()
         {
+            arabic = new ArabicGlyphRenderer();
             normal = Swatch(Slate);
             hovered = Swatch(new Color(.15f, .34f, .37f));
             selected = Swatch(new Color(.12f, .32f, .32f));
             label = new GUIStyle(GUI.skin.label) { font = game.LocalFont, richText = false, padding = new RectOffset() };
             flow = new GUIStyle(label);
+            foreach (int size in new[] { 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 33, 34, 56 })
+                game.LocalFont.RequestCharactersInTexture("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", size);
             button = new GUIStyle(GUI.skin.button) { font = game.LocalFont, padding = new RectOffset(17, 17, 0, 0), fontSize = 20 };
             button.normal.background = normal;
             button.hover.background = hovered;
@@ -86,15 +89,29 @@ namespace FirstResponse
             style.normal.textColor = color;
             style.wordWrap = wrap && !Ar;
             style.alignment = center ? TextAnchor.MiddleCenter : Ar ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
-            GUI.Label(r, wrap ? game.Text.Wrap(value, style, r.width - 6) : game.Text.Visual(value), style);
+            if (Ar)
+            {
+                string visual = wrap ? game.Text.Wrap(value, line => arabic.Measure(line, size), r.width - 6) : game.Text.Visual(value);
+                arabic.Draw(r, visual, size, color, center, center);
+            }
+            else GUI.Label(r, value, style);
         }
 
         bool Button(Rect r, string key, bool enabled = true)
         {
             button.alignment = Ar ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
             GUI.enabled = enabled;
-            bool pressed = GUI.Button(r, game.Text.Visual(T(key)), button);
+            bool pressed = GUI.Button(r, Ar ? "" : T(key), button);
+            if (Ar) arabic.Draw(new Rect(r.x + 16, r.y, r.width - 32, r.height),
+                game.Text.Visual(T(key)), button.fontSize, enabled ? White : Quiet, false, true);
             GUI.enabled = true;
+            return pressed;
+        }
+
+        bool ArabicOption(Rect r)
+        {
+            bool pressed = GUI.Button(r, "", button);
+            arabic.Draw(r, ArabicDisplay.Reorder("العربية"), button.fontSize, White, true, true);
             return pressed;
         }
 
@@ -125,19 +142,21 @@ namespace FirstResponse
         void BackButton()
         {
             if (Button(Mirror(new Rect(326, 588, 170, 44)), "back"))
-            {
-                if (settingsDirty) { game.Data.Save(); settingsDirty = false; }
                 game.Back();
-            }
         }
 
         void Language()
         {
             Frame("select");
-            Text(new Rect(326, 196, 628, 68), ArabicDisplay.Reorder("اختر لغتك"), 28, Teal);
+            game.Text.Arabic = true;
+            Text(new Rect(326, 196, 628, 68), T("select"), 28, Teal);
+            game.Text.Arabic = false;
             if (Button(new Rect(326, 286, 294, 68), "English")) game.Language(false);
-            if (GUI.Button(new Rect(660, 286, 294, 68), ArabicDisplay.Reorder("العربية"), button)) game.Language(true);
-            Text(new Rect(326, 399, 628, 119), T("disclaimer"), 19, Quiet, true);
+            if (ArabicOption(new Rect(660, 286, 294, 68))) game.Language(true);
+            Text(new Rect(326, 388, 628, 108), T("disclaimer"), 18, Quiet, true);
+            game.Text.Arabic = true;
+            Text(new Rect(326, 504, 628, 119), T("disclaimer"), 18, Quiet, true);
+            game.Text.Arabic = game.Data.language == "ar";
         }
 
         void Menu()
@@ -206,7 +225,7 @@ namespace FirstResponse
             Frame("settings");
             Text(new Rect(326, 189, 628, 40), T("language"), 22, White);
             if (Button(new Rect(326, 232, 291, 49), "English")) game.Language(false);
-            if (GUI.Button(new Rect(663, 232, 291, 49), ArabicDisplay.Reorder("العربية"), button)) game.Language(true);
+            if (ArabicOption(new Rect(663, 232, 291, 49))) game.Language(true);
             Slider("volume", 315, game.Data.volume, 0, 1, game.SetVolume);
             Slider("sensitivity", 401, game.Data.sensitivity, .4f, 5, value => game.Data.sensitivity = value);
             if (Button(new Rect(326, 497, 628, 48), "reset")) game.SetMode(ScreenMode.Confirm);
@@ -219,7 +238,6 @@ namespace FirstResponse
             float result = GUI.HorizontalSlider(new Rect(329, y + 42, 623, 30), value, Ar ? high : low, Ar ? low : high);
             if (Mathf.Approximately(result, value)) return;
             change(result);
-            settingsDirty = true;
         }
 
         void Confirm()
@@ -260,23 +278,25 @@ namespace FirstResponse
             Frame("choices");
             string[] choices = game.Choice.choices;
             Text(new Rect(326, 188, 628, 70), T(game.Subtitle ?? game.Choice.key), 21, Teal, true);
+            button.fontSize = 17;
             for (int i = 0; i < choices.Length; i++)
                 if (Button(Mirror(new Rect(326 + i % 2 * 319, 284 + i / 2 * 60, 305, 49)), choices[i].TrimStart('!')))
                     game.Choose(choices[i]);
+            button.fontSize = 20;
             BackButton();
         }
 
         void Rhythm()
         {
-            Frame("cpr");
+            Frame(game.Room == 2 ? "chokeCpr" : "cpr");
             var rhythm = game.Rhythm;
             float rate = rhythm.Rate;
             Text(new Rect(326, 198, 628, 48), T("rhythm"), 25, Teal, true);
-            Meter(new Rect(326, 267, 628, 11), 1 - Mathf.Repeat(game.RhythmTime, 60f / 110) / (60f / 110));
+            Meter(new Rect(326, 267, 628, 11), game.BeatFraction);
             Text(new Rect(326, 316, 628, 65), (rate > 0 ? Mathf.RoundToInt(rate).ToString() : "—") + "   " + T("rate"), 34, White);
             string indicator = rate == 0 ? "rhythm" : rate < 100 ? "slow" : rate > 120 ? "fast" : "target";
             Text(new Rect(326, 391, 628, 50), T(indicator), 22, Teal, true);
-            Text(new Rect(326, 462, 628, 108), T("rhythmInfo"), 19, Quiet, true);
+            Text(new Rect(326, 462, 628, 108), T(game.Room == 2 ? "chokeRhythmInfo" : "rhythmInfo"), 19, Quiet, true);
             BackButton();
         }
 
@@ -299,11 +319,11 @@ namespace FirstResponse
                     Text(Mirror(new Rect(826, y, 126, 40)), game.Data.best[i] + "%", 21, Teal);
                 }
                 Text(new Rect(326, 414, 628, 48), T("overall") + "  " + Mathf.RoundToInt((float)game.Data.best.Average()) + "%", 25, Teal);
-                Text(new Rect(326, 475, 628, 86), T("disclaimer"), 18, Quiet, true);
+                Text(new Rect(326, 471, 628, 105), T("takeaway"), 18, Quiet, true);
             }
-            if (Button(Mirror(new Rect(326, 588, 300, 44)), "hub")) game.ReturnHub();
-            if (game.InRoom && Button(Mirror(new Rect(654, 588, 300, 44)), "replay")) game.Enter(game.Room);
-            else if (!game.InRoom && Button(Mirror(new Rect(654, 588, 300, 44)), "handbook")) game.OpenHandbook();
+            if (Button(Mirror(new Rect(326, 588, 195, 44)), "hub")) game.ReturnHub();
+            if (game.InRoom && Button(Mirror(new Rect(536, 588, 195, 44)), "replay")) game.Enter(game.Room);
+            if (Button(Mirror(new Rect(746, 588, 208, 44)), "handbook")) game.OpenHandbook();
         }
 
         void Hud()

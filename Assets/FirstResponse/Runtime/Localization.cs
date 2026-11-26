@@ -36,7 +36,7 @@ namespace FirstResponse
             return result;
         }
 
-        public string Wrap(string logical, GUIStyle style, float width)
+        public string Wrap(string logical, Func<string, float> widthOf, float width)
         {
             if (!Arabic) return logical;
             var lines = new List<string>();
@@ -46,7 +46,7 @@ namespace FirstResponse
                 foreach (string word in paragraph.Split(' '))
                 {
                     string next = line.Length == 0 ? word : line + " " + word;
-                    if (line.Length > 0 && style.CalcSize(new GUIContent(Visual(next))).x > width)
+                    if (line.Length > 0 && widthOf(Visual(next)) > width)
                     {
                         lines.Add(Visual(line));
                         line = word;

@@ -19,7 +19,7 @@ namespace FirstResponse
 
         public bool Unlocked(int room) => room >= 0 && room < 5 && (room == 0 || finished[room - 1]);
         public bool Complete => Array.TrueForAll(finished, value => value);
-        static string Pathname => Path.Combine(Application.persistentDataPath, "training.json");
+        static string Pathname => Path.Combine(StandaloneVerification.OutputDirectory ?? Application.persistentDataPath, "training.json");
 
         public static TrainingProgress Load()
         {
@@ -48,7 +48,7 @@ namespace FirstResponse
         {
             try
             {
-                Directory.CreateDirectory(Application.persistentDataPath);
+                Directory.CreateDirectory(Path.GetDirectoryName(Pathname));
                 string temporary = Pathname + ".tmp";
                 File.WriteAllText(temporary, JsonUtility.ToJson(this, true));
                 if (File.Exists(Pathname)) File.Replace(temporary, Pathname, null);

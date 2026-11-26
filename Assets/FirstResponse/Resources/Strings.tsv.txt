@@ -190,3 +190,9 @@ arrestSay	Brief gasps. No normal breathing.	شهقات قصيرة. لا يوجد
 exitRoom	Return to the training hub	العودة إلى مركز التدريب
 hubInfo	Approach an entrance and press E. Completed rooms can be replayed.	اقترب من مدخل الغرفة واضغط E. يمكنك إعادة الغرف المكتملة.
 choices	Assessment and treatment options	خيارات التقييم والعلاج
+chokeCpr	Start CPR with chest compressions	ابدأ الإنعاش بالضغطات الصدرية
+chokingCollapse	The adult is now unresponsive.	المصاب الآن لا يستجيب.
+need.chokeCpr	Stop back blows and thrusts. Call for emergency help and start CPR with compressions.	أوقف الضربات والضغطات البطنية. اتصل بالطوارئ وابدأ الإنعاش بالضغطات الصدرية.
+chokeRhythmInfo	Follow dispatcher guidance. Start with compressions and look for a visible object before giving breaths if trained. Input measures timing only.	اتبع تعليمات الطوارئ. ابدأ بالضغطات وتحقق من وجود جسم مرئي قبل إعطاء النفخات إذا كنت مدربًا. يقيس الإدخال التوقيت فقط.
+ok.chokeCpr	Continue CPR and follow dispatcher instructions until responders take over.	واصل الإنعاش واتبع تعليمات الطوارئ حتى يتولى المسعفون الرعاية.
+takeaway	All five rooms complete. Keep monitoring after treatment, and hand over promptly when responders arrive.	اكتملت الغرف الخمس. واصل المراقبة بعد التدخل، وسلّم المصاب للمسعفين عند وصولهم.

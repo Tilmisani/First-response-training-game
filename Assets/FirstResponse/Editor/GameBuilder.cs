@@ -107,6 +107,7 @@ namespace FirstResponse
                 var game = scene.GetRootGameObjects().Select(x => x.GetComponent<TrainingGame>()).Single(x => x);
                 var loc = new Localization(Resources.Load<TextAsset>("Strings.tsv"));
                 Require(Resources.Load<Font>("NotoSansArabic"), "Noto font");
+                Require(Resources.Load<TextAsset>("ArabicGlyphMetrics") && Resources.Load<TextAsset>("ArabicGlyphs"), "Arabic font atlas");
                 Require(game.player && game.player.eyes && game.player.GetComponent<CharacterController>(), "player rig");
                 Require(game.roomSpawns.Length == 5 && game.casualties.Length == 5 && game.doors.Length == 5 && game.ambience.Length == 6, "room binding");
                 Require(game.faucet.water && game.aedTrainer.GetComponent<AedTrainer>(), "water or AED binding");
@@ -116,7 +117,7 @@ namespace FirstResponse
                     Require(PrefabUtility.IsPartOfPrefabInstance(door) && door.movingDoor && door.GetComponents<Collider>().Any(c => c.isTrigger), "door prefab");
                 foreach (var casualty in game.casualties)
                     Require(casualty.animator && casualty.animator.runtimeAnimatorController && casualty.sound.spatialBlend == 1, "casualty setup");
-                foreach (var station in game.GetComponentsInChildren<Station>())
+                foreach (var station in game.GetComponentsInChildren<Station>(true))
                 {
                     Require(station.GetComponentInChildren<Collider>(), "station collider " + station.key);
                     Require(station.cue && station.cue.spatialBlend == 1, "station audio " + station.key);
@@ -328,4 +329,5 @@ namespace FirstResponse
         }
     }
 }
+
 

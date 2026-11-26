@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace FirstResponse
 {
-    public enum StationKind { Action, Choice, Supply, Hold, Door, Exit, Rhythm, Aed }
+    public enum StationKind { Action, Choice, Supply, Hold, Door, Exit, Rhythm, Aed, Report }
 
     public sealed class Station : MonoBehaviour
     {
@@ -17,6 +17,7 @@ namespace FirstResponse
         public AudioSource cue;
         public Rigidbody pickup;
         public ParticleSystem water;
+        public LineRenderer waterStream;
         bool open;
         float opening;
 
@@ -38,6 +39,12 @@ namespace FirstResponse
 
         void Update()
         {
+            if (waterStream && waterStream.enabled)
+            {
+                float time = Time.time * 24;
+                waterStream.SetPosition(1, new Vector3(Mathf.Sin(time) * .006f, -.12f, 0));
+                waterStream.SetPosition(2, new Vector3(Mathf.Sin(time + 1.5f) * .008f, -.25f, -.006f));
+            }
             if (!movingDoor) return;
             opening = Mathf.MoveTowards(opening, open ? 1 : 0, Time.deltaTime * 1.5f);
             movingDoor.localRotation = Quaternion.Euler(0, -102 * Mathf.SmoothStep(0, 1, opening), 0);
@@ -53,6 +60,7 @@ namespace FirstResponse
         public void SetWater(bool active)
         {
             if (!water || !cue) return;
+            if (waterStream) waterStream.enabled = active;
             if (active)
             {
                 water.Play();
