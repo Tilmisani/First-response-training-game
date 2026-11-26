@@ -1,0 +1,192 @@
+title	First Response	المستجيب الأول
+subtitle	Emergency Training Simulator	محاكي التدريب على الإسعافات الأولية
+campus	UNIVERSITY OF JEDDAH  •  CCAI431	جامعة جدة  •  CCAI431
+facility	Emergency Training Centre	مركز التدريب على الطوارئ
+start	Start training	بدء التدريب
+continue	Continue training	متابعة التدريب
+levels	Level selection	اختيار الغرفة
+handbook	First aid handbook	دليل الإسعافات الأولية
+settings	Settings	الإعدادات
+language	Language	اللغة
+credits	Credits	فريق العمل
+exit	Exit	خروج
+back	Back	رجوع
+menu	Main menu	القائمة الرئيسية
+hub	Training hub	مركز التدريب
+pause	Training paused	التدريب متوقف مؤقتًا
+resume	Resume	استئناف
+select	Choose your language	اختر لغتك
+volume	Master volume	مستوى الصوت
+sensitivity	Mouse sensitivity	حساسية الفأرة
+reset	Reset training progress	مسح تقدم التدريب
+confirm	Erase all room records and best scores?	هل تريد مسح جميع سجلات الغرف وأفضل الدرجات؟
+erase	Erase progress	مسح التقدم
+locked	Locked	مغلقة
+available	Available	متاحة
+completed	Completed	مكتملة
+results	Performance report	تقرير الأداء
+overall	Overall best-score average	متوسط أفضل الدرجات
+score	Scenario score	نتيجة السيناريو
+replay	Replay room	إعادة الغرفة
+objective	Current objective	الهدف الحالي
+equipment	Equipment	المعدات
+empty	None selected	لا توجد معدات محددة
+feedback	Training feedback	ملاحظات التدريب
+controls	WASD  Move  •  Mouse  Look  •  E  Interact  •  Click  Treat  •  Tab  Objectives  •  F  Handbook  •  Esc  Pause	الحركة WASD  •  النظر بالفأرة  •  التفاعل E  •  العلاج بالنقر  •  الأهداف Tab  •  الدليل F  •  الإيقاف Esc
+interact	E · Interact	E · تفاعل
+treat	Click · Treat	انقر للعلاج
+hold	Hold click to treat	اضغط باستمرار للعلاج
+phoneKey	C · Simulated emergency call	C · اتصال طوارئ محاكى
+remote	A dispatcher and a nearby bystander are simulated.	يحاكي التدريب موظف الطوارئ وشخصًا قريبًا للمساعدة.
+disclaimer	This simulation provides introductory first-aid education. It does not replace certified practical training, professional medical advice, or instructions from emergency services.	تقدم هذه المحاكاة تدريبًا تمهيديًا على الإسعافات الأولية. وهي لا تغني عن التدريب العملي المعتمد، أو المشورة الطبية المتخصصة، أو تعليمات خدمات الطوارئ.
+creditbody	CCAI431 Mixed Reality · University of Jeddah. Procedural environments, character rigs and audio. Noto Sans Arabic is used under the SIL Open Font License.	مقرر الواقع المختلط CCAI431 · جامعة جدة. البيئات وهياكل الشخصيات والصوت مولدة برمجيًا. يُستخدم خط Noto Sans Arabic بموجب ترخيص الخط المفتوح SIL.
+room0	01  Kitchen · Thermal burn	01  المطبخ · حرق حراري
+room1	02  Workshop · Severe bleeding	02  الورشة · نزيف شديد
+room2	03  Restaurant · Choking	03  المطعم · اختناق
+room3	04  Living room · Unresponsive adult	04  غرفة المعيشة · مصاب لا يستجيب
+room4	05  Gym · Cardiac arrest	05  الصالة الرياضية · توقف القلب
+intro0	Hot oil spilled on the adult’s forearm. The stove is still on.	انسكب زيت ساخن على ساعد المصاب، والموقد ما زال يعمل.
+intro1	An adult has a heavily bleeding forearm wound. No object is embedded.	يعاني المصاب من نزيف شديد من جرح في الساعد. لا يوجد جسم مغروس في الجرح.
+intro2	A diner suddenly clutches their throat. Look for effective coughing, speech and breathing.	أمسك أحد رواد المطعم بحلقه فجأة. تحقق من القدرة على السعال بفعالية والكلام والتنفس.
+intro3	An adult is lying on the floor. There is no sign of an injury from a fall or impact.	مصاب بالغ ملقى على الأرض. لا توجد علامة على إصابة من سقوط أو ارتطام.
+intro4	An adult suddenly collapsed near the exercise station. An AED is nearby.	انهار شخص بالغ فجأة قرب محطة التمارين. يوجد جهاز مزيل رجفان قريب.
+book0	Cool thermal burns under cool running water for 20 minutes. Remove loose items near the burn without delaying cooling. Leave material stuck to skin in place. Cover loosely after cooling and seek urgent assessment for large or deep burns.	برّد الحروق الحرارية بماء جارٍ معتدل البرودة لمدة 20 دقيقة. أزل الأشياء غير الملتصقة قرب الحرق دون تأخير التبريد، واترك ما التصق بالجلد. غط الحرق دون شد بعد تبريده واطلب تقييمًا عاجلًا للحروق الكبيرة أو العميقة.
+book1	For life-threatening external bleeding, call for emergency help and apply firm, continuous direct pressure. Use gloves if immediately available. Follow dispatcher guidance and use a tourniquet for life-threatening limb bleeding if trained. Keep monitoring until handover.	عند نزيف خارجي يهدد الحياة اتصل بالطوارئ واضغط مباشرة وبقوة وباستمرار على الجرح. استخدم القفازات إن توفرت فورًا. اتبع تعليمات الطوارئ واستخدم العاصبة لنزيف الأطراف المهدد للحياة إذا كنت مدربًا. راقب المصاب حتى تسليمه للمسعفين.
+book2	Encourage an effective cough and monitor. For severe adult choking, activate emergency help and alternate up to 5 back blows with up to 5 abdominal thrusts. Stop as soon as the obstruction clears. If the adult becomes unresponsive, start CPR with compressions. Use chest thrusts in late pregnancy or if you cannot reach around the abdomen. Arrange assessment after severe choking.	شجّع السعال الفعال وراقب المصاب. عند الاختناق الشديد لدى البالغ اتصل بالطوارئ وناوب بين ما يصل إلى 5 ضربات على الظهر وما يصل إلى 5 ضغطات بطنية. توقف فور زوال الانسداد. إذا فقد المصاب الاستجابة فابدأ الإنعاش بالضغطات الصدرية. استخدم الضغطات الصدرية في أواخر الحمل أو عند تعذر إحاطة البطن. اطلب تقييمًا طبيًا بعد الاختناق الشديد.
+book3	Call for emergency help. If the adult is unresponsive and breathing normally, keep the airway open and use the recovery position when appropriate. Monitor breathing. Gasping is abnormal. If trauma is suspected, avoid unnecessary movement and follow dispatcher instructions while prioritizing the airway.	اتصل بالطوارئ. إذا كان المصاب لا يستجيب ويتنفس طبيعيًا، فأبق مجرى الهواء مفتوحًا واستخدم وضعية الإفاقة عند ملاءمتها. راقب التنفس. الشهقات المتقطعة تنفس غير طبيعي. عند الاشتباه في إصابة رضية تجنب الحركة غير الضرورية واتبع تعليمات الطوارئ مع إعطاء الأولوية لمجرى الهواء.
+book4	Call 997 for an unresponsive adult who is not breathing normally. Begin compressions and have someone bring an AED. Aim for 100–120 compressions per minute at about 5 cm depth, avoiding more than 6 cm. Let the chest fully recoil. Follow AED prompts, stand clear during analysis and shock, and resume compressions promptly.	اتصل بالإسعاف على 997 إذا كان البالغ لا يستجيب ولا يتنفس طبيعيًا. ابدأ الضغطات واطلب من شخص إحضار مزيل الرجفان. اضغط بمعدل 100 إلى 120 ضغطة في الدقيقة بعمق نحو 5 سم وتجنب تجاوز 6 سم. اسمح بارتداد الصدر بالكامل. اتبع تعليمات الجهاز وابتعد أثناء التحليل والصدمة ثم استأنف الضغطات فورًا.
+scene	Check the scene for hazards	تحقق من مخاطر المكان
+stove	Switch off the stove	أطفئ الموقد
+inspect	Examine the casualty	افحص المصاب
+oil	Hot oil thermal burn	حرق حراري بزيت ساخن
+flame	Flame thermal burn	حرق حراري باللهب
+chemical	Chemical burn	حرق كيميائي
+electrical	Electrical injury	إصابة كهربائية
+faucet	Turn on the cool tap	افتح صنبور الماء البارد
+jewelry	Remove loose wrist jewelry	أزل السوار غير الملتصق
+cool	Cool the forearm under running water	برّد الساعد تحت ماء جارٍ
+cover	Apply a loose non-adherent cover	ضع غطاءً غير لاصق دون شد
+coverpack	Non-adherent covering	غطاء غير لاصق
+assessment	Arrange medical assessment	رتّب تقييمًا طبيًا
+ice	Apply ice	ضع الثلج
+butter	Apply butter	ضع الزبدة
+paste	Apply toothpaste	ضع معجون الأسنان
+call	Contact simulated ambulance · 997	اتصل بالإسعاف في المحاكاة · 997
+pressure	Maintain firm direct pressure	حافظ على الضغط المباشر بقوة
+gloves	Protective gloves	قفازات واقية
+dressing	Sterile dressing	ضمادة معقمة
+lift	Lift dressing to check	ارفع الضمادة للتحقق
+monitor	Reassess and monitor	أعد التقييم وراقب المصاب
+airway	Check speech, breathing and coughing	تحقق من الكلام والتنفس والسعال
+cough	Encourage effective coughing only	اكتف بتشجيع السعال الفعال
+blow	Deliver a simulated back blow	نفّذ ضربة ظهر في المحاكاة
+thrust	Deliver a simulated abdominal thrust	نفّذ ضغطة بطنية في المحاكاة
+clear	Clear the obstruction	أزل انسداد مجرى الهواء
+water	Give drinking water	أعط المصاب ماءً للشرب
+sweep	Sweep the mouth blindly	مرّر الإصبع في الفم دون رؤية الجسم
+response	Check responsiveness	تحقق من الاستجابة
+breathing	Check breathing promptly	تحقق من التنفس سريعًا
+normal	Breathing normally	يتنفس طبيعيًا
+gasp	Gasping is normal breathing	الشهقات تنفس طبيعي
+arrest	Suspected cardiac arrest	اشتباه في توقف القلب
+recovery	Place in the recovery position	ضع المصاب في وضعية الإفاقة
+wrongcpr	Start compressions now	ابدأ الضغطات الآن
+cpr	Practice chest compressions	تدرّب على الضغطات الصدرية
+shock	Follow the AED shock instructions	اتبع تعليمات الصدمة من الجهاز
+resumeCpr	Resume compressions	استأنف الضغطات الصدرية
+aed	AED trainer	جهاز تدريب على مزيل الرجفان
+padA	Place the upper-right chest pad	ضع اللاصقة أعلى يمين الصدر
+padB	Place the lower-left side pad	ضع اللاصقة أسفل الجانب الأيسر
+handover	Complete the simulated handover	أكمل تسليم المصاب في المحاكاة
+ok.scene	Scene checked. Keep watching for hazards as you work.	تم التحقق من المكان. واصل الانتباه للمخاطر أثناء تقديم المساعدة.
+ok.stove	Turning off the stove prevents additional contact with the heat source.	يساعد إطفاء الموقد على منع التعرض مجددًا لمصدر الحرارة.
+ok.inspect	Use the scene and the casualty’s condition to guide your response.	استعن بما تراه في المكان وحالة المصاب لاختيار الإجراء المناسب.
+ok.oil	The spill caused a thermal burn. Hot oil and flame burns share the same initial cooling principles.	تسبب الزيت الساخن في حرق حراري. وتتشابه مبادئ التبريد الأولي لحروق الزيت واللهب.
+ok.faucet	Cool running water removes residual heat. Start cooling promptly.	يزيل الماء الجاري المعتدل البرودة الحرارة المتبقية. ابدأ التبريد فورًا.
+ok.jewelry	Remove loose jewelry before swelling. Leave items stuck to skin in place and avoid delaying cooling.	أزل الحلي غير الملتصقة قبل التورم واترك ما التصق بالجلد. تجنب تأخير التبريد.
+ok.cool	Cooling complete in the simulation. Use cool running water for 20 minutes in real life.	اكتمل التبريد في المحاكاة. في الواقع استخدم ماءً جاريًا معتدل البرودة لمدة 20 دقيقة.
+ok.cover	A loose non-adherent covering protects the cooled burn without sticking or constricting it.	يحمي الغطاء غير اللاصق الحرق بعد تبريده دون أن يلتصق به أو يضغط عليه.
+ok.assessment	This larger, blistered burn warrants medical assessment. Keep it protected while arranging care.	يحتاج هذا الحرق الكبير المصحوب ببثور إلى تقييم طبي. أبق الحرق مغطى أثناء ترتيب الرعاية.
+ok.call	Simulated 997 dispatch received your location and the emergency. Continue care and follow dispatcher instructions.	تلقى موظف الإسعاف في محاكاة 997 موقعك وبلاغك. واصل تقديم المساعدة واتبع تعليماته.
+ok.gloves	Gloves help protect both people when immediately available. Urgent pressure comes first if looking for gloves would delay it.	تحمي القفازات الطرفين عند توفرها فورًا. أعط الأولوية للضغط العاجل إذا كان البحث عنها سيؤخره.
+ok.dressing	A sterile dressing gives you a clean surface for direct pressure.	توفر الضمادة المعقمة سطحًا نظيفًا للضغط المباشر.
+ok.coverpack	Keep the covering ready and apply it loosely after cooling.	جهّز الغطاء وضعه دون شد بعد انتهاء التبريد.
+ok.pressure	Sustained direct pressure helps control bleeding. The timer measures input duration only. If life-threatening limb bleeding persists, follow dispatcher guidance and use a tourniquet if trained.	يساعد الضغط المباشر المستمر في السيطرة على النزيف. يقيس المؤقت مدة الضغط على الزر فقط. إذا استمر نزيف طرف يهدد الحياة فاتبع تعليمات الطوارئ واستخدم عاصبة إذا كنت مدربًا.
+ok.monitor	Continue watching breathing and responsiveness until professional help takes over.	واصل مراقبة التنفس والاستجابة حتى يتولى المسعفون الرعاية.
+ok.airway	The adult cannot speak, breathe adequately or cough effectively. Treat severe choking and activate emergency help.	لا يستطيع المصاب الكلام أو التنفس بصورة كافية أو السعال بفعالية. تعامل مع الاختناق الشديد واتصل بالطوارئ.
+ok.blow	Reassess after each blow. If still obstructed after five, switch to abdominal thrusts.	أعد التقييم بعد كل ضربة. إذا بقي الانسداد بعد خمس ضربات فانتقل إلى الضغطات البطنية.
+ok.thrust	The airway remains blocked. Reassess after each thrust and stop as soon as the obstruction clears.	ما زال المجرى مسدودًا. أعد التقييم بعد كل ضغطة وتوقف فور زوال الانسداد.
+ok.clear	The adult can breathe and speak again. Stop interventions, monitor and arrange assessment. If they become unresponsive while choking, start CPR with compressions.	عاد المصاب إلى التنفس والكلام. توقف عن المناورات وراقبه ورتّب تقييمًا طبيًا. إذا فقد الاستجابة أثناء الاختناق فابدأ الإنعاش بالضغطات الصدرية.
+ok.response	There is no response to speaking and a gentle shoulder tap. Check breathing promptly.	لم يستجب المصاب للنداء أو للمس الكتف بلطف. تحقق من التنفس سريعًا.
+ok.breathing3	The chest rises regularly and breathing sounds are normal. Keep the airway open and activate emergency help.	يرتفع الصدر بانتظام وتبدو أصوات التنفس طبيعية. أبق مجرى الهواء مفتوحًا واتصل بالطوارئ.
+ok.breathing4	The adult is unresponsive with occasional gasps. Treat this as possible cardiac arrest.	المصاب لا يستجيب ويصدر شهقات متقطعة. تعامل مع الحالة على أنها اشتباه في توقف القلب.
+ok.normal	Regular chest rise supports normal breathing. Keep monitoring in case it changes.	يشير ارتفاع الصدر المنتظم إلى تنفس طبيعي. واصل المراقبة تحسبًا لتغيره.
+ok.arrest	A sudden collapse with unresponsiveness and abnormal breathing suggests cardiac arrest.	يشير الانهيار المفاجئ مع فقدان الاستجابة والتنفس غير الطبيعي إلى توقف القلب.
+ok.recovery	The side-lying position helps maintain an open airway. Keep checking breathing. Suspected trauma calls for avoiding unnecessary movement while prioritizing the airway.	تساعد الوضعية الجانبية على إبقاء مجرى الهواء مفتوحًا. واصل فحص التنفس. عند الاشتباه في إصابة رضية تجنب الحركة غير الضرورية وأعط الأولوية لمجرى الهواء.
+ok.cpr	Compression rhythm recorded. Have a bystander bring the AED and keep interruptions brief.	تم تسجيل إيقاع الضغطات. اطلب من شخص قريب إحضار مزيل الرجفان وقلل فترات التوقف.
+ok.resume	You resumed compressions promptly. Keep going until professionals take over or the dispatcher advises otherwise.	استأنفت الضغطات فورًا. واصلها حتى يتولى المسعفون الرعاية أو يوجهك موظف الطوارئ بخلاف ذلك.
+ok.handover	The simulation ends at professional handover. The person’s outcome remains unknown.	تنتهي المحاكاة عند تسليم المصاب للمسعفين. تبقى نتيجة حالته غير معلومة.
+ok.padA	Upper-right pad placed on the simulated bare chest.	وُضعت اللاصقة العلوية اليمنى على الصدر المكشوف في المحاكاة.
+ok.padB	Lower-left pad placed on the simulated side of the chest.	وُضعت اللاصقة السفلية اليسرى على جانب الصدر في المحاكاة.
+wrong.flame	There is spilled oil and no flame exposure. Both oil and flame are thermal burns and initially need cool running water.	يوجد زيت منسكب ولا أثر لتعرض للهب. كلاهما حرق حراري ويبدأ التعامل معه بماء جارٍ معتدل البرودة.
+wrong.chemical	The evidence points to hot cooking oil. Chemical exposures may require different precautions.	تشير الأدلة إلى زيت طبخ ساخن. قد تتطلب الإصابات الكيميائية احتياطات مختلفة.
+wrong.electrical	There is no electrical contact. Electrical injuries require urgent assessment even if external damage looks small.	لا يوجد تماس كهربائي. تتطلب الإصابات الكهربائية تقييمًا عاجلًا حتى إذا بدا الضرر الخارجي بسيطًا.
+wrong.ice	Ice can damage skin further. Use cool running water.	قد يزيد الثلج تلف الجلد. استخدم ماءً جاريًا معتدل البرودة.
+wrong.butter	Butter is unsuitable. Cool with running water and use a loose non-adherent cover afterward.	الزبدة غير مناسبة. برّد الحرق بماء جارٍ ثم ضَع غطاءً غير لاصق دون شد.
+wrong.paste	Toothpaste can irritate the burn. Use cool running water.	قد يهيج معجون الأسنان الحرق. استخدم ماءً جاريًا معتدل البرودة.
+wrong.lift	Repeatedly lifting a dressing interrupts pressure and can disturb clotting. Maintain direct pressure.	يقطع رفع الضمادة المتكرر الضغط وقد يخل بتخثر الدم. حافظ على الضغط المباشر.
+wrong.cough	Encourage coughing when it is effective. This adult cannot cough effectively or speak and needs urgent help.	شجّع السعال عندما يكون فعالًا. هذا المصاب لا يستطيع السعال بفعالية أو الكلام ويحتاج إلى مساعدة عاجلة.
+wrong.water	Giving water is unsafe during severe choking or when an adult cannot respond.	إعطاء الماء غير آمن أثناء الاختناق الشديد أو عندما لا يستجيب المصاب.
+wrong.sweep	A blind sweep can push the blockage deeper. Remove an object only if it is clearly visible and accessible.	قد يدفع تحسس الفم دون رؤية الجسم الانسداد إلى عمق أكبر. أزل الجسم فقط إذا كان مرئيًا بوضوح ويمكن الوصول إليه.
+wrong.wrongcpr	The adult is breathing normally. Keep the airway open, use the recovery position when appropriate and monitor breathing.	يتنفس المصاب طبيعيًا. حافظ على مجرى الهواء مفتوحًا وضعه في وضعية الإفاقة عند ملاءمتها وراقب التنفس.
+wrong.gasp	Gasping is abnormal breathing. In an unresponsive adult, activate emergency help and begin CPR.	الشهقات المتقطعة تنفس غير طبيعي. إذا كان المصاب لا يستجيب فاتصل بالطوارئ وابدأ الإنعاش.
+need.cool	Cool the burn before covering it.	برّد الحرق قبل تغطيته.
+need.coverpack	Pick up the non-adherent covering at the supply tray.	التقط الغطاء غير اللاصق من صينية المستلزمات.
+need.cover	Protect the cooled burn with a suitable loose covering.	احم الحرق بعد تبريده بغطاء مناسب غير مشدود.
+need.faucet	Turn on the cool tap first.	افتح صنبور الماء البارد أولًا.
+need.pressure	Maintain the pressure until the practice meter finishes.	واصل الضغط حتى يكتمل مؤشر التدريب.
+need.clear	Continue treatment while the obstruction remains.	واصل التدخل ما دام الانسداد موجودًا.
+need.recovery	Use the recovery position and keep the airway open.	استخدم وضعية الإفاقة وحافظ على مجرى الهواء مفتوحًا.
+need.stop	The obstruction has cleared. Stop thrusts and blows and continue monitoring.	زال الانسداد. أوقف الضغطات والضربات وواصل المراقبة.
+need.thrust	Five back blows are complete and the blockage remains. Switch to abdominal thrusts.	اكتملت خمس ضربات والانسداد مستمر. انتقل إلى الضغطات البطنية.
+need.blow	Begin with back blows for this responsive adult.	ابدأ بضربات الظهر لهذا المصاب الذي ما زال يستجيب.
+need.response	Check responsiveness promptly.	تحقق من الاستجابة سريعًا.
+need.breathing	Check breathing promptly.	تحقق من التنفس سريعًا.
+need.call	Activate emergency response on speaker and immediately start compressions.	اتصل بالطوارئ عبر مكبر الصوت وابدأ الضغطات فورًا.
+need.clearAed	Stand clear until the AED instructs you to resume compressions.	ابتعد عن المصاب حتى يطلب الجهاز استئناف الضغطات.
+need.objectives	Complete the remaining objectives before finishing this scenario.	أكمل الأهداف المتبقية قبل إنهاء السيناريو.
+need.cpr	Start compressions promptly while the AED is being prepared.	ابدأ الضغطات فورًا أثناء تجهيز الجهاز.
+need.pads	Use the two marked pad sites shown by the trainer.	استخدم موضعي اللاصقتين الموضحين في جهاز التدريب.
+need.power	Power on the trainer before placing pads.	شغّل جهاز التدريب قبل وضع اللاصقتين.
+aed.ready	A bystander brought the trainer. Press its power control.	أحضر شخص قريب جهاز التدريب. اضغط زر التشغيل.
+aed.powered	Place the pads on the marked upper-right and lower-left chest sites.	ضع اللاصقتين على الموضعين المحددين أعلى اليمين وأسفل اليسار.
+aed.padded	Pads connected. Confirm that everyone is clear before analysis.	تم توصيل اللاصقتين. تأكد من ابتعاد الجميع قبل التحليل.
+aed.analyzing	Analyzing rhythm. Nobody should touch the casualty.	جارٍ تحليل النظم القلبي. يجب ألا يلمس أحد المصاب.
+aed.armed	Area clear. Press the flashing simulated shock control.	تأكدنا من ابتعاد الجميع. اضغط زر الصدمة المحاكى الوامض.
+aed.resume	Simulated shock delivered. Resume compressions immediately.	تمت الصدمة في المحاكاة. استأنف الضغطات فورًا.
+aed.AwaitingDevice	Ask the bystander for the AED	اطلب الجهاز من شخص قريب
+aed.Power	Power on the AED	شغّل مزيل الرجفان
+aed.Pads	Confirm pad connection	أكد توصيل اللاصقتين
+aed.ClearAnalysis	Stand clear for analysis	ابتعد لتحليل النظم القلبي
+aed.Analyzing	Analyzing · stand clear	جارٍ التحليل · ابتعد
+aed.ClearShock	Shock advised · confirm everyone is clear	يوصى بصدمة · أكد ابتعاد الجميع
+aed.Shock	Deliver simulated shock	نفّذ الصدمة المحاكاة
+aed.Resume	Resume CPR immediately	استأنف الإنعاش فورًا
+aed.Monitoring	Continue CPR until handover	واصل الإنعاش حتى تسليم المصاب
+rhythm	Tap Space or click with the beat	انقر أو اضغط المسافة مع الإيقاع
+rhythmInfo	Aim for 100–120/min. Input measures timing only. In real CPR aim for about 5 cm depth, avoid more than 6 cm and allow full recoil.	استهدف 100 إلى 120 ضغطة في الدقيقة. يقيس الإدخال التوقيت فقط. في الواقع استهدف عمقًا نحو 5 سم وتجنب أكثر من 6 سم واسمح بارتداد الصدر بالكامل.
+rate	Compressions per minute	ضغطات في الدقيقة
+slow	Increase your rhythm	زد سرعة الإيقاع
+fast	Slow your rhythm	خفّض سرعة الإيقاع
+target	Within target range	ضمن النطاق المطلوب
+pressureInfo	This exercise measures how long you hold the control.	يقيس هذا التمرين مدة استمرار الضغط على زر التحكم.
+coolInfo	Simulation time is compressed. Real cooling takes 20 minutes.	الوقت مختصر في المحاكاة. يستغرق التبريد الحقيقي 20 دقيقة.
+burnSay	My arm! The oil splashed when the pan tipped.	ساعدي! تناثر الزيت عندما مالت المقلاة.
+bleedSay	My arm is bleeding badly.	النزيف من ساعدي شديد.
+chokeSay	The casualty cannot speak or cough effectively.	المصاب عاجز عن الكلام أو السعال بفعالية.
+clearSay	I can breathe again.	أستطيع التنفس مجددًا.
+breathSay	Regular breathing is visible.	يمكن ملاحظة التنفس المنتظم.
+arrestSay	Brief gasps. No normal breathing.	شهقات قصيرة. لا يوجد تنفس طبيعي.
+exitRoom	Return to the training hub	العودة إلى مركز التدريب
+hubInfo	Approach an entrance and press E. Completed rooms can be replayed.	اقترب من مدخل الغرفة واضغط E. يمكنك إعادة الغرف المكتملة.
+choices	Assessment and treatment options	خيارات التقييم والعلاج
