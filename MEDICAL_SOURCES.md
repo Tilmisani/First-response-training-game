@@ -13,3 +13,5 @@ Sources were accessed on 26 November 2026. The playable cases involve adults. Th
 | Scenario framing | WHO describes systematic assessment and timely intervention for acute illness and injury. This is background for the game loop. Individual layperson actions follow the sources above. | [WHO Basic Emergency Care](https://www.who.int/teams/integrated-health-services/clinical-services-and-systems/emergency-and-critical-care/bec) |
 
 The application includes the full requested bilingual educational disclaimer. Incorrect choices display feedback and do not perform harmful actions. Clinical outcomes are left undetermined after handover.
+
+The immersion revision uses a labeled, skippable counterfactual preview for unsuitable treatments. It pauses the live training case during the preview and explains returning to appropriate care. The scenario clock uses compressed training values. The condition bar represents the case state and is not a vital sign. Numeric pulse, blood pressure, and oxygen readings are not simulated.

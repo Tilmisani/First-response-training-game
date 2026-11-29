@@ -7,6 +7,7 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
 namespace FirstResponse
@@ -17,7 +18,7 @@ namespace FirstResponse
         const string SceneFile = Generated + "/Training.unity";
         const string RootName = "First Response • Generated";
         static Material navy, chalk, teal, metal, warmWood, paper, ruby, dark, glass, concrete, gold;
-        static Font font;
+        static PanelSettings overlayPanel, worldPanel;
         static GameObject doorPrefab, dressingPrefab, aedPrefab;
         static RuntimeAnimatorController poses;
 
@@ -42,11 +43,18 @@ namespace FirstResponse
             if (old) Object.DestroyImmediate(old);
 
             Palette();
+            CreatePanels();
             CreatePrefabs();
             poses = BuildAnimator();
             var root = new GameObject(RootName);
             var game = root.AddComponent<TrainingGame>();
-            root.AddComponent<TrainingInterface>();
+            var overlay = Node(root.transform, "Screen interface", Vector3.zero).gameObject.AddComponent<UIDocument>();
+            overlay.panelSettings = overlayPanel;
+            root.AddComponent<TrainingInterface>().document = overlay;
+            var signOutput = Node(root.transform, "Sign atlas output", Vector3.zero).gameObject.AddComponent<UIDocument>();
+            signOutput.panelSettings = worldPanel;
+            game.signAtlas = root.AddComponent<SignAtlas>();
+            game.signAtlas.document = signOutput;
             var player = Node(root.transform, "First-person player", Vector3.zero);
             player.gameObject.tag = "Player";
             player.gameObject.layer = 2;
@@ -107,7 +115,7 @@ namespace FirstResponse
                 var game = scene.GetRootGameObjects().Select(x => x.GetComponent<TrainingGame>()).Single(x => x);
                 var loc = new Localization(Resources.Load<TextAsset>("Strings.tsv"));
                 Require(Resources.Load<Font>("NotoSansArabic"), "Noto font");
-                Require(Resources.Load<TextAsset>("ArabicGlyphMetrics") && Resources.Load<TextAsset>("ArabicGlyphs"), "Arabic font atlas");
+                Require(game.GetComponent<TrainingInterface>().document.panelSettings, "UI Toolkit overlay panel");
                 Require(game.player && game.player.eyes && game.player.GetComponent<CharacterController>(), "player rig");
                 Require(game.roomSpawns.Length == 5 && game.casualties.Length == 5 && game.doors.Length == 5 && game.ambience.Length == 6, "room binding");
                 Require(game.faucet.water && game.aedTrainer.GetComponent<AedTrainer>(), "water or AED binding");
@@ -122,12 +130,15 @@ namespace FirstResponse
                     Require(station.GetComponentInChildren<Collider>(), "station collider " + station.key);
                     Require(station.cue && station.cue.spatialBlend == 1, "station audio " + station.key);
                     Require(loc.Has(station.key), "station localization " + station.key);
-                    foreach (string choice in station.choices ?? Array.Empty<string>())
-                        Require(loc.Has(choice.TrimStart('!')) && (!choice.StartsWith("!") || loc.Has("wrong." + choice.Substring(1))), "choice localization " + choice);
                 }
-                foreach (var sign in game.signs) Require(loc.Has(sign.key), "sign localization " + sign.key);
+                foreach (var sign in game.signs)
+                    Require(loc.Has(sign.key) && sign.surface, "sign setup " + sign.key);
+                foreach (var lesson in ScenarioLesson.Rooms)
+                    Require(lesson.Diagnoses.All(loc.Has) && loc.Has(lesson.Treatment) &&
+                        loc.Has(lesson.WrongTreatment) && loc.Has("preview." + lesson.WrongTreatment),
+                        "lesson " + lesson.CorrectDiagnosis);
                 foreach (var renderer in game.GetComponentsInChildren<Renderer>(true))
-                    Require(renderer.sharedMaterials.All(material => material && material.shader), "renderer " + renderer.name);
+                    Require(renderer is PanelRenderer || renderer.sharedMaterials.All(material => material && material.shader), "renderer " + renderer.name);
                 foreach (var obj in game.GetComponentsInChildren<Transform>(true))
                     Require(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(obj.gameObject) == 0, "missing script " + obj.name);
                 Debug.Log("First Response scene validation passed.");
@@ -167,12 +178,12 @@ namespace FirstResponse
 
         static void Palette()
         {
-            navy = Mat("Midnight", 0x21384a); chalk = Mat("Chalk", 0xd9ded8); teal = Mat("Clinical teal", 0x18877e);
+            navy = Mat("Midnight", 0x253c4b); chalk = Mat("Chalk", 0xe1e3da); teal = Mat("Clinical teal", 0x248c80);
             metal = Mat("Satin aluminum", 0x7d909a, .5f); warmWood = Mat("Oak", 0xa67451);
             paper = Mat("Paper", 0xf5f1db); ruby = Mat("Emergency coral", 0xb4493d);
             dark = Mat("Rubber", 0x19242a); glass = Mat("Enamel blue", 0x54a8ba, .52f);
             concrete = Mat("Concrete", 0x7e8990); gold = Mat("Ochre", 0xd7a33c);
-            font = Resources.Load<Font>("NotoSansArabic");
+
         }
 
         static Material Mat(string name, int hex, float gloss = .18f, string shader = "Standard")
@@ -230,32 +241,46 @@ namespace FirstResponse
         }
 
         static Station StationAt(Transform parent, string key, Vector3 point, StationKind kind,
-            Vector3 size, params string[] choices)
+            Vector3 size)
         {
             var t = Node(parent, key, point);
             t.gameObject.AddComponent<BoxCollider>().size = size;
             var station = t.gameObject.AddComponent<Station>();
             station.key = key;
             station.kind = kind;
-            station.choices = choices;
             station.marker = Marker(t, new Vector3(0, 0, -size.z * .5f - .03f));
             station.cue = Spatial(t);
             return station;
         }
 
+        static void CreatePanels()
+        {
+            overlayPanel = Panel("Training HUD", PanelRenderMode.ScreenSpaceOverlay);
+            worldPanel = Panel("Facility signs", PanelRenderMode.ScreenSpaceOverlay);
+        }
+
+        static PanelSettings Panel(string name, PanelRenderMode renderMode)
+        {
+            string path = Generated + "/" + name + ".asset";
+            var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(path);
+            if (!panel)
+            {
+                panel = ScriptableObject.CreateInstance<PanelSettings>();
+                AssetDatabase.CreateAsset(panel, path);
+            }
+            panel.renderMode = renderMode;
+            panel.scaleMode = PanelScaleMode.ConstantPixelSize;
+            EditorUtility.SetDirty(panel);
+            return panel;
+        }
+
         static LocalSign Sign(Transform parent, string key, Vector3 position, float size = .045f, bool status = false, int room = -1)
         {
             var t = Node(parent, key + " sign", position);
-            var mesh = t.gameObject.AddComponent<TextMesh>();
-            mesh.text = new Localization(Resources.Load<TextAsset>("Strings.tsv")).Get(key);
-            mesh.anchor = TextAnchor.MiddleCenter;
-            mesh.alignment = TextAlignment.Center;
-            mesh.fontSize = 68;
-            mesh.characterSize = size;
-            mesh.color = new Color(.95f, .98f, .94f);
-            mesh.font = font;
-            t.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            var quad = Shape(t, "Localized sign face", new Vector3(0, 0, -.019f), new Vector3(size * 80, size * 20, 1),
+                Mat("World sign transparent", 0xffffff, 0, "Unlit/Transparent"), PrimitiveType.Quad);
             var sign = t.gameObject.AddComponent<LocalSign>();
+            sign.surface = quad.GetComponent<Renderer>();
             sign.key = key;
             sign.showStatus = status;
             sign.room = room;
@@ -265,7 +290,7 @@ namespace FirstResponse
         static void Lamp(Transform parent, Vector3 at, Color tint, float intensity = 2.45f, float range = 10)
         {
             Box(parent, "Recessed light well", at.x, at.y + .11f, at.z, 1.5f, .11f, .46f, metal);
-            Box(parent, "Diffuser", at.x, at.y + .04f, at.z, 1.36f, .055f, .34f, paper);
+            Box(parent, "Diffuser", at.x, at.y + .04f, at.z, 1.36f, .055f, .34f, Mat("Luminaire diffuser", 0xe8f8f7, 0, "Unlit/Color"));
             var light = Node(parent, "Ceiling light", at).gameObject.AddComponent<Light>();
             light.type = LightType.Point;
             light.range = range;
@@ -278,6 +303,9 @@ namespace FirstResponse
 
         static void Shell(Transform root, float width, float depth, Material floor, Material accent, Color tint)
         {
+            string texture = floor.name == "Pale terrazzo" || floor.name == "Surface 0" ? "Terrazzo" :
+                floor.name == "Surface 4" ? "Rubber" : floor.name == "Surface 1" ? "Stone" : "Oak";
+            Surface(floor, texture, new Vector2(width / 1.8f, depth / 1.8f));
             Box(root, "Floor slab", 0, -.14f, 0, width, .28f, depth, floor, true);
             Box(root, "Ceiling", 0, 3.35f, 0, width + .2f, .16f, depth + .2f, chalk);
             for (int side = -1; side <= 1; side += 2)

@@ -6,6 +6,7 @@ namespace FirstResponse
     public sealed class AedTrainer : MonoBehaviour
     {
         public Renderer indicator;
+        public Renderer shockKey;
         MaterialPropertyBlock block;
 
         public void SetPhase(AedPhase phase)
@@ -21,6 +22,11 @@ namespace FirstResponse
             };
             block.SetColor("_Color", color);
             indicator.SetPropertyBlock(block);
+            if (shockKey)
+            {
+                block.SetColor("_Color", phase == AedPhase.Shock ? color : new Color(.22f, .15f, .10f));
+                shockKey.SetPropertyBlock(block);
+            }
         }
     }
 }

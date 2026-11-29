@@ -18,8 +18,10 @@ namespace FirstResponse
         };
         static readonly string[] CollapseCritical = { "scene", "airway", "call", "chokeCpr" };
         readonly bool chokingCollapse;
-        string[] Required => chokingCollapse ? CollapseCritical : Critical[Room];
+        string[] Required => ChokingUnresponsive ? CollapseCritical : Critical[Room];
         public readonly int Room;
+        public readonly TrainingDifficulty Difficulty;
+        public CasualtyCondition Condition { get; }
         public readonly HashSet<string> Actions = new();
         public string Equipment { get; set; }
         public int Mistakes { get; private set; }
@@ -33,7 +35,21 @@ namespace FirstResponse
         public int Score => Math.Clamp(Progress * 100 / Total - Math.Min(36, Mistakes * 6), 0, 100);
         public string Objective => Array.Find(Required, key => !Has(key)) ?? "handover";
 
-        public Attempt(int room, bool chokingCollapse = false) { Room = room; this.chokingCollapse = room == 2 && chokingCollapse; }
+        public Attempt(int room, bool chokingCollapse = false, TrainingDifficulty difficulty = TrainingDifficulty.Assisted)
+        {
+            Room = room;
+            Difficulty = difficulty;
+            this.chokingCollapse = room == 2 && chokingCollapse;
+            Condition = new CasualtyCondition(this);
+        }
+
+        public void CollapseFromChoking()
+        {
+            if (Room != 2 || Has("clear") || ChokingUnresponsive) return;
+            ChokingUnresponsive = true;
+            // Obstruction is already established by the case when the casualty ceases to respond.
+            Actions.Add("airway");
+        }
         public bool Has(string key) => Actions.Contains(key);
 
         public string Block(string key)
@@ -77,7 +93,7 @@ namespace FirstResponse
                     Thrusts++;
                     if (chokingCollapse && Thrusts == 2)
                     {
-                        ChokingUnresponsive = true;
+                        CollapseFromChoking();
                         return "need.chokeCpr";
                     }
                     if (Thrusts == 3) Actions.Add("clear");

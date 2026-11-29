@@ -1,10 +1,10 @@
 # CCAI431 rubric coverage
 
-| Criterion | Where to demonstrate | Verification |
-| --- | --- | --- |
-| Concept and experience design (4) | Hub, five distinct adult emergencies, local dispatch number, bilingual feedback, report and replay. | Standalone regression checks progression and final report. Medical decisions reference official guidance. |
-| Integration of course skills (5) | Walk and look, aim at stations, walk through an animated door, carry the covering, run the faucet and listen as you move. | Editor validates bindings. Standalone test exercises the CharacterController, collision, real camera raycasts, door trigger and hinge, equipment rigidbody, particle state and playing audio source. |
-| Interaction design and originality (4) | Sustain cooling and pressure, alternate choking interventions, roll a breathing casualty, tap compression cadence, place AED pads and confirm clearance. | Standalone regression exercises completed paths, interlocks, incorrect choices and alternative orderings. |
-| Self-learned feature (5) | Compare five Animator poses, contextual intervention gestures, recovery transition and choking replay collapse. | Controller assets are validated in Unity. Standalone test verifies the recovery Animator transition and state-driven treatment availability. |
-| Presentation and live demonstration (5) | Use the four-member technical guide and showcase captured or live runtime evidence. | The team guide is included for the student presentation. |
-| Build and demonstration video (2) | Launch the extracted Windows build offline. | Unity Windows x86-64 build and standalone runtime are checked. The user owns the demonstration video. |
+| Criterion | Implementation and demonstration |
+| --- | --- |
+| Concept and experience design (4) | Start in the hub and visit five adult emergencies. Compare Assisted and Realistic, then show the bilingual debrief and unlocked rooms. |
+| Integration of course skills (5) | Demonstrate first-person movement and camera rays, a scripted door trigger, a physical covering pickup, the faucet, dynamic treatment view, textured room lighting, and spatial sources. |
+| Interaction design and originality (4) | Separate condition identification from treatment. Choose toothpaste and review the visual consequence. Then align the forearm with water, apply direct pressure, and place virtual CPR hands before working the rhythm and AED. |
+| Self-learned feature (5) | Show the casualty state machine, Animator controller, skinned bone retargeting, arm alignment, and the state transition to side-lying or to CPR in the choking replay. |
+| Presentation and live demonstration (5) | Use the four-person guide to divide the live walkthrough. App screenshots and runtime checks are recorded in the test report. |
+| Build and demonstration video (2) | Play the offline Windows x86-64 release and use the source ZIP for the Editor walkthrough. The team will record its demonstration. |

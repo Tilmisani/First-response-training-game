@@ -2,24 +2,22 @@ using UnityEngine;
 
 namespace FirstResponse
 {
-    [RequireComponent(typeof(TextMesh), typeof(MeshRenderer))]
     public sealed class LocalSign : MonoBehaviour
     {
         public string key;
         public int room = -1;
         public bool showStatus;
         public bool showCount;
+        public Renderer surface;
 
-        public void Refresh(Localization text, TrainingProgress progress, Font font)
+        public string Content(Localization text, TrainingProgress progress)
         {
-            var mesh = GetComponent<TextMesh>();
-            mesh.font = font;
-            GetComponent<MeshRenderer>().sharedMaterial = font.material;
-            mesh.text = text.Visual(text.Get(key));
+            string value = text.Get(key);
             if (showCount)
-                mesh.text += "\n" + text.Visual(text.Get("completed") + "   " + System.Array.FindAll(progress.finished, value => value).Length + "/5");
+                value += "\n" + text.Get("completed") + "  " + System.Array.FindAll(progress.finished, finished => finished).Length + "/5";
             if (showStatus)
-                mesh.text += "\n" + text.Visual(text.Get(progress.finished[room] ? "completed" : progress.Unlocked(room) ? "available" : "locked"));
+                value += "\n" + text.Get(progress.finished[room] ? "completed" : progress.Unlocked(room) ? "available" : "locked");
+            return value;
         }
     }
 }

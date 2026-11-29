@@ -7,7 +7,7 @@ University of Jeddah · CCAI431 Mixed Reality · Windows x86-64
 
 Extract the entire Windows archive to a folder. Run `FirstResponse.exe` with its sibling data and runtime files in place. Choose English or Arabic at first launch, then enter the training hub. Only the kitchen is initially available. In the hub, interact with a doorway and walk through it. Each room ends at the handover tablet and unlocks the next room. Use Level Selection for replay or Continue Training for the first unfinished scenario. The final report shows the best score for each room.
 
-Windows 10 version 1903 or later or Windows 11 provides ICU for Arabic display. The application runs offline.
+The application runs offline on the Windows x86-64 versions supported by Unity 6000.6. Arabic shaping is bundled through Unity UI Toolkit and Noto Sans Arabic.
 
 | Control | Action |
 | --- | --- |
@@ -18,13 +18,14 @@ Windows 10 version 1903 or later or Windows 11 provides ICU for Arabic display. 
 | C | Activate simulated emergency dispatch in applicable rooms |
 | Tab | Objectives and selected equipment |
 | F | First aid handbook |
-| Esc | Pause or return from an overlay |
+| V | Toggle between first-person and close-up treatment views near the casualty |
+| Esc | Leave a treatment view, return from an overlay, or pause |
 
-The current objective is a hint. You can take urgent actions as soon as you recognize the need. Aim at the teal markers to identify stations. Open the handbook during training to review the longer guidance. Use Settings to adjust sound, mouse sensitivity, language or reset progress. Progress is saved locally when handing over a case.
+Choose Assisted or Realistic from the main menu or Level Selection. Assisted shows objectives, focused interaction prompts, the simulated condition and timer, and CPR coaching. In Realistic, examine the casualty to see their observed condition. You can take urgent actions as soon as you recognize the need. Identify the condition, choose treatment in the next window, then perform it at the physical action point. Open the handbook during training to review the longer guidance. Use Settings to adjust sound, mouse sensitivity, language or reset progress. Progress is saved locally when handing over a case.
 
 ## Open or build the project
 
-Use Unity Hub to open the extracted project folder in Unity **6000.6.10f1** with Windows Standalone support. Open `Assets/FirstResponse/Generated/Training.unity` and press Play. The Built-in Render Pipeline uses packaged Unity modules.
+Use Unity Hub to open the extracted project folder in Unity **6000.6.10f1** with Windows Standalone support. Open `Assets/FirstResponse/Generated/Training.unity` and press Play. The Built-in Render Pipeline uses packaged Unity modules. The game includes imported FBX models and their textures. Blender is only needed to regenerate the model source assets.
 
 - **First Response → Generate Game** regenerates the reserved scene root and generated assets. Keep hand-authored scene work in separate roots.
 - **First Response → Validate Game** checks the generated scene, material, script, and reference setup.

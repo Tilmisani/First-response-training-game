@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -16,7 +18,9 @@ namespace FirstResponse
             actor.animator.runtimeAnimatorController = poses;
             actor.animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             actor.sound = Spatial(person, 5);
-            if (index == 0) actor.coolingAngle = -50;
+            actor.observationView = Node(room, "Assessment viewpoint", position + Spot(index < 3 ? .88f : .95f, 1.15f, index < 3 ? -1.12f : .95f));
+            actor.observationTarget = Node(room, "Assessment gaze", position + Spot(0, index < 3 ? 1.23f : .28f, index < 3 ? 0 : 1.02f));
+            actor.treatmentView = Node(room, "Treatment viewpoint", position + Spot(-.83f, 1.04f, .97f));
             var rig = Node(person, "Rig", Vector3.zero);
             actor.rig = rig;
             var skin = Mat("Skin " + index, new[] { 0xd49d75, 0x935f46, 0xbc815b, 0xa47053, 0xc8936a }[index]);
@@ -51,11 +55,34 @@ namespace FirstResponse
                 Ellipsoid(shoulder, "Upper arm", Spot(0, -.17f, 0), Size(.123f, .26f, .129f), skin);
                 var elbow = Node(shoulder, "Elbow", Spot(0, -.28f, 0));
                 Ellipsoid(elbow, "Forearm", Spot(0, -.116f, 0), Size(.105f, .26f, .11f), skin);
+                Node(elbow, "Wrist pivot", Spot(0, -.255f, 0));
                 Ellipsoid(elbow, "Hand", Spot(0, -.26f, 0), Size(.085f, .135f, .09f), skin);
                 if (s > 0 && index < 2)
                 {
-                    Ellipsoid(elbow, "Injury cue", Spot(0, -.115f, -.048f), Size(.067f, .11f, .022f), ruby);
-                    actor.dressing = EllipsoidTransform(elbow, "Applied dressing", Spot(0, -.115f, -.029f), Size(.113f, .135f, .105f), paper);
+                    actor.upperArm = shoulder;
+                    actor.forearm = elbow;
+                    actor.wrist = Node(elbow, "Wrist contact", Spot(0, -.255f, 0));
+                    actor.injuryContact = Node(elbow, "Injury contact", Spot(0, -.116f, -.05f));
+                    var mark = EllipsoidTransform(actor.injuryContact, "Injury base", Vector3.zero,
+                        index == 0 ? Size(.075f, .135f, .014f) : Size(.039f, .104f, .012f), ruby);
+                    actor.injuryRenderer = mark.GetComponent<Renderer>();
+                    if (index == 0)
+                    {
+                        for (int blister = 0; blister < 5; blister++)
+                            Ellipsoid(actor.injuryContact, "Unbroken burn blister", Spot((blister % 2 == 0 ? 1 : -1) * .012f, -.045f + .021f * blister, -.008f),
+                                Size(.014f, .023f, .008f), Mat("Warm skin highlights", 0xaf5f4e, .42f));
+                        actor.consequenceProp = Node(actor.observationTarget, "Toothpaste tube preview", Spot(.25f, -.19f, -.15f)).gameObject;
+                        Tube(actor.consequenceProp.transform);
+                        actor.consequenceProp.SetActive(false);
+                    }
+                    else
+                    {
+                        Ellipsoid(actor.injuryContact, "Closed-detail laceration", Spot(0, -.006f, -.009f), Size(.010f, .087f, .005f),
+                            Mat("Blood dark", 0x661823, .44f));
+                        actor.bleeding = TreatmentParticles(actor.injuryContact, "Small blood droplets", .012f, .32f,
+                            Fluid("Training blood droplets", 0x761e2c, .86f, true), 2.4f);
+                    }
+                    actor.dressing = Box(actor.injuryContact, "Soft gauze pad", 0, 0, -.018f, .105f, .15f, .026f, paper);
                     actor.dressing.gameObject.SetActive(false);
                 }
                 var hip = Node(rig, side + "Leg", Spot(.108f * s, .89f, 0));
@@ -63,19 +90,182 @@ namespace FirstResponse
                 var knee = Node(hip, "Knee", Spot(0, -.44f, 0));
                 Ellipsoid(knee, "Knee fabric", Spot(0, -.012f, .003f), Size(.145f, .17f, .152f), pants);
                 Ellipsoid(knee, "Trouser calf", Spot(0, -.20f, .01f), Size(.140f, .457f, .146f), pants);
+                Node(knee, "Ankle pivot", Spot(0, -.410f, 0));
                 Ellipsoid(knee, "Shoe", Spot(0, -.405f, -.067f), Size(.149f, .113f, .266f), dark);
             }
 
+            if (index is 2 or 4) SetSternum(actor, room, position, index);
             if (index == 4)
             {
                 actor.padRight = AddPad(torso, "Upper right AED pad", Spot(-.124f, .295f, -.115f));
                 actor.padLeft = AddPad(torso, "Lower left AED pad", Spot(.144f, .102f, -.090f));
             }
+            SetSkin(actor, index);
             if (index >= 3) rig.localRotation = Quaternion.Euler(90, 0, 0);
             else if (index == 1) rig.localRotation = Quaternion.Euler(0, -6, 0);
-            var initial = (CasualtyPose)(index + 1);
-            actor.animator.SetInteger("Pose", (int)initial);
             return actor;
+        }
+
+        static void SetSkin(CasualtyActor actor, int index)
+        {
+            const string folder = "Assets/FirstResponse/Art/Casualties/";
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(folder + "Casualty" + (index + 1) + ".fbx");
+            if (!asset) return;
+            var rig = actor.rig;
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(asset, rig);
+            model.name = "Skinned adult";
+            var bones = model.GetComponentsInChildren<Transform>().GroupBy(x => x.name).ToDictionary(x => x.Key, x => x.First());
+            var renderers = model.GetComponentsInChildren<SkinnedMeshRenderer>();
+            if (renderers.Length == 0 || !bones.TryGetValue("head", out var head) ||
+                !bones.TryGetValue("upperarm_l", out var leftShoulder))
+                throw new InvalidOperationException("Incomplete imported adult skeleton " + (index + 1));
+
+            var bounds = renderers[0].bounds;
+            foreach (var renderer in renderers)
+            {
+                renderer.updateWhenOffscreen = true;
+                bounds.Encapsulate(renderer.bounds);
+                string part = renderer.name.ToLowerInvariant();
+                string map = part.Contains("casualsuit") || part.Contains("worksuit") ? "outfit" + (index + 1) :
+                    part.Contains("short0") || part.Contains("bob01") ? "hair" + (index + 1) :
+                    part.Contains("shoes") ? "shoes" : part.Contains("low-poly") ? "eyes" : "skin" + (index + 1);
+                Material appearance = Mat("Human appearance " + map, 0xffffff, map == "eyes" ? .55f : .15f);
+                string texturePath = folder + "Textures/" + map;
+                var image = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath + ".png") ??
+                    AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath + ".jpg");
+                appearance.mainTexture = image;
+                appearance.color = image ? Color.white : Color32From(map.StartsWith("skin") ? 0xbb846a : map.StartsWith("hair") ? 0x382823 : 0x667d7e);
+                if (map.StartsWith("hair"))
+                {
+                    appearance.SetFloat("_Mode", 1);
+                    appearance.EnableKeyword("_ALPHATEST_ON");
+                    appearance.SetFloat("_Cutoff", .42f);
+                    appearance.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+                }
+                EditorUtility.SetDirty(appearance);
+                renderer.sharedMaterials = Enumerable.Repeat(appearance, renderer.sharedMaterials.Length).ToArray();
+            }
+            float factor = 1.77f / bounds.size.y;
+            model.transform.localScale = Vector3.one * factor;
+            model.transform.localPosition = Vector3.up * ((rig.position.y - bounds.min.y) * factor - .04f);
+            // Standardize the direction of the face independently of FBX conversion.
+            if (bones.TryGetValue("ball_l", out var toes) && bones.TryGetValue("foot_l", out var ankle) &&
+                (toes.position - ankle.position).z > .02f)
+                model.transform.localRotation = Quaternion.Euler(0, 180, 0);
+
+            foreach (var renderer in rig.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (renderer.transform.IsChildOf(model.transform)) continue;
+                if (actor.injuryContact && renderer.transform.IsChildOf(actor.injuryContact)) continue;
+                if (actor.padLeft && renderer.transform.IsChildOf(actor.padLeft)) continue;
+                if (actor.padRight && renderer.transform.IsChildOf(actor.padRight)) continue;
+                renderer.enabled = false;
+            }
+            var follower = actor.model = actor.gameObject.AddComponent<CasualtyModel>();
+            follower.space = rig;
+            var joints = new List<CasualtyModel.Joint>();
+            Quaternion inverse = Quaternion.Inverse(rig.rotation);
+            Transform Skin(string name) => bones.TryGetValue(name, out var value) ? value : null;
+            void Map(string controlPath, string boneName, string controlEnd = null, string boneEnd = null)
+            {
+                var control = rig.Find(controlPath);
+                var skin = Skin(boneName);
+                if (!control || !skin) return;
+                Transform skinTip = boneEnd != null ? Skin(boneEnd) : null;
+                Transform controlTip = controlEnd != null ? control.Find(controlEnd) : null;
+                joints.Add(new CasualtyModel.Joint
+                {
+                    control = control, skin = skin, controlTip = controlTip, skinTip = skinTip,
+                    restControl = inverse * control.rotation, restSkin = inverse * skin.rotation,
+                    bindDirection = skinTip ? inverse * (skinTip.position - skin.position) : Vector3.zero
+                });
+            }
+            Map("Torso", "spine_01");
+            Map("Torso/Head", "head");
+            bool leftIsPositive = rig.InverseTransformPoint(leftShoulder.position).x > 0;
+            foreach (string controlSide in new[] { "L", "R" })
+            {
+                string boneSide = (controlSide == "R") == leftIsPositive ? "_l" : "_r";
+                string arm = "Torso/" + controlSide + "Arm";
+                string leg = controlSide + "Leg";
+                Map(arm, "upperarm" + boneSide, "Elbow", "lowerarm" + boneSide);
+                Map(arm + "/Elbow", "lowerarm" + boneSide, "Wrist pivot", "hand" + boneSide);
+                Map(leg, "thigh" + boneSide, "Knee", "calf" + boneSide);
+                Map(leg + "/Knee", "calf" + boneSide, "Ankle pivot", "foot" + boneSide);
+                if (controlSide != "R" || !actor.injuryContact) continue;
+                actor.upperArm = Skin("upperarm" + boneSide);
+                actor.forearm = Skin("lowerarm" + boneSide);
+                actor.wrist = Skin("hand" + boneSide);
+                Vector3 mark = Vector3.Lerp(actor.forearm.position, actor.wrist.position, .46f) - rig.forward * .044f;
+                actor.injuryContact.SetParent(actor.forearm, true);
+                actor.injuryContact.SetPositionAndRotation(mark, rig.rotation * Quaternion.Euler(0, 0, 90));
+            }
+            follower.joints = joints.ToArray();
+        }
+
+        static void SetSternum(CasualtyActor actor, Transform room, Vector3 position, int index)
+        {
+            actor.sternum = Node(room, "Lower sternum placement target", position + Spot(0, .18f, 1.13f));
+            actor.treatmentView.localPosition = actor.sternum.localPosition + Spot(-.63f, .76f, .26f);
+            var outline = actor.placementOutline = Node(actor.sternum, "Assisted placement outline", Spot(0, .013f, 0));
+            Material highlight = Mat("Treatment guide", 0x42ddcc, 0, "Unlit/Color");
+            foreach (int side in new[] { -1, 1 })
+            {
+                Box(outline, "Short bracket", side * .072f, 0, 0, .009f, .008f, .135f, highlight);
+                Box(outline, "Long bracket", 0, 0, side * .069f, .143f, .008f, .009f, highlight);
+            }
+            outline.gameObject.SetActive(false);
+            var hands = actor.rescuerHands = Node(actor.sternum, "Stacked responder hands", Spot(0, .038f, 0));
+            var skin = Mat("Responder glove", 0x436d88, .32f);
+            for (int side = 0; side < 2; side++)
+            {
+                var hand = Node(hands, side == 0 ? "Lower hand" : "Upper hand", Spot(0, .027f * side, 0));
+                hand.localEulerAngles = Spot(0, side * 65, 0);
+                Ellipsoid(hand, "Palm", Spot(.013f, 0, .009f), Size(.09f, .034f, .122f), skin);
+                for (int finger = 0; finger < 4; finger++)
+                    Ellipsoid(hand, "Finger " + finger, Spot(-.037f + finger * .021f, -.002f, .070f), Size(.021f, .027f, .060f - finger * .005f), skin);
+                Ellipsoid(hand, "Thumb", Spot(.06f, -.007f, .022f), Size(.051f, .026f, .026f), skin);
+                Ellipsoid(hand, "Cuff", Spot(.007f, .031f, -.059f), Size(.082f, .08f, .091f), navy);
+            }
+            hands.gameObject.SetActive(false);
+        }
+
+        static void Tube(Transform parent)
+        {
+            Ellipsoid(parent, "Toothpaste tube", Vector3.zero, Size(.062f, .054f, .173f), paper);
+            Box(parent, "Tube label", 0, .018f, .005f, .057f, .023f, .070f, teal);
+            var cap = Shape(parent, "Toothpaste cap", Spot(0, 0, -.084f), Size(.036f, .017f, .036f), metal, PrimitiveType.Cylinder);
+            cap.localEulerAngles = Spot(90, 0, 0);
+        }
+
+        static Material Fluid(string name, int color, float alpha, bool particle)
+        {
+            var material = Mat(name, color, 0, "FirstResponse/Training Fluid");
+            Color tint = Color32From(color);
+            tint.a = alpha;
+            material.color = tint;
+            if (particle) material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FirstResponse/Art/Surfaces/FluidMask.png");
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        static ParticleSystem TreatmentParticles(Transform parent, string name, float size, float lifetime, Material mat, float rate)
+        {
+            var particles = Node(parent, name, Vector3.zero).gameObject.AddComponent<ParticleSystem>();
+            var main = particles.main;
+            main.playOnAwake = false;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = lifetime;
+            main.startSpeed = .15f;
+            main.startSize = size;
+            main.gravityModifier = .53f;
+            var emission = particles.emission;
+            emission.rateOverTime = rate;
+            var shape = particles.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = .009f;
+            particles.GetComponent<ParticleSystemRenderer>().sharedMaterial = mat;
+            return particles;
         }
 
         static Transform AddPad(Transform torso, string name, Vector3 position)
@@ -102,6 +292,7 @@ namespace FirstResponse
             foreach (var child in machine.states) machine.RemoveState(child.state);
             while (controller.parameters.Length > 0) controller.RemoveParameter(0);
             controller.AddParameter("Pose", AnimatorControllerParameterType.Int);
+            controller.AddParameter("Distress", AnimatorControllerParameterType.Float);
             controller.AddParameter("Intervention", AnimatorControllerParameterType.Trigger);
             foreach (CasualtyPose pose in Enum.GetValues(typeof(CasualtyPose)))
             {

@@ -8,18 +8,57 @@ namespace FirstResponse
         public Camera eyes;
         public TrainingGame Game { get; set; }
         public Station Focused { get; private set; }
+        public bool CloseView { get; private set; }
         CharacterController motor;
+        Vector3 standingCamera;
+        Quaternion standingLook;
+        Quaternion viewBase;
+        Vector2 viewAim;
         float pitch;
         float fall;
         Station carrying;
         Vector3 rest;
         Quaternion restRotation;
 
-        void Awake() => motor = GetComponent<CharacterController>();
+        void Awake()
+        {
+            motor = GetComponent<CharacterController>();
+            standingCamera = eyes.transform.localPosition;
+        }
+
+        public void SetCloseView(Transform viewpoint, Transform target)
+        {
+            if (!viewpoint || !target)
+            {
+                if (!CloseView) return;
+                eyes.transform.localPosition = standingCamera;
+                eyes.transform.localRotation = standingLook;
+                CloseView = false;
+                eyes.fieldOfView = 62;
+                SetFocus(null);
+                return;
+            }
+            if (!CloseView) standingLook = eyes.transform.localRotation;
+            viewAim = Vector2.zero;
+            viewBase = Quaternion.LookRotation(target.position - viewpoint.position);
+            eyes.transform.SetPositionAndRotation(viewpoint.position, viewBase);
+            eyes.fieldOfView = 56;
+            CloseView = true;
+            SetFocus(null);
+        }
+
+        internal void UpdateMarkers()
+        {
+            if (Game == null) return;
+            foreach (var station in Game.GetComponentsInChildren<Station>(true))
+                if (station.marker) station.marker.enabled = false;
+            Focused = null;
+        }
 
         public void Warp(Transform anchor)
         {
             RestoreEquipment();
+            SetCloseView(null, null);
             SetFocus(null);
             motor.enabled = false;
             transform.SetPositionAndRotation(anchor.position, anchor.rotation);
@@ -30,6 +69,14 @@ namespace FirstResponse
 
         public void Tick(float sensitivity)
         {
+            if (CloseView)
+            {
+                viewAim.x = Mathf.Clamp(viewAim.x + Input.GetAxisRaw("Mouse X") * sensitivity, -24, 24);
+                viewAim.y = Mathf.Clamp(viewAim.y - Input.GetAxisRaw("Mouse Y") * sensitivity, -24, 24);
+                eyes.transform.rotation = viewBase * Quaternion.Euler(viewAim.y, viewAim.x, 0);
+                RefreshFocus();
+                return;
+            }
             transform.Rotate(0, Input.GetAxisRaw("Mouse X") * sensitivity, 0);
             pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * sensitivity, -77, 77);
             eyes.transform.localRotation = Quaternion.Euler(pitch, 0, 0);
@@ -57,9 +104,13 @@ namespace FirstResponse
         void SetFocus(Station station)
         {
             if (Focused == station) return;
-            if (Focused) Focused.Focus(false);
+            if (Focused) { Focused.Focus(false); if (Focused.marker) Focused.marker.enabled = false; }
             Focused = station;
-            if (Focused) Focused.Focus(true);
+            if (Focused && Game.Assisted)
+            {
+                if (Focused.marker) Focused.marker.enabled = true;
+                Focused.Focus(true);
+            }
         }
 
         public void Pick(Station station)

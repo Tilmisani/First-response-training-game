@@ -10,14 +10,14 @@ First Response is an offline Unity desktop first-aid simulation for the Universi
 4. **Living room** — recognize a normally breathing unresponsive adult, activate dispatch, position for recovery and continue checking breathing.
 5. **Gym** — recognize suspected arrest, activate dispatch, practice compression rhythm, set up an AED, follow analysis and shock prompts, resume CPR and hand over.
 
-The hub has a reception area and five scripted entrances. Rooms unlock in order. Players may revisit complete cases, review the handbook at any time and reset records through a confirmation screen. The score starts from critical objectives completed and deducts six points per incorrect educational choice, capped at 36 points. Mistakes do not gate progression after correction. Emergency contact, treatment duration and results are simulated.
+The hub has a reception area and five scripted entrances. Rooms unlock in order. Players may revisit complete cases, review the handbook at any time and reset records through a confirmation screen. The score starts from critical objectives completed and deducts six points per incorrect educational choice, capped at 36 points. Mistakes do not gate progression after correction. Assisted maintains an objective HUD, while Realistic shows casualty observations during assessment and removes training cues. Delays are reported separately from the score. Emergency contact, treatment duration and results are simulated.
 
 ## Architecture
 
 - `TrainingPlayer` uses a CharacterController and a camera-centred physics ray. `Station` owns feedback, reusable trigger doors, pickup references, particle control and spatial cues.
-- `TrainingGame` connects player action, UI and scenario state. `Attempt` defines required actions and medically relevant dependencies. `AedTrainer` visualizes device phases. `CompressionRhythm` computes a rate from recent taps.
-- `CasualtyActor` maps attempt state to Animator parameters. An Editor builder creates position and rotation clips on a hierarchical rig.
-- `TrainingInterface` renders resolution-scaled screens, HUD and handbook. `Localization` reads a shared key table, shapes and reorders Arabic text with Windows ICU and mirrors screen layout. The Arabic HUD draws the shaped presentation glyphs directly with a Noto atlas. `LocalSign` handles room signage.
+- `TrainingGame` connects player actions to UI and scenario state. `ScenarioLesson` separates recognition from treatment. `CasualtyCondition` holds time and observable signs. `AedTrainer` and `CompressionRhythm` manage device phases and compression timing.
+- `CasualtyActor` maps patient state to an Animator, and `CasualtyModel` applies the posed controls to textured skinned adults. A joint alignment check gates the kitchen treatment.
+- `TrainingInterface` uses UI Toolkit for responsive, mirrored screens. `Localization` reads the bilingual key table. `TrainingTypography` and `SignAtlas` render logical Arabic with the Advanced Text Generator and Noto Sans Arabic.
 - `TrainingProgress` writes completion, scores, recorded actions and preferences to an atomic local JSON save.
 - `GameBuilder`, `Rooms` and `CasualtyBuilder` create the hub, five rooms, prefabs, materials, lights, locomotion, colliders and Animator assets. The single training scene places rooms in separate enclosed volumes reached through the hub doors.
 - `StandaloneVerification` drives real physics raycasts and the same interaction handlers with a separate QA save directory.

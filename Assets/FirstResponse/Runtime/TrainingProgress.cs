@@ -8,6 +8,7 @@ namespace FirstResponse
     public sealed class TrainingProgress
     {
         public string language = "";
+        public TrainingDifficulty difficulty;
         public float volume = .8f;
         public float sensitivity = 2.2f;
         public bool[] finished = new bool[5];
@@ -19,7 +20,16 @@ namespace FirstResponse
 
         public bool Unlocked(int room) => room >= 0 && room < 5 && (room == 0 || finished[room - 1]);
         public bool Complete => Array.TrueForAll(finished, value => value);
-        static string Pathname => Path.Combine(StandaloneVerification.OutputDirectory ?? Application.persistentDataPath, "training.json");
+        static string Pathname
+        {
+            get
+            {
+                string[] args = Environment.GetCommandLineArgs();
+                int profile = Array.IndexOf(args, "-fr-profile");
+                string isolated = profile >= 0 && profile + 1 < args.Length ? Path.GetFullPath(args[profile + 1]) : null;
+                return Path.Combine(StandaloneVerification.OutputDirectory ?? isolated ?? Application.persistentDataPath, "training.json");
+            }
+        }
 
         public static TrainingProgress Load()
         {

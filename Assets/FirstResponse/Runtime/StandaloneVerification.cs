@@ -68,9 +68,11 @@ namespace FirstResponse
             game.SetVolume(.67f);
             game.Back();
             Check(TrainingProgress.Load().language == "ar" && Mathf.Approximately(TrainingProgress.Load().volume, .67f), "settings round trip");
-            Check(game.Text.Visual("الإسعاف 997 (AED)").Contains("997"), "Arabic display preserves numeric order");
             yield return Snapshot("03-menu-ar.png");
+            bool realistic = Environment.GetCommandLineArgs().Contains("-fr-realistic");
+            game.ChangeDifficulty(realistic ? TrainingDifficulty.Realistic : TrainingDifficulty.Assisted);
             game.ReturnHub();
+            Check(TrainingProgress.Load().difficulty == game.Data.difficulty, "difficulty preference persisted");
             var door = game.doors[0];
             MoveTo(door.transform.position + new Vector3(0, .04f, -1.7f), door.transform.position + new Vector3(0, 1.1f, 0));
             Check(game.player.FindStation() == door, "door camera raycast");
@@ -83,22 +85,49 @@ namespace FirstResponse
                 yield return new WaitForFixedUpdate();
             }
             Check(game.Room == 0, "player entered door trigger");
+            Check(game.Assisted != realistic, "selected room difficulty");
+            Check(game.ActiveCasualty.model, "rigged adult mesh");
+            Check(game.GetComponent<TrainingInterface>().document.rootVisualElement != null, "UI Toolkit root initialized");
             Vector3 start = game.player.transform.position;
             for (int i = 0; i < 35; i++) game.player.Move(Vector3.back, .02f);
             Check(game.player.transform.position.z < start.z - .7f && game.player.transform.position.z > game.roomSpawns[0].position.z - 1.5f, "player movement and back-wall collision");
             yield return Snapshot("04-kitchen-ar.png");
             At("stove");
             At("inspect");
-            game.Choose("!ice");
-            Check(game.Feedback == "wrong.ice" && game.Attempt.Mistakes == 1, "incorrect choice and retry");
-            At("inspect");
+            Check(game.Mode == ScreenMode.Identify, "separate diagnosis screen");
+            game.Choose("flame");
+            Check(game.Mode == ScreenMode.Identify && game.DiagnosisFeedback == "wrong.flame", "incorrect diagnosis keeps assessment open");
             game.Choose("oil");
+            Check(game.Mode == ScreenMode.Treatment, "correct diagnosis opens treatment screen");
+            yield return Snapshot("04b-treatment-ar.png");
+            game.Choose("paste");
+            Check(game.Mode == ScreenMode.Consequence && game.ActiveCasualty.Preview, "toothpaste consequence preview");
+            float frozen = game.Attempt.Condition.Elapsed;
+            yield return Snapshot("04c-consequence-ar.png");
+            Check(Mathf.Approximately(game.Attempt.Condition.Elapsed, frozen) && game.Attempt.Mistakes == 2 && !game.Attempt.Has("cool"),
+                "preview freezes clock and preserves live treatment");
+            game.Back();
+            game.Choose("cool");
+            Check(game.Mode == ScreenMode.Play && !game.Attempt.Has("cool"), "treatment selection requires real interaction");
             At("faucet");
             Check(game.faucet.water.isPlaying && game.faucet.cue.isPlaying, "faucet particles and audio");
             var cool = Find("cool");
             game.TickHold(cool, true, 4f);
+            Check(game.HoldFraction == 0, "cooling cannot progress before skin contact");
+            game.ToggleTreatmentView();
+            Check(game.CloseView && game.player.FindStation() == cool, "sink camera aims at actual treatment collider");
+            yield return new WaitForSeconds(1.2f);
+            yield return Snapshot("05a-contact-check.png");
+            var actor = game.ActiveCasualty;
+            Check(actor.CoolingContact, "injured skin aligned with the stream: " +
+                Vector3.Distance(actor.injuryContact.position, actor.coolingTarget.position).ToString("F3") + " m; " +
+                "shoulder-to-stream " + Vector3.Distance(actor.upperArm.position, actor.coolingTarget.position).ToString("F3") +
+                " m, joint " + actor.injuryContact.position.ToString("F3") + ", target " + actor.coolingTarget.position.ToString("F3"));
+            game.TickHold(cool, true, 4f);
             yield return Snapshot("05-cooling-ar.png");
             game.TickHold(cool, true, 8.2f);
+            Check(game.Attempt.Has("cool") && !game.faucet.water.isPlaying, "cooling ends at the physical timer");
+            game.ToggleTreatmentView();
             At("jewelry");
             var covering = At("coverpack");
             Check(covering.pickup.isKinematic && !covering.pickup.detectCollisions, "rigidbody equipment pickup");
@@ -106,21 +135,30 @@ namespace FirstResponse
             At("cover");
             At("assessment");
             Finish(0);
-            Check(game.Data.best[0] == 94, "corrected mistake score");
+            Check(game.Data.best[0] == 88, "corrected mistake score");
             game.Language(false);
             game.Enter(1);
+            Check(game.ActiveCasualty.bleeding, "workshop wound VFX configured");
+            yield return new WaitForSeconds(.35f);
+            Check(game.ActiveCasualty.bleeding.isPlaying, "workshop blood droplets active");
+            Find("pressure");
+            game.ToggleTreatmentView();
+            yield return Snapshot("06a-workshop-bleed.png");
+            game.ToggleTreatmentView();
+            game.AdvanceScenario(34);
+            Check(game.Attempt.Condition.Delayed && game.Attempt.Condition.Stage == 1, "simulated untreated bleeding deterioration");
             At("pressure", hold: true);
-            Check(game.Attempt.Has("pressure") && !game.Attempt.Has("call"), "direct pressure available immediately");
-            At("call"); At("scene"); At("inspect"); game.Back(); At("monitor");
+            Check(game.Attempt.Has("pressure") && !game.Attempt.Has("call") && game.Attempt.Condition.Controlled, "direct pressure available immediately");
+            At("call"); At("scene"); At("inspect"); game.Choose("severeBleeding"); game.Choose("pressure"); At("monitor");
             yield return Snapshot("06-workshop-en.png");
             Finish(1);
 
             game.Enter(2);
             At("scene");
             At("call");
-            At("airway"); game.Choose("!sweep");
-            Check(game.Feedback == "wrong.sweep", "choking wrong-action feedback");
-            At("airway"); game.Choose("airway");
+            At("airway"); game.Choose("severeChoking"); game.Choose("water");
+            Check(game.Mode == ScreenMode.Consequence && game.Feedback == "wrong.water", "choking wrong-action feedback");
+            game.Back(); game.Choose("blow");
             At("thrust");
             Check(game.Attempt.Thrusts == 0 && game.Feedback == "need.blow", "invalid early thrust blocked");
             for (int i = 0; i < 5; i++) At("blow");
@@ -133,9 +171,9 @@ namespace FirstResponse
 
             game.Enter(3);
             At("call"); At("scene"); At("response");
-            At("breathing"); game.Choose("breathing");
-            At("wrongcpr"); game.Choose("!wrongcpr");
-            Check(game.Feedback == "wrong.wrongcpr", "normal-breathing CPR feedback");
+            At("breathing"); game.Choose("normal"); game.Choose("wrongcpr");
+            Check(game.Mode == ScreenMode.Consequence && game.Feedback == "wrong.wrongcpr", "normal-breathing CPR feedback");
+            game.Back(); game.Choose("recovery");
             At("recovery");
             yield return new WaitForSeconds(.8f);
             Check(game.casualties[3].animator.GetCurrentAnimatorStateInfo(0).IsName("Recovery"), "Animator recovery transition");
@@ -145,22 +183,25 @@ namespace FirstResponse
 
             game.Enter(4);
             At("scene"); At("response");
-            At("breathing"); game.Choose("breathing");
+            At("breathing"); game.Back();
             At("call");
             At("cpr");
-            Check(game.Mode == ScreenMode.Rhythm, "CPR available before AED pickup and diagnosis choice");
+            Check(game.Mode == ScreenMode.Placement && game.CloseView, "CPR available before AED pickup and diagnosis choice");
+            Check(game.ActiveCasualty.placementOutline.gameObject.activeSelf == !realistic, "CPR outline is Assisted only");
+            yield return Snapshot("09a-placement.png");
+            VerifyPlacement();
             game.ApplyCompression(0);
             game.ApplyCompression(.83f);
             Check(game.Rhythm.Rate < 100, "slow CPR feedback rate");
             for (int i = 0; i < 10; i++) game.ApplyCompression(2.5f + i * 60f / 110);
             Check(game.Attempt.Has("cpr") && game.Mode == ScreenMode.Play && Mathf.Abs(game.Rhythm.Rate - 110) < .5f, "CPR rhythm completion");
-            At("aed"); At("aed"); At("aed");
+            At("aed"); At("aedPowerButton"); At("aed");
             Check(game.Attempt.Aed == AedPhase.Pads && game.Feedback == "need.pads", "AED rejects missing pads");
             At("padA"); At("padB"); At("aed"); At("aed");
             Check(game.Attempt.Aed == AedPhase.Analyzing && !game.Attempt.Has("shock"), "AED analysis interlock");
             yield return new WaitForSeconds(3.2f);
             Check(game.Attempt.Aed == AedPhase.ClearShock && !game.Attempt.Has("shock"), "shock advice requires clearance");
-            At("aed"); At("aed");
+            At("aed"); At("aedShockButton");
             Check(game.Attempt.Aed == AedPhase.Resume, "simulated shock");
             At("cpr");
             yield return Snapshot("09-cpr-en.png");
@@ -170,18 +211,27 @@ namespace FirstResponse
             yield return Snapshot("10-results-en.png");
             Check(TrainingProgress.Load().Complete, "completion persisted to disk");
             game.Enter(2);
-            At("scene"); At("airway"); game.Choose("airway"); At("call");
+            At("scene"); At("airway"); game.Choose("severeChoking"); game.Choose("blow"); At("call");
             for (int i = 0; i < 5; i++) At("blow");
             At("thrust"); At("thrust"); At("thrust");
             Check(game.Attempt.ChokingUnresponsive && game.Attempt.Thrusts == 2, "unresponsive choking interlock");
-            At("chokeCpr");
+            At("chokeCpr"); VerifyPlacement();
             for (int i = 0; i < 10; i++) game.ApplyCompression(i * 60f / 110);
             Check(game.Attempt.Has("chokeCpr"), "choking collapse CPR");
             Finish(2);
             game.Enter(0);
-            Check(game.Attempt.Progress == 0 && game.Data.best[0] == 94 && game.Data.finished[0], "room replay preserves record");
+            Check(game.Attempt.Progress == 0 && game.Data.best[0] == 88 && game.Data.finished[0], "room replay preserves record");
             game.ResetProgress();
             Check(!TrainingProgress.Load().finished[0] && game.Data.Unlocked(0) && !game.Data.Unlocked(1), "confirmed reset state persists");
+        }
+
+        void VerifyPlacement()
+        {
+            Vector3 origin = game.player.eyes.transform.position;
+            var sternum = game.ActiveCasualty.sternum;
+            Check(!game.TryPlaceHands(new Ray(origin, sternum.position + sternum.right * .20f - origin)), "incorrect hand placement rejected");
+            Check(game.TryPlaceHands(new Ray(origin, sternum.position - origin)) && game.Mode == ScreenMode.Rhythm,
+                "centered hand placement starts CPR");
         }
 
         IEnumerator Snapshot(string name)

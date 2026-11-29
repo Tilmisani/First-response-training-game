@@ -2,13 +2,12 @@ using UnityEngine;
 
 namespace FirstResponse
 {
-    public enum StationKind { Action, Choice, Supply, Hold, Door, Exit, Rhythm, Aed, Report }
+    public enum StationKind { Action, Choice, Supply, Hold, Door, Exit, Rhythm, Aed, AedControl, Report, TreatmentOption }
 
     public sealed class Station : MonoBehaviour
     {
         public string key;
         public StationKind kind;
-        public string[] choices;
         public float seconds = 3;
         public int destination;
         public Renderer marker;
@@ -18,6 +17,9 @@ namespace FirstResponse
         public Rigidbody pickup;
         public ParticleSystem water;
         public LineRenderer waterStream;
+        public Transform waterImpact;
+        public Transform contact;
+        public Vector3 PromptPoint => marker ? marker.transform.position : transform.position;
         bool open;
         float opening;
 
@@ -43,11 +45,16 @@ namespace FirstResponse
             {
                 float time = Time.time * 24;
                 waterStream.SetPosition(1, new Vector3(Mathf.Sin(time) * .006f, -.12f, 0));
-                waterStream.SetPosition(2, new Vector3(Mathf.Sin(time + 1.5f) * .008f, -.25f, -.006f));
+                waterStream.SetPosition(2, waterImpact && waterImpact.gameObject.activeSelf ? waterStream.transform.InverseTransformPoint(waterImpact.position) : new Vector3(Mathf.Sin(time + 1.5f) * .008f, -.31f, -.006f));
             }
             if (!movingDoor) return;
             opening = Mathf.MoveTowards(opening, open ? 1 : 0, Time.deltaTime * 1.5f);
             movingDoor.localRotation = Quaternion.Euler(0, -102 * Mathf.SmoothStep(0, 1, opening), 0);
+        }
+
+        void LateUpdate()
+        {
+            if (contact) transform.position = contact.position;
         }
 
         public void ResetDoor() => open = false;

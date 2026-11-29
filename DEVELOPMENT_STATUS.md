@@ -1,10 +1,7 @@
 # Development status
 
-The Windows release and Unity source are ready for submission. The installed and tested Editor is Unity **6000.6.10f1** with Windows Standalone support and the Built-in Render Pipeline.
+## 30 November 2026 immersion revision
 
-- **Foundation and gameplay** · Five scenarios, a furnished hub, persistent progression, bilingual UI and handbook, spatial audio sources, animated casualties, a reusable door and AED, and physical equipment interactions.
-- **Build checkpoints** · The initial Editor bootstrap returned code 198 due to a missing license. After Unity Personal activation the project compiled, generated and validated. An early Windows build was saved at the first Git checkpoint. Later checks caught an AED raycast synchronization issue and disconnected glyphs in the Arabic HUD. Both were corrected before packaging.
-- **Verification** · The final release runs the five primary paths and the choking collapse replay through real scene raycasts and interaction handlers. See the test report for the coverage and remaining manual checks.
-- **Delivery** · The release executable is in `Builds/Windows`. The Unity project ZIP and Windows release ZIP are in the parent workspace. Local Git checkpoints include the generated scene and its asset metadata.
+The five-room project now has separate identification and treatment screens, visual consequence previews, persistent Assisted and Realistic modes, simulated condition and time, close-up treatment views, anatomical CPR placement, and physical AED controls. The kitchen hold now depends on water and forearm contact. The workshop models active bleeding and a placed dressing. The casualties use rigged, textured adult meshes, and on-screen and world text share Unity UI Toolkit's Arabic shaper.
 
-For a resumed session, start with `README.md` and `TEST_REPORT.md`. Runtime code is under `Assets/FirstResponse/Runtime`. The generated-scene ownership and build commands are documented in the README.
+The local repository retains the original release checkpoint. Unity Personal activation was restored after an initial batch exit 198. The final build checks, test limits, and reproduction commands are in [TEST_REPORT.md](TEST_REPORT.md). The Unity project and Windows ZIPs are delivered in the parent workspace.

@@ -32,7 +32,7 @@ objective	Current objective	الهدف الحالي
 equipment	Equipment	المعدات
 empty	None selected	لا توجد معدات محددة
 feedback	Training feedback	ملاحظات التدريب
-controls	WASD  Move  •  Mouse  Look  •  E  Interact  •  Click  Treat  •  Tab  Objectives  •  F  Handbook  •  Esc  Pause	الحركة WASD  •  النظر بالفأرة  •  التفاعل E  •  العلاج بالنقر  •  الأهداف Tab  •  الدليل F  •  الإيقاف Esc
+controls	WASD  Move  •  Mouse  Look  •  E  Interact  •  Click  Treat  •  Tab  Objectives  •  F  Handbook  •  V  Treatment view  •  Esc  Pause	الحركة WASD  •  النظر بالفأرة  •  التفاعل E  •  العلاج بالنقر  •  الأهداف Tab  •  الدليل F  •  منظور العلاج V  •  الإيقاف Esc
 interact	E · Interact	E · تفاعل
 treat	Click · Treat	انقر للعلاج
 hold	Hold click to treat	اضغط باستمرار للعلاج
@@ -196,3 +196,53 @@ need.chokeCpr	Stop back blows and thrusts. Call for emergency help and start CPR
 chokeRhythmInfo	Follow dispatcher guidance. Start with compressions and look for a visible object before giving breaths if trained. Input measures timing only.	اتبع تعليمات الطوارئ. ابدأ بالضغطات وتحقق من وجود جسم مرئي قبل إعطاء النفخات إذا كنت مدربًا. يقيس الإدخال التوقيت فقط.
 ok.chokeCpr	Continue CPR and follow dispatcher instructions until responders take over.	واصل الإنعاش واتبع تعليمات الطوارئ حتى يتولى المسعفون الرعاية.
 takeaway	All five rooms complete. Keep monitoring after treatment, and hand over promptly when responders arrive.	اكتملت الغرف الخمس. واصل المراقبة بعد التدخل، وسلّم المصاب للمسعفين عند وصولهم.
+identifyCondition	Identify the condition	حدّد حالة المصاب
+chooseTreatment	Choose the treatment	اختر طريقة الإسعاف
+treatmentSelect	Choose a response, then carry it out in the room.	اختر الإجراء، ثم نفّذه داخل الغرفة.
+assisted	Assisted	تدريب موجّه
+realistic	Realistic	محاكاة واقعية
+simCondition	Simulated condition	حالة المصاب في المحاكاة
+condition.watch	Needs assessment	تحتاج إلى تقييم
+condition.urgent	Needs urgent attention	تحتاج إلى تدخل عاجل
+condition.controlled	Situation controlled	تمت السيطرة على الحالة
+condition.critical	Critical	حرجة
+sign.responsive	Responsive	يستجيب
+sign.unresponsive	Unresponsive	لا يستجيب
+sign.normal	Breathing normally	يتنفّس طبيعيًا
+sign.obstructed	Airway obstructed	مجرى الهواء مسدود
+sign.gasp	Abnormal gasps	شهقات غير طبيعية
+sign.absent	No normal breathing	لا يتنفّس طبيعيًا
+sign.noBleeding	No visible bleeding	لا يوجد نزيف ظاهر
+sign.bleeding	Active bleeding	نزيف مستمر
+sign.controlledBleeding	Bleeding controlled	تمت السيطرة على النزيف
+elapsed	Elapsed time	الوقت المنقضي
+debriefDelay	The case required reassessment during a delay. At handover, tell responders what changed and which care you gave.	تطلّبت الحالة إعادة تقييم أثناء التأخير. عند تسليم المصاب، أخبر المسعفين بما تغيّر وبالإسعافات التي قدّمتها.
+severeBleeding	Severe external bleeding	نزيف خارجي شديد
+minorBleeding	Minor bleeding	نزيف طفيف
+severeChoking	Severe airway obstruction	انسداد شديد في مجرى الهواء
+effectiveCough	Effective coughing	سعال فعّال
+wrong.minorBleeding	The blood keeps flowing. Treat this as severe bleeding.	يستمر تدفّق الدم. تعامل مع الحالة على أنها نزيف شديد.
+wrong.effectiveCough	The casualty cannot speak or cough effectively.	لا يستطيع المصاب التحدّث أو السعال بفعالية.
+plan.faucet	Use the cool-water tap, then support the injured forearm under the stream.	افتح صنبور الماء البارد، ثم اسند الساعد المصاب تحت الماء الجاري.
+plan.pressure	Apply firm, continuous direct pressure over the wound.	اضغط مباشرة على الجرح بقوة واستمرار.
+plan.blow	Begin with back blows and reassess after each intervention.	ابدأ بضربات الظهر وأعد التقييم بعد كل محاولة.
+plan.recovery	Help the casualty into the recovery position and monitor breathing.	ضع المصاب في وضعية الإفاقة وراقب تنفّسه.
+plan.cpr	Begin chest compressions promptly after calling for help.	ابدأ الضغطات الصدرية فور طلب المساعدة.
+whatIf	What if? · Simulated consequence	ماذا لو؟ · نتيجة في المحاكاة
+retryTreatment	Return to treatment choices	عُد إلى خيارات الإسعاف
+preview.paste	The wound is still painful and cooling has been delayed. Toothpaste is unsuitable for burns. Use cool running water promptly.	ما زال الحرق مؤلمًا وتأخّر تبريده. معجون الأسنان غير مناسب للحروق. استخدم ماءً جاريًا معتدل البرودة فورًا.
+preview.ice	The burn needs cool running water. Ice directly on the wound can cause more skin damage.	يحتاج الحرق إلى ماء جارٍ معتدل البرودة. قد يزيد وضع الثلج مباشرةً تلف الجلد.
+preview.butter	Butter delays appropriate cooling. Use cool running water on the affected skin promptly.	تؤخّر الزبدة التبريد المناسب. استخدم ماءً جاريًا معتدل البرودة على موضع الحرق فورًا.
+preview.lift	When pressure is interrupted, bleeding may continue or recur. Keep pressing over the original dressing.	قد يستمر النزيف أو يتجدّد عند إيقاف الضغط. واصل الضغط فوق الضمادة الأولى.
+preview.water	The airway remains obstructed. Giving water delays the response to severe choking.	ما زال مجرى الهواء مسدودًا. يؤخّر إعطاء الماء التدخّل المناسب للاختناق الشديد.
+preview.wrongcpr	Breathing remains normal. This person needs their airway kept open and their breathing monitored. Unnecessary compressions may cause injury.	ما زال المصاب يتنفّس طبيعيًا. أبقِ مجرى الهواء مفتوحًا وراقب تنفّسه. قد تسبّب الضغطات الصدرية غير اللازمة إصابة.
+delayCpr	Wait for the AED before starting CPR	انتظر وصول مزيل الرجفان قبل بدء الإنعاش
+wrong.delayCpr	Starting CPR promptly matters. Ask someone to bring an AED while you start compressions.	ابدأ الإنعاش فورًا. اطلب من أحد الحاضرين إحضار مزيل الرجفان بينما تبدأ الضغطات.
+preview.delayCpr	The adult remains unresponsive and has no normal breathing. Start CPR after contacting dispatch while someone brings the AED.	ما زال المصاب لا يستجيب ولا يتنفّس طبيعيًا. ابدأ الإنعاش بعد الاتصال بالإسعاف بينما يحضر شخص آخر مزيل الرجفان.
+placementAim	Click the outlined centre of the chest to position your hands.	انقر الموضع المحدّد في منتصف الصدر لوضع يديك.
+placement.retry	Reposition your hands over the lower half of the breastbone.	أعد وضع يديك فوق النصف السفلي من عظم القصّ.
+rhythmInfoShort	The simulator reads input timing.	تقيس المحاكاة توقيت الضغطات.
+aedPowerButton	AED power button	زر تشغيل مزيل الرجفان
+aedShockButton	AED shock button	زر الصدمة في مزيل الرجفان
+need.aedPowerButton	Press the power button on the AED case.	اضغط زر التشغيل على جهاز مزيل الرجفان.
+need.aedShockButton	Press the illuminated shock button when the AED advises it.	اضغط زر الصدمة المضيء عند صدور تعليمات الجهاز.

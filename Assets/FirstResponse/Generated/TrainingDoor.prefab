@@ -518,7 +518,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FirstResponse.Station
   key: available
   kind: 4
-  choices: []
   seconds: 3
   destination: 0
   marker: {fileID: 1714671994471505013}
@@ -528,6 +527,8 @@ MonoBehaviour:
   pickup: {fileID: 0}
   water: {fileID: 0}
   waterStream: {fileID: 0}
+  waterImpact: {fileID: 0}
+  contact: {fileID: 0}
 --- !u!82 &5999451634576468986
 AudioSource:
   m_ObjectHideFlags: 0

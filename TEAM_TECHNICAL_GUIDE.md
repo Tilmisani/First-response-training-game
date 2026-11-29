@@ -1,31 +1,19 @@
 # Four-person technical walkthrough
 
-These are suggested demonstration responsibilities.
+These are suggested demonstration roles.
 
-## Member 1 — Environment and lighting
+## 1. Environment, models, and lighting
 
-Show the reception, five entrance signs and distinct interiors. Open the Training scene and select a ceiling light, floor collider and kitchen water emitter. Explain that `GameBuilder` owns the reserved generated root and `Rooms` populates room shells and furnishing. Each room has its own use of materials, furniture and spatial lighting. 
-   
-**How do you regenerate without duplicating objects?** The builder finds the reserved root, replaces it and saves the same scene. Place custom scene roots alongside it and keep edits to generated objects in the generator.
+Show the hub and room finishes. Explain how the Editor builder recreates the reserved root and binds the colliders, lights, signs, and action points. Each textured adult uses a MakeHuman Game Engine rig in an FBX export. `RoomFinishes` adds material textures, fixtures, and room-specific props.
 
-## Member 2 — Player, physics and prefabs
+## 2. Player, interaction, and physics
 
-Open the first door with E, then walk through its trigger. Aim the reticle at the stove and take the burn covering. Show the CharacterController, central physics ray, door trigger collider, hinge, rigidbody equipment and spatial audio components. `Station` describes an interaction and `TrainingGame` dispatches it.
-   
-**How is movement prevented in menus?** Player input and movement are called during the Play screen. Modal screens release the cursor, and opening one cancels a hold action.
+Aim at a real object, press E, and walk through a door trigger. Show the CharacterController, camera ray, door prefab, rigidbody pickup, faucet and treatment view. Demonstrate how a contact-following station stays with the wrist or injury as the rig moves. Repeat with the actual AED power and shock buttons.
 
-## Member 3 — UI, localization, audio and persistence
+## 3. UI, Arabic, accessibility, and persistence
 
-Open Settings and switch between Arabic and English. Demonstrate the mirrored HUD, Arabic signs and handbook. Open the faucet and move around it to demonstrate positional audio. Complete a room and reopen the game to show stored progress.
-   
-**How do Arabic and mixed text display?** The UTF-8 table stores logical text. Windows ICU joins Arabic letters and applies bidirectional ordering per wrapped line. The HUD draws those presentation glyphs from a Noto Sans Arabic atlas. The UI mirrors its placement and alignment based on language.
+Switch languages and difficulty, distinguish the identification and treatment windows, and show the visual consequence preview. UI Toolkit Advanced Text Generator shapes logical Arabic with Noto Sans Arabic. The world signs use a shared offscreen UI panel. Explain that mode and scores load from the same JSON save and that timing and deterioration are simulated.
 
-## Member 4 — Animator, emergency flow, CPR and AED
+## 4. Casualty behavior, timing, and CPR
 
-Open the Animator window for the casualty controller and show how the `Pose` integer selects an animation. Compare the workshop arm-protecting posture, restaurant distress, living-room breathing and side-lying transition. Demonstrate the Gym rhythm meter, AED pad targets, analysis interlock, clearance, shock and CPR resumption.
-   
-**What independently learned feature is used?** The attempt model is a C# finite state machine. `CasualtyActor` synchronizes that state with Animator poses and an intervention trigger. The same state informs feedback and treatment availability.
-   
-**What does the rhythm exercise measure?** It estimates cadence from recent intervals. The device lesson models AED prompts and sequencing. 
-
-[Unity Animator parameters](https://docs.unity3d.com/6000.0/Documentation/Manual/AnimationParameters.html) · [Unity Animator transitions](https://docs.unity3d.com/6000.0/Documentation/Manual/class-Transition.html) · [Unity AudioSource API](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/AudioSource.html)
+Show the Animator states and how `CasualtyModel` transfers authored limb directions to the skin rig. Demonstrate the kitchen forearm alignment and water contact test, or direct pressure in the workshop. In the gym, place the virtual hands on the lower sternum, follow the metronome, and show the AED interlocks. Demonstrate the final professional handover. The input tests placement and timing.
