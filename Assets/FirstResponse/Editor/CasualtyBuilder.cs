@@ -63,27 +63,32 @@ namespace FirstResponse
                     actor.forearm = elbow;
                     actor.wrist = Node(elbow, "Wrist contact", Spot(0, -.255f, 0));
                     actor.injuryContact = Node(elbow, "Injury contact", Spot(0, -.116f, -.05f));
-                    var mark = EllipsoidTransform(actor.injuryContact, "Injury base", Vector3.zero,
-                        index == 0 ? Size(.075f, .135f, .014f) : Size(.039f, .104f, .012f), ruby);
-                    actor.injuryRenderer = mark.GetComponent<Renderer>();
                     if (index == 0)
                     {
-                        for (int blister = 0; blister < 5; blister++)
-                            Ellipsoid(actor.injuryContact, "Unbroken burn blister", Spot((blister % 2 == 0 ? 1 : -1) * .012f, -.045f + .021f * blister, -.008f),
-                                Size(.014f, .023f, .008f), Mat("Warm skin highlights", 0xaf5f4e, .42f));
-                        actor.consequenceProp = Node(actor.observationTarget, "Toothpaste tube preview", Spot(.25f, -.19f, -.15f)).gameObject;
-                        Tube(actor.consequenceProp.transform);
+                        actor.consequenceProp = Node(actor.injuryContact, "Toothpaste on skin preview", Vector3.zero).gameObject;
+                        var toothpaste = Mat("Toothpaste on skin", 0xe0eadb, .27f);
+                        for (int stripe = 0; stripe < 3; stripe++)
+                            Shape(actor.consequenceProp.transform, "Toothpaste smear", Spot(stripe * .007f - .007f, .003f, stripe * .017f - .014f),
+                                Size(.023f, .006f, .037f), toothpaste, PrimitiveType.Sphere).localEulerAngles = Spot(0, stripe * 24 - 20, 0);
                         actor.consequenceProp.SetActive(false);
                     }
                     else
                     {
-                        Ellipsoid(actor.injuryContact, "Closed-detail laceration", Spot(0, -.006f, -.009f), Size(.010f, .087f, .005f),
-                            Mat("Blood dark", 0x661823, .44f));
                         actor.bleeding = TreatmentParticles(actor.injuryContact, "Small blood droplets", .012f, .32f,
                             Fluid("Training blood droplets", 0x761e2c, .86f, true), 2.4f);
                     }
-                    actor.dressing = Box(actor.injuryContact, "Soft gauze pad", 0, 0, -.018f, .105f, .15f, .026f, paper);
+                    actor.dressing = Node(actor.injuryContact, index == 0 ? "Loose burn covering" : "Contoured sterile gauze", Vector3.zero);
+                    var cloth = Mat("Woven dressing", 0xf0ece1, .11f);
+                    Surface(cloth, "Textile", new Vector2(8, 8));
+                    FormDressing(actor.dressing, index, cloth);
                     actor.dressing.gameObject.SetActive(false);
+                    if (index == 1)
+                    {
+                        var hands = Node(actor.injuryContact, "Direct pressure responder", Spot(0, .018f, -.025f));
+                        actor.pressureHands = hands;
+                        MakeGlove(hands, Mat("Responder nitrile", 0x408eaa, .25f), true);
+                        hands.gameObject.SetActive(false);
+                    }
                 }
                 var hip = Node(rig, side + "Leg", Spot(.108f * s, .89f, 0));
                 Ellipsoid(hip, "Trouser thigh", Spot(0, -.20f, 0), Size(.184f, .515f, .188f), pants);
@@ -95,11 +100,6 @@ namespace FirstResponse
             }
 
             if (index is 2 or 4) SetSternum(actor, room, position, index);
-            if (index == 4)
-            {
-                actor.padRight = AddPad(torso, "Upper right AED pad", Spot(-.124f, .295f, -.115f));
-                actor.padLeft = AddPad(torso, "Lower left AED pad", Spot(.144f, .102f, -.090f));
-            }
             SetSkin(actor, index);
             if (index >= 3) rig.localRotation = Quaternion.Euler(90, 0, 0);
             else if (index == 1) rig.localRotation = Quaternion.Euler(0, -6, 0);
@@ -120,6 +120,7 @@ namespace FirstResponse
                 !bones.TryGetValue("upperarm_l", out var leftShoulder))
                 throw new InvalidOperationException("Incomplete imported adult skeleton " + (index + 1));
 
+            SkinnedMeshRenderer body = null, outfit = null;
             var bounds = renderers[0].bounds;
             foreach (var renderer in renderers)
             {
@@ -129,6 +130,9 @@ namespace FirstResponse
                 string map = part.Contains("casualsuit") || part.Contains("worksuit") ? "outfit" + (index + 1) :
                     part.Contains("short0") || part.Contains("bob01") ? "hair" + (index + 1) :
                     part.Contains("shoes") ? "shoes" : part.Contains("low-poly") ? "eyes" : "skin" + (index + 1);
+                if (map.StartsWith("skin") && (!body || renderer.sharedMesh.vertexCount > body.sharedMesh.vertexCount)) body = renderer;
+                if (map.StartsWith("outfit")) outfit = renderer;
+                if (map == "shoes") actor.shoes = renderer;
                 Material appearance = Mat("Human appearance " + map, 0xffffff, map == "eyes" ? .55f : .15f);
                 string texturePath = folder + "Textures/" + map;
                 var image = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath + ".png") ??
@@ -201,12 +205,14 @@ namespace FirstResponse
                 actor.injuryContact.SetPositionAndRotation(mark, rig.rotation * Quaternion.Euler(0, 0, 90));
             }
             follower.joints = joints.ToArray();
+            Require(body && outfit, "skinned casualty materials " + index);
+            BindAnatomy(actor, body, leftShoulder, Skin("upperarm_r"), outfit);
         }
 
         static void SetSternum(CasualtyActor actor, Transform room, Vector3 position, int index)
         {
             actor.sternum = Node(room, "Lower sternum placement target", position + Spot(0, .18f, 1.13f));
-            actor.treatmentView.localPosition = actor.sternum.localPosition + Spot(-.63f, .76f, .26f);
+            actor.treatmentView.localPosition = actor.sternum.localPosition + Spot(.77f, .90f, -.23f);
             var outline = actor.placementOutline = Node(actor.sternum, "Assisted placement outline", Spot(0, .013f, 0));
             Material highlight = Mat("Treatment guide", 0x42ddcc, 0, "Unlit/Color");
             foreach (int side in new[] { -1, 1 })
@@ -215,17 +221,14 @@ namespace FirstResponse
                 Box(outline, "Long bracket", 0, 0, side * .069f, .143f, .008f, .009f, highlight);
             }
             outline.gameObject.SetActive(false);
-            var hands = actor.rescuerHands = Node(actor.sternum, "Stacked responder hands", Spot(0, .038f, 0));
-            var skin = Mat("Responder glove", 0x436d88, .32f);
-            for (int side = 0; side < 2; side++)
+            var hands = actor.rescuerHands = Node(actor.sternum, "Stacked responder hands", Spot(0, .023f, 0));
+            var gloves = Mat("Responder nitrile", 0x408eaa, .25f);
+            for (int i = 0; i < 2; i++)
             {
-                var hand = Node(hands, side == 0 ? "Lower hand" : "Upper hand", Spot(0, .027f * side, 0));
-                hand.localEulerAngles = Spot(0, side * 65, 0);
-                Ellipsoid(hand, "Palm", Spot(.013f, 0, .009f), Size(.09f, .034f, .122f), skin);
-                for (int finger = 0; finger < 4; finger++)
-                    Ellipsoid(hand, "Finger " + finger, Spot(-.037f + finger * .021f, -.002f, .070f), Size(.021f, .027f, .060f - finger * .005f), skin);
-                Ellipsoid(hand, "Thumb", Spot(.06f, -.007f, .022f), Size(.051f, .026f, .026f), skin);
-                Ellipsoid(hand, "Cuff", Spot(.007f, .031f, -.059f), Size(.082f, .08f, .091f), navy);
+                var hand = Node(hands, i == 0 ? "Lower responder hand" : "Upper responder hand",
+                    Spot(i * .008f, .023f * i, -.008f * i));
+                hand.localEulerAngles = Spot(i * -5, i * 19, 0);
+                MakeGlove(hand, gloves, true);
             }
             hands.gameObject.SetActive(false);
         }

@@ -13,15 +13,14 @@ The application runs offline on the Windows x86-64 versions supported by Unity 6
 | --- | --- |
 | WASD / mouse | Move / look |
 | E | Interact with the targeted object |
-| Left mouse button | Treat or hold for a sustained action |
+| Left mouse button | Perform a treatment, hold for sustained care, or pick up and place AED pads in the close-up |
 | Space or left mouse button | Tap in time during CPR practice |
 | C | Activate simulated emergency dispatch in applicable rooms |
 | Tab | Objectives and selected equipment |
 | F | First aid handbook |
-| V | Toggle between first-person and close-up treatment views near the casualty |
 | Esc | Leave a treatment view, return from an overlay, or pause |
 
-Choose Assisted or Realistic from the main menu or Level Selection. Assisted shows objectives, focused interaction prompts, the simulated condition and timer, and CPR coaching. In Realistic, examine the casualty to see their observed condition. You can take urgent actions as soon as you recognize the need. Identify the condition, choose treatment in the next window, then perform it at the physical action point. Open the handbook during training to review the longer guidance. Use Settings to adjust sound, mouse sensitivity, language or reset progress. Progress is saved locally when handing over a case.
+The guided simulation shows objectives, context-sensitive prompts, the casualty’s simulated condition, and elapsed time. Use the room’s physical safety controls to isolate hazards and clear space for treatment. You can call for help and take available urgent actions immediately. Identify the condition, choose treatment in the following window, then perform it at the physical action point. Breathing checks, wound care and CPR open their close-ups automatically. When the AED is brought to the casualty, prepare the chest and place each pad on an open outline. The kneeling view stays in place through AED use and resumed CPR. Open the handbook during training to review the longer guidance. Use Settings to adjust sound, mouse sensitivity, language or reset progress. Progress is saved locally when handing over a case.
 
 ## Open or build the project
 

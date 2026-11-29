@@ -32,7 +32,7 @@ objective	Current objective	الهدف الحالي
 equipment	Equipment	المعدات
 empty	None selected	لا توجد معدات محددة
 feedback	Training feedback	ملاحظات التدريب
-controls	WASD  Move  •  Mouse  Look  •  E  Interact  •  Click  Treat  •  Tab  Objectives  •  F  Handbook  •  V  Treatment view  •  Esc  Pause	الحركة WASD  •  النظر بالفأرة  •  التفاعل E  •  العلاج بالنقر  •  الأهداف Tab  •  الدليل F  •  منظور العلاج V  •  الإيقاف Esc
+controls	WASD  Move  •  Mouse  Look  •  E  Interact  •  Click  Treat  •  Tab  Objectives  •  F  Handbook  •  Esc  Pause	الحركة WASD  •  النظر بالفأرة  •  التفاعل E  •  العلاج بالنقر  •  الأهداف Tab  •  الدليل F  •  الإيقاف Esc
 interact	E · Interact	E · تفاعل
 treat	Click · Treat	انقر للعلاج
 hold	Hold click to treat	اضغط باستمرار للعلاج
@@ -199,8 +199,6 @@ takeaway	All five rooms complete. Keep monitoring after treatment, and hand over
 identifyCondition	Identify the condition	حدّد حالة المصاب
 chooseTreatment	Choose the treatment	اختر طريقة الإسعاف
 treatmentSelect	Choose a response, then carry it out in the room.	اختر الإجراء، ثم نفّذه داخل الغرفة.
-assisted	Assisted	تدريب موجّه
-realistic	Realistic	محاكاة واقعية
 simCondition	Simulated condition	حالة المصاب في المحاكاة
 condition.watch	Needs assessment	تحتاج إلى تقييم
 condition.urgent	Needs urgent attention	تحتاج إلى تدخل عاجل
@@ -246,3 +244,27 @@ aedPowerButton	AED power button	زر تشغيل مزيل الرجفان
 aedShockButton	AED shock button	زر الصدمة في مزيل الرجفان
 need.aedPowerButton	Press the power button on the AED case.	اضغط زر التشغيل على جهاز مزيل الرجفان.
 need.aedShockButton	Press the illuminated shock button when the AED advises it.	اضغط زر الصدمة المضيء عند صدور تعليمات الجهاز.
+bareChest	Expose the chest for AED pads	اكشف الصدر لوضع لاصقتي مزيل الرجفان
+need.bareChest	Expose the casualty's chest before attaching the AED pads.	اكشف صدر المصاب قبل تثبيت لاصقتي مزيل الرجفان.
+ok.bareChest	Chest ready for the AED pads.	الصدر جاهز لتثبيت اللاصقتين.
+pickPad	Pick up an electrode pad	التقط لاصقة من الجهاز
+padAim	Aim at an outlined location and click to attach the pad.	وجّه المؤشر نحو الموضع المحدّد وانقر لتثبيت اللاصقة.
+padRetry	The pad is still in your hand. Aim at an empty outline on the chest.	ما زالت اللاصقة في يدك. وجّه المؤشر نحو أحد الموضعين الفارغين.
+aedPadsSet	Both pads attached. Confirm on the AED.	تم تثبيت اللاصقتين. أكّد ذلك على الجهاز.
+lookListen	Look for chest movement and listen near the nose and mouth. Gasps are abnormal breathing.	راقب حركة الصدر واستمع قرب الأنف والفم. الشهقات المتقطعة تنفّس غير طبيعي.
+recordBreathing	Record what you observed	سجّل ملاحظاتك عن التنفّس
+glovesOn	Protective gloves on	تم ارتداء القفازات
+spillBarrier	Mark the oil spill from the dry side	ضع علامة تحذير بجوار الزيت من الجهة الجافة
+machineStop	Press the workshop emergency stop	اضغط زر إيقاف آلة الورشة
+clearChair	Move the chair out of the way	أبعد الكرسي عن طريقك
+clearTable	Slide the table away from the casualty	أبعد الطاولة عن المصاب
+clearWeights	Move loose weights clear of the work area	أبعد الأوزان من منطقة الإسعاف
+need.chair	Move the chair so you can safely reach behind the casualty.	أبعد الكرسي لتصل بأمان إلى خلف المصاب.
+need.table	Make room beside the casualty before rolling them.	أخلِ المساحة بجوار المصاب قبل وضعه على جانبه.
+need.weights	Clear the loose weights beside the AED before setting up the device.	أبعد الأوزان القريبة قبل تجهيز مزيل الرجفان.
+ok.spillBarrier	The spill is marked. Approach on the dry side.	تم تحديد مكان الزيت. اقترب من الجهة الجافة.
+ok.machineStop	The workshop machine has stopped. Use the clear side to approach the casualty.	توقفت الآلة. اقترب من المصاب من الجهة الآمنة.
+ok.clearChair	The approach to the casualty's back is clear.	أصبح الوصول إلى خلف المصاب آمنًا.
+ok.clearTable	There is room to turn the casualty safely.	توجد الآن مساحة لوضع المصاب على جانبه بأمان.
+ok.clearWeights	The floor around the AED is clear.	أصبحت الأرضية حول مزيل الرجفان خالية من الأوزان.
+chokingCount	Back blows {0}/5 · Thrusts {1}	ضربات الظهر {0}/5 · الضغطات البطنية {1}

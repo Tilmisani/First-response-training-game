@@ -2,8 +2,6 @@ using System;
 
 namespace FirstResponse
 {
-    public enum TrainingDifficulty { Assisted, Realistic }
-
     public sealed class ScenarioLesson
     {
         public readonly string CorrectDiagnosis;

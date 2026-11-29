@@ -54,6 +54,11 @@ for number, (gender, age, weight, outfit, hair, skin) in enumerate(profiles):
                 asset_type=kind, subdiv_levels=0, material_type="gameengine")
         except StopIteration:
             print("Asset absent", folder, name)
+    if number == 4:
+        group = body.vertex_groups.get("Delete." + outfit)
+        if group is not None:
+            chest_vertices = [vertex.index for vertex in body.data.vertices if (body.matrix_world @ vertex.co).z > .81]
+            group.remove(chest_vertices)
     bpy.ops.object.select_all(action="SELECT")
     for obj in bpy.context.selected_objects:
         if obj.type == "MESH":

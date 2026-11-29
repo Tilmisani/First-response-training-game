@@ -2,15 +2,15 @@ using UnityEngine;
 
 namespace FirstResponse
 {
-    public enum StationKind { Action, Choice, Supply, Hold, Door, Exit, Rhythm, Aed, AedControl, Report, TreatmentOption }
+    public enum StationKind { Action, Choice, Supply, Hold, Door, Exit, Rhythm, Aed, AedControl, PadPickup, PrepareChest, Gloves, Hazard, Report, TreatmentOption }
 
+    [DefaultExecutionOrder(30)]
     public sealed class Station : MonoBehaviour
     {
         public string key;
         public StationKind kind;
         public float seconds = 3;
         public int destination;
-        public Renderer marker;
         public Transform movingDoor;
         public LocalSign sign;
         public AudioSource cue;
@@ -19,18 +19,10 @@ namespace FirstResponse
         public LineRenderer waterStream;
         public Transform waterImpact;
         public Transform contact;
-        public Vector3 PromptPoint => marker ? marker.transform.position : transform.position;
+        public SceneHazard hazard;
+        public Vector3 PromptPoint => transform.position;
         bool open;
         float opening;
-
-        public void Focus(bool focused)
-        {
-            if (!marker) return;
-            var block = new MaterialPropertyBlock();
-            marker.GetPropertyBlock(block);
-            block.SetColor("_Color", focused ? new Color(.95f, .81f, .30f) : new Color(.12f, .79f, .74f));
-            marker.SetPropertyBlock(block);
-        }
 
         public void Open()
         {

@@ -15,7 +15,12 @@ namespace FirstResponse
         public Transform coolingTarget, coolingFeet, waterImpact;
         public ParticleSystem splashes, bleeding;
         public GameObject consequenceProp;
-        public Renderer injuryRenderer;
+        public SkinSurface bodySurface;
+        public Transform breathingContact, shoulderContact, hipContact, backContact, thrustContact, woundView, pressureHands;
+        public SkinnedMeshRenderer removableShirt, shoes;
+        bool activeCase;
+        bool restingOnFloor;
+        AudioSource airwaySound;
         public Station assessment, coolingStation;
         public CasualtyModel model;
         public bool CoolingContact { get; private set; }
@@ -26,20 +31,25 @@ namespace FirstResponse
         Quaternion standingRotation;
         bool cooling;
         float compressionTime = -10;
-        MaterialPropertyBlock woundBlock;
         Vector3 handsRest;
 
         void Awake()
         {
             standingPosition = transform.localPosition;
+            airwaySound = gameObject.AddComponent<AudioSource>();
+            airwaySound.playOnAwake = false;
+            airwaySound.spatialBlend = 0;
+            airwaySound.volume = .42f;
             standingRotation = transform.localRotation;
             if (rescuerHands) handsRest = rescuerHands.localPosition;
         }
 
         public void Prepare(Attempt attempt)
         {
+            activeCase = true;
             transform.localPosition = standingPosition;
             transform.localRotation = standingRotation;
+            SetChestExposed(false);
             cooling = false;
             CoolingContact = false;
             pose = (CasualtyPose)(-1);
@@ -47,12 +57,15 @@ namespace FirstResponse
             animator.Play(attempt.Pose.ToString(), 0, 0);
             animator.Update(0);
             if (model) model.Apply();
+            if (bodySurface) bodySurface.Align();
         }
 
         public void Sync(Attempt attempt, string treatment)
         {
             cooling = room == 0 && treatment == "cool";
             bool pressure = room == 1 && treatment == "pressure";
+            restingOnFloor = room >= 3 || attempt.ChokingUnresponsive;
+            if (pressureHands) pressureHands.gameObject.SetActive(pressure && attempt.GlovesWorn);
             bool woundCovered = attempt.Has("cover") || attempt.Has("pressure");
             var next = cooling || pressure ? CasualtyPose.Treatment : attempt.Pose;
             if (dressing) dressing.gameObject.SetActive(!Preview && (woundCovered || pressure));
@@ -62,14 +75,6 @@ namespace FirstResponse
                 emission.rateOverTime = Preview ? 6f : woundCovered ? 0 : pressure ? .35f : 4.2f + attempt.Condition.Stage;
                 if (!bleeding.isPlaying && (!woundCovered || Preview)) bleeding.Play();
             }
-            if (injuryRenderer)
-            {
-                woundBlock ??= new MaterialPropertyBlock();
-                injuryRenderer.GetPropertyBlock(woundBlock);
-                woundBlock.SetColor("_Color", Color.Lerp(new Color(.48f, .15f, .13f), new Color(.63f, .19f, .15f),
-                    Preview ? .83f : attempt.Condition.Stage * .2f));
-                injuryRenderer.SetPropertyBlock(woundBlock);
-            }
             if (room == 0)
             {
                 Vector3 target = cooling && coolingFeet ? transform.parent.InverseTransformPoint(coolingFeet.position) : standingPosition;
@@ -77,10 +82,10 @@ namespace FirstResponse
                 transform.localPosition = Vector3.MoveTowards(transform.localPosition, target, Time.deltaTime * .9f);
                 transform.localRotation = Quaternion.RotateTowards(transform.localRotation, rotation, Time.deltaTime * 200);
             }
-            if (room == 2)
+            if (room == 2 && !restingOnFloor)
             {
                 Vector3 position = transform.localPosition;
-                position.y = Mathf.MoveTowards(position.y, attempt.ChokingUnresponsive ? .15f : standingPosition.y, Time.deltaTime * .9f);
+                position.y = Mathf.MoveTowards(position.y, standingPosition.y, Time.deltaTime * .9f);
                 transform.localPosition = position;
             }
             animator.SetFloat("Distress", attempt.Condition.Stage);
@@ -93,11 +98,23 @@ namespace FirstResponse
 
         void LateUpdate()
         {
+            if (!activeCase) return;
             if (model) model.Apply();
+            if (bodySurface)
+            {
+                bodySurface.Align();
+                if (restingOnFloor)
+                {
+                    float floor = transform.parent.position.y + (room == 2 ? .004f : room == 3 ? .017f : .031f);
+                    float current = bodySurface.LowestPoint(shoes);
+                    transform.position += Vector3.up * Mathf.Clamp(floor - current, -Time.deltaTime * 1.7f, Time.deltaTime * 1.7f);
+                }
+            }
             CoolingContact = false;
             if (cooling && coolingTarget && upperArm && forearm && wrist && injuryContact)
             {
                 AlignForearm();
+                if (bodySurface) bodySurface.Align();
                 CoolingContact = Vector3.Distance(injuryContact.position, coolingTarget.position) < .075f;
             }
             if (waterImpact)
@@ -110,11 +127,20 @@ namespace FirstResponse
                 var emission = splashes.emission;
                 emission.enabled = CoolingContact;
             }
+            if (pressureHands && pressureHands.gameObject.activeSelf)
+                TurnHandsTowardCasualty(pressureHands, injuryContact, woundView);
             if (rescuerHands && rescuerHands.gameObject.activeSelf)
             {
                 float age = Mathf.Clamp01((Time.unscaledTime - compressionTime) / .25f);
-                rescuerHands.localPosition = handsRest + Vector3.down * (Mathf.Sin(age * Mathf.PI) * .042f);
+                rescuerHands.localPosition = handsRest + Vector3.down * (Mathf.Sin(age * Mathf.PI) * .014f);
+                TurnHandsTowardCasualty(rescuerHands, sternum, treatmentView);
             }
+        }
+
+        static void TurnHandsTowardCasualty(Transform hands, Transform contact, Transform viewpoint)
+        {
+            Vector3 inward = Vector3.ProjectOnPlane(contact.position - viewpoint.position, contact.up);
+            if (inward.sqrMagnitude > .0001f) hands.rotation = Quaternion.LookRotation(inward, contact.up);
         }
 
         void AlignForearm()
@@ -144,10 +170,10 @@ namespace FirstResponse
             animator.SetTrigger("Intervention");
         }
 
-        public void SetPreview(bool active)
+        public void SetPreview(bool active, bool toothpaste = false)
         {
             Preview = active;
-            if (consequenceProp) consequenceProp.SetActive(active);
+            if (consequenceProp) consequenceProp.SetActive(active && toothpaste);
             if (active) Impact();
         }
 
@@ -168,10 +194,28 @@ namespace FirstResponse
             if (placementOutline) placementOutline.gameObject.SetActive(visible);
         }
 
-        public void SetPads(bool right, bool left)
+        public void SetChestExposed(bool exposed)
         {
-            if (padRight) padRight.gameObject.SetActive(right);
-            if (padLeft) padLeft.gameObject.SetActive(left);
+            if (removableShirt) removableShirt.enabled = !exposed;
+        }
+
+        public void CloseCase()
+        {
+            activeCase = false;
+            StopBreathing();
+            SetPreview(false);
+        }
+
+        public void PlayBreathing(bool normal)
+        {
+            airwaySound.clip = SoundBank.Breathing(normal);
+            airwaySound.loop = true;
+            airwaySound.Play();
+        }
+
+        public void StopBreathing()
+        {
+            if (airwaySound) airwaySound.Stop();
         }
     }
 }

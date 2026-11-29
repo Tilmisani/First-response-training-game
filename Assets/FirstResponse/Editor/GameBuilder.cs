@@ -74,6 +74,16 @@ namespace FirstResponse
             eye.gameObject.AddComponent<AudioListener>();
             game.player = player.gameObject.AddComponent<TrainingPlayer>();
             game.player.eyes = camera;
+            var nitrile = Mat("Responder nitrile", 0x408eaa, .25f);
+            game.player.gloveView = Node(eye, "Put on nitrile gloves", Spot(0, -.25f, .47f));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var hand = Node(game.player.gloveView, "Responder glove", Spot(side * .108f, 0, 0));
+                hand.localEulerAngles = Spot(-56, side * -9, side * -8);
+                if (side < 0) hand.localScale = Spot(-1, 1, 1);
+                MakeGlove(hand, nitrile);
+            }
+            game.player.gloveView.gameObject.SetActive(false);
             game.roomSpawns = new Transform[5];
             game.casualties = new CasualtyActor[5];
             game.doors = new Station[5];
@@ -118,7 +128,11 @@ namespace FirstResponse
                 Require(game.GetComponent<TrainingInterface>().document.panelSettings, "UI Toolkit overlay panel");
                 Require(game.player && game.player.eyes && game.player.GetComponent<CharacterController>(), "player rig");
                 Require(game.roomSpawns.Length == 5 && game.casualties.Length == 5 && game.doors.Length == 5 && game.ambience.Length == 6, "room binding");
-                Require(game.faucet.water && game.aedTrainer.GetComponent<AedTrainer>(), "water or AED binding");
+                var aed = game.aedTrainer.GetComponent<AedTrainer>();
+                Require(game.faucet.water && aed && aed.prep && aed.pickup && aed.cursorPad && aed.sites.Length == 2 &&
+                    aed.sites.All(site => site) && aed.outlines.All(outline => outline) &&
+                    aed.attached.All(pad => pad) && aed.leads.Length == 2 && aed.leads.All(lead => lead) &&
+                    game.gymResponse && game.gymBreathing && game.gymCompression, "water or AED binding");
                 foreach (var spawn in game.roomSpawns.Concat(new[] { game.hub }))
                     Require(spawn && spawn.position.y >= 0 && spawn.position.y < .25f, "spawn elevation");
                 foreach (var door in game.doors)
@@ -224,9 +238,6 @@ namespace FirstResponse
         static Transform Box(Transform parent, string name, float x, float y, float z, float width, float height, float depth, Material material, bool solid = false)
             => Shape(parent, name, new Vector3(x, y, z), new Vector3(width, height, depth), material, PrimitiveType.Cube, solid);
 
-        static Renderer Marker(Transform parent, Vector3 local)
-            => Shape(parent, "Interaction locator", local, new Vector3(.095f, .095f, .095f), teal, PrimitiveType.Sphere).GetComponent<Renderer>();
-
         static AudioSource Spatial(Transform parent, float distance = 9f, float volume = .66f)
         {
             var audio = parent.gameObject.AddComponent<AudioSource>();
@@ -248,7 +259,6 @@ namespace FirstResponse
             var station = t.gameObject.AddComponent<Station>();
             station.key = key;
             station.kind = kind;
-            station.marker = Marker(t, new Vector3(0, 0, -size.z * .5f - .03f));
             station.cue = Spatial(t);
             return station;
         }

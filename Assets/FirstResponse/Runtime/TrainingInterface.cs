@@ -23,6 +23,7 @@ namespace FirstResponse
         readonly List<VisualElement> elements = new();
         int used;
         int bookIndex;
+        int displayedBook = -1;
         string activated;
         int buttonSize = 20;
         bool forceArabic;
@@ -48,6 +49,7 @@ namespace FirstResponse
             if (game.Text == null || !game.LocalFont) return;
             if (canvas == null) Init();
             used = 0;
+            if (game.Mode != ScreenMode.Handbook) displayedBook = -1;
             float scale = Mathf.Min(Screen.width / W, Screen.height / H);
             canvas.style.left = (Screen.width - W * scale) / 2;
             canvas.style.top = (Screen.height - H * scale) / 2;
@@ -66,6 +68,8 @@ namespace FirstResponse
                 case ScreenMode.Identify: Choices(true); break;
                 case ScreenMode.Treatment: Choices(false); break;
                 case ScreenMode.Consequence: Consequence(); break;
+                case ScreenMode.Breathing: Breathing(); break;
+                case ScreenMode.AedWork: AedWork(); break;
                 case ScreenMode.Placement: Placement(); break;
                 case ScreenMode.Rhythm: Rhythm(); break;
                 case ScreenMode.Results: Results(); break;
@@ -112,6 +116,25 @@ namespace FirstResponse
             TrainingTypography.Style(label, font, Ar, size, color, wrap, center ? TextAnchor.MiddleCenter :
                 Ar ? TextAnchor.UpperRight : TextAnchor.UpperLeft);
             label.text = value;
+        }
+
+        ScrollView ReadingPanel(Rect r, string value, int size, Color color)
+        {
+            var scroll = Element<ScrollView>(r);
+            scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            scroll.verticalScrollerVisibility = ScrollerVisibility.Auto;
+            var label = scroll.contentContainer.Q<Label>();
+            if (label == null)
+            {
+                label = new Label { pickingMode = PickingMode.Ignore };
+                label.style.flexShrink = 0;
+                label.style.paddingLeft = 4;
+                label.style.paddingRight = 10;
+                scroll.Add(label);
+            }
+            TrainingTypography.Style(label, font, Ar, size, color, true, Ar ? TextAnchor.UpperRight : TextAnchor.UpperLeft);
+            label.text = value;
+            return scroll;
         }
 
         bool Button(Rect r, string key, bool enabled = true) => Control(r, key, T(key), enabled, Ar);
@@ -206,8 +229,7 @@ namespace FirstResponse
                     case "exit": Application.Quit(); break;
                 }
             }
-            Difficulty(493, 47, 454);
-            Text(Mirror(new Rect(47, 553, 460, 130)), T("disclaimer"), 15, Quiet, true);
+            Text(Mirror(new Rect(47, 515, 460, 170)), T("disclaimer"), 15, Quiet, true);
         }
 
         void Levels()
@@ -220,7 +242,6 @@ namespace FirstResponse
                 string status = game.Data.finished[i] ? T("completed") + "   " + game.Data.best[i] + "%" : T(game.Data.Unlocked(i) ? "available" : "locked");
                 Text(Mirror(new Rect(776, y + 7, 179, 37)), status, 18, game.Data.Unlocked(i) ? Teal : Quiet);
             }
-            Difficulty(503, 326, 628);
             if (game.Data.Complete && Button(Mirror(new Rect(544, 588, 410, 44)), "results")) game.SetMode(ScreenMode.Results);
             BackButton();
         }
@@ -282,11 +303,18 @@ namespace FirstResponse
             for (int i = 0; i < 5; i++)
                 if (Button(Mirror(new Rect(326 + i * 128, 187, 116, 40)), "0" + (i + 1))) bookIndex = i;
             Text(new Rect(326, 249, 628, 59), T("room" + bookIndex), 25, Teal, true);
-            Text(new Rect(326, 319, 628, 224), T("book" + bookIndex), 21, White, true);
+            var page = ReadingPanel(new Rect(326, 319, 628, 238), T("book" + bookIndex), 19, White);
+            if (displayedBook != bookIndex) page.scrollOffset = Vector2.zero;
+            displayedBook = bookIndex;
             BackButton();
         }
 
-        string Objective => game.Attempt.Objective == "resume" ? "resumeCpr" : game.Attempt.Objective;
+        string Objective => game.Attempt.Objective switch
+        {
+            "resume" => "resumeCpr",
+            "scene" => game.Room switch { 1 => "machineStop", 2 => "clearChair", 3 => "clearTable", _ => "clearWeights" },
+            _ => game.Attempt.Objective
+        };
         void Objectives()
         {
             Frame("objective");
@@ -299,19 +327,6 @@ namespace FirstResponse
             }
             else Text(new Rect(326, 213, 628, 121), T("hubInfo"), 24, White, true);
             BackButton();
-        }
-
-        void Difficulty(float y, float x, float width)
-        {
-            float w = (width - 12) / 2;
-            for (int i = 0; i < 2; i++)
-            {
-                var mode = (TrainingDifficulty)i;
-                string key = i == 0 ? "assisted" : "realistic";
-                if (Control(Mirror(new Rect(x + i * (w + 12), y, w, 42)), key,
-                    (game.Data.difficulty == mode ? "✓ " : "") + T(key), !game.InRoom, Ar))
-                    game.ChangeDifficulty(mode);
-            }
         }
 
         void Choices(bool identify)
@@ -350,9 +365,30 @@ namespace FirstResponse
             if (Button(Mirror(new Rect(238, 607, 296, 42)), "retryTreatment")) game.Back();
         }
 
+        void Breathing()
+        {
+            Bar(new Rect(310, 541, 660, 136), Navy);
+            Text(new Rect(334, 550, 612, 47), T("lookListen"), 17, White, true, true);
+            if (Button(Mirror(new Rect(345, 617, 386, 46)), "recordBreathing")) game.FinishBreathing();
+        }
+
+        void AedWork()
+        {
+            Bar(new Rect(303, 552, 674, 115), Navy);
+            var phase = game.Attempt.Aed;
+            string heading = game.HasPadInHand ? "padAim" : phase == AedPhase.Pads ?
+                (!game.Attempt.Has("bareChest") ? "bareChest" :
+                 game.Attempt.Has("padA") && game.Attempt.Has("padB") ? "aedPadsSet" : "pickPad") : "aed." + phase;
+            Text(new Rect(322, 560, 636, 39), T(heading), 20, Teal, true, true);
+            string feedback = game.Feedback;
+            if (feedback == "padRetry" || feedback.StartsWith("need.", StringComparison.Ordinal))
+                Text(new Rect(325, 606, 630, 49), T(feedback), 16, White, true, true);
+            if (phase == AedPhase.Analyzing)
+                Meter(new Rect(341, 617, 598, 7), 1 - game.AnalysisRemaining / 3);
+        }
+
         void Placement()
         {
-            if (!game.Assisted) return;
             Bar(new Rect(350, 583, 580, 89), Navy);
             Text(new Rect(370, 593, 540, 64), T(game.Feedback == "placement.retry" ? game.Feedback : "placementAim"),
                 18, White, true, true);
@@ -360,7 +396,6 @@ namespace FirstResponse
 
         void Rhythm()
         {
-            if (!game.Assisted) return;
             var rate = game.Rhythm.Rate;
             Bar(new Rect(323, 532, 634, 133), Navy);
             Text(new Rect(344, 542, 592, 34), T("rhythm"), 20, Teal, false, true);
@@ -377,7 +412,7 @@ namespace FirstResponse
                 Frame("results");
                 Text(new Rect(326, 209, 628, 65), T("score") + "   " + game.Attempt.Score + "%", 33, Teal);
                 Text(new Rect(326, 278, 628, 75), Debrief(), 19, White, true);
-                Text(new Rect(326, 362, 628, 165), T("book" + game.Room), 19, Quiet, true);
+                ReadingPanel(new Rect(326, 362, 628, 195), T("book" + game.Room), 19, Quiet);
             }
             else
             {
@@ -391,15 +426,17 @@ namespace FirstResponse
                 Text(new Rect(326, 414, 628, 48), T("overall") + "  " + Mathf.RoundToInt((float)game.Data.best.Average()) + "%", 25, Teal);
                 Text(new Rect(326, 471, 628, 105), game.InRoom ? Debrief() : T("takeaway"), 18, Quiet, true);
             }
+            buttonSize = 18;
             if (Button(Mirror(new Rect(326, 588, 195, 44)), "hub")) game.ReturnHub();
             if (game.InRoom && Button(Mirror(new Rect(536, 588, 195, 44)), "replay")) game.Enter(game.Room);
             if (Button(Mirror(new Rect(746, 588, 208, 44)), "handbook")) game.OpenHandbook();
+            buttonSize = 20;
         }
 
         string Debrief()
         {
             var attempt = game.Attempt;
-            return T(attempt.Difficulty == TrainingDifficulty.Assisted ? "assisted" : "realistic") + " · " +
+            return
                 T("elapsed") + " " + Clock(attempt.Condition.Elapsed) + "\n" + T(attempt.Condition.Delayed ? "debriefDelay" : "ok.handover");
         }
 
@@ -407,19 +444,14 @@ namespace FirstResponse
 
         void Hud()
         {
-            if (game.InRoom && !game.Assisted)
-            {
-                Bar(new Rect(637, 358, 7, 3), White);
-                if (!string.IsNullOrEmpty(game.Subtitle))
-                    Text(new Rect(235, 594, 810, 52), T(game.Subtitle), 19, White, true, true);
-                if (game.Room == 4 && game.Attempt.Aed >= AedPhase.Power)
-                    Text(new Rect(315, 645, 650, 48), T("aed." + game.Attempt.Aed), 18, White, true, true);
-                return;
-            }
             if (game.InRoom)
             {
                 ConditionPanel(Mirror(new Rect(829, 22, 428, 117)));
-                Text(Mirror(new Rect(830, 148, 425, 38)), T("elapsed") + "  " + Clock(game.Attempt.Condition.Elapsed), 18, White);
+                Text(Mirror(new Rect(830, 147, 425, 34)), T("elapsed") + "  " + Clock(game.Attempt.Condition.Elapsed), 17, White);
+                string equipment = game.Attempt.GlovesWorn ? T("glovesOn") : "";
+                if (game.Attempt.Equipment != null) equipment += "  " + T(game.Attempt.Equipment);
+                if (equipment.Length > 0)
+                    Text(Mirror(new Rect(830, 187, 425, 41)), equipment.Trim(), 16, Teal, true);
             }
             var top = Mirror(new Rect(23, 22, 466, 133));
             Bar(top, Navy);
@@ -436,35 +468,34 @@ namespace FirstResponse
             }
             Bar(new Rect(635, 359, 11, 2), White);
             Bar(new Rect(639, 355, 2, 10), White);
-            var target = game.player.Focused;
+            var target = game.InteractionTarget;
             if (target)
             {
                 string key = target.kind == StationKind.Aed ? "aed." + game.Attempt.Aed : target.key;
                 string verb = target.kind == StationKind.Hold ? "hold" : target.kind is StationKind.Rhythm or StationKind.Action or StationKind.Aed ? "treat" : "interact";
                 Vector3 point = game.player.eyes.WorldToViewportPoint(target.PromptPoint);
                 float x = Mathf.Clamp(point.x * W + 30, 35, 935);
-                float y = Mathf.Clamp((1 - point.y) * H - 63, 168, 444);
-                Bar(new Rect(x, y, 302, 62), Navy);
-                Text(new Rect(x + 10, y + 4, 282, 31), T(key), 16, Teal, true);
-                Text(new Rect(x + 10, y + 34, 282, 25), T(verb), 14, White);
+                float y = Mathf.Clamp((1 - point.y) * H - 63, 238, 392);
+                Bar(new Rect(x, y, 302, 73), Navy);
+                Text(new Rect(x + 10, y + 3, 282, 41), T(key), 16, Teal, true);
+                Text(new Rect(x + 10, y + 44, 282, 25), T(verb), 14, White);
                 if (game.HoldFraction > 0)
                 {
                     Meter(new Rect(395, 456, 490, 5), game.HoldFraction);
-                    Text(new Rect(379, 472, 522, 54), T(target.key == "cool" ? "coolInfo" : "pressureInfo") + " · " + Clock(target.seconds * (1 - game.HoldFraction)), 16, White, true, true);
+                    Text(new Rect(370, 470, 540, 46), T(target.key == "cool" ? "coolInfo" : "pressureInfo") + " · " + Clock(target.seconds * (1 - game.HoldFraction)), 16, White, true, true);
                 }
             }
             if (!string.IsNullOrEmpty(game.Subtitle))
-                Text(new Rect(235, 518, 810, 45), T(game.Subtitle), 19, White, true, true);
+                Text(new Rect(160, 516, 960, 45), T(game.Subtitle), 19, White, true, true);
             Bar(new Rect(23, 563, 1234, 132), Navy);
             Text(new Rect(42, 572, 1196, 74), T(game.Feedback), 19, White, true);
             string footer = game.Room >= 1 ? T("phoneKey") + "   •   " + T("controls") : T("controls");
             Text(new Rect(42, 650, 1196, 40), footer, 15, Quiet, true);
             if (game.Room == 2 && game.Attempt.Blows > 0)
-                Text(Mirror(new Rect(39, 170, 428, 54)), T("blow") + "  " + game.Attempt.Blows + "/5   •   " + T("thrust") + "  " + game.Attempt.Thrusts, 17, Teal, true);
-            if (game.Room == 4 && game.AnalysisRemaining > 0)
-                Meter(Mirror(new Rect(39, 175, 434, 6)), 1 - game.AnalysisRemaining / 3f);
-            if (game.InRoom && game.Attempt.Equipment != null)
-                Text(Mirror(new Rect(806, 37, 434, 44)), T("equipment") + "   " + T(game.Attempt.Equipment), 17, White, true);
+                Text(Mirror(new Rect(39, 170, 428, 40)), string.Format(T("chokingCount"), game.Attempt.Blows, game.Attempt.Thrusts),
+                    17, Teal);
+
+
         }
     }
 }

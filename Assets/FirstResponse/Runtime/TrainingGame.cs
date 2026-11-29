@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace FirstResponse
 {
-    public enum ScreenMode { Language, Menu, Levels, Settings, Handbook, Credits, Pause, Objectives, Identify, Treatment, Consequence, Placement, Rhythm, Results, Confirm, Play }
+    public enum ScreenMode { Language, Menu, Levels, Settings, Handbook, Credits, Pause, Objectives, Identify, Treatment, Consequence, Breathing, Placement, Rhythm, AedWork, Results, Confirm, Play }
 
     public sealed class TrainingGame : MonoBehaviour
     {
@@ -23,13 +23,16 @@ namespace FirstResponse
         public SignAtlas signAtlas;
         public Renderer stoveLight;
         public CasualtyActor ActiveCasualty => InRoom ? casualties[Room] : null;
-        public bool Assisted => !InRoom || Attempt.Difficulty == TrainingDifficulty.Assisted;
         public string PreviewChoice { get; private set; }
         public string DiagnosisFeedback { get; private set; }
         public ScenarioLesson Lesson => ScenarioLesson.Rooms[Room];
         public string PlannedStation { get; private set; }
         public bool CloseView => player.CloseView;
         public bool IsHolding => holding;
+        public bool HasPadInHand { get; private set; }
+        public Station ResumedCpr => rhythmStation;
+        public AedTrainer Device => aedTrainer.GetComponent<AedTrainer>();
+        Station closeTreatment;
         bool placedHands;
         bool collapsePresented;
         float analysisRemaining;
@@ -75,6 +78,9 @@ namespace FirstResponse
             }
         }
 
+        public Station gymResponse, gymBreathing, gymCompression;
+        internal Station InteractionTarget => closeTreatment && CloseView ? closeTreatment : player.Focused;
+
         public void SetMode(ScreenMode mode)
         {
             Previous = Mode;
@@ -84,13 +90,21 @@ namespace FirstResponse
             if (mode != ScreenMode.Play) { holding = null; HoldFraction = 0; }
             if (mode is ScreenMode.Play or ScreenMode.Identify or ScreenMode.Treatment)
                 ActiveCasualty?.SetPreview(false);
-            if (mode == ScreenMode.Consequence) ActiveCasualty.SetPreview(true);
+            if (mode == ScreenMode.Consequence) ActiveCasualty.SetPreview(true, PreviewChoice == "paste");
             if (ActiveCasualty)
             {
-                ActiveCasualty.SetPlacementOutline(mode == ScreenMode.Placement && Assisted);
+                ActiveCasualty.SetPlacementOutline(mode == ScreenMode.Placement);
                 if (mode != ScreenMode.Rhythm) ActiveCasualty.SetHands(false);
+                if (Room == 4)
+                {
+                    bool aedView = mode == ScreenMode.AedWork;
+                    Device.ShowGuides(aedView && HasPadInHand, Attempt);
+                    gymResponse.GetComponent<Collider>().enabled = !aedView;
+                    gymBreathing.GetComponent<Collider>().enabled = !aedView && !Attempt.Has("breathing");
+                    gymCompression.GetComponent<Collider>().enabled = !aedView;
+                }
             }
-            player.UpdateMarkers();
+            player.ClearFocus();
         }
 
         public void Language(bool arabic)
@@ -119,25 +133,19 @@ namespace FirstResponse
             SetMode(ScreenMode.Handbook);
         }
 
-        public void ChangeDifficulty(TrainingDifficulty difficulty)
-        {
-            if (InRoom) return;
-            Data.difficulty = difficulty;
-            Data.Save();
-        }
-
         public void Back()
         {
             if (Mode == ScreenMode.Settings) Data.Save();
-            if (Mode is ScreenMode.Placement or ScreenMode.Rhythm) player.SetCloseView(null, null);
-            if (Mode == ScreenMode.Consequence && !previewPreviousClose) player.SetCloseView(null, null);
+            if (Mode is ScreenMode.Breathing or ScreenMode.Placement or ScreenMode.Rhythm or ScreenMode.AedWork ||
+                (Mode is ScreenMode.Identify or ScreenMode.Treatment && CloseView)) LeaveCloseView();
+            if (Mode == ScreenMode.Consequence && !previewPreviousClose) LeaveCloseView();
             SetMode(Mode switch
             {
                 ScreenMode.Settings => settingsBack,
                 ScreenMode.Handbook => handbookBack,
                 ScreenMode.Confirm => ScreenMode.Settings,
                 ScreenMode.Consequence => ScreenMode.Treatment,
-                ScreenMode.Treatment or ScreenMode.Identify or ScreenMode.Placement or ScreenMode.Rhythm or ScreenMode.Objectives or ScreenMode.Pause => ScreenMode.Play,
+                ScreenMode.Treatment or ScreenMode.Identify or ScreenMode.Breathing or ScreenMode.Placement or ScreenMode.Rhythm or ScreenMode.AedWork or ScreenMode.Objectives or ScreenMode.Pause => ScreenMode.Play,
                 _ => ScreenMode.Menu
             });
         }
@@ -150,7 +158,7 @@ namespace FirstResponse
 
         public void ResetProgress()
         {
-            Data = new TrainingProgress { language = Data.language, volume = Data.volume, sensitivity = Data.sensitivity, difficulty = Data.difficulty };
+            Data = new TrainingProgress { language = Data.language, volume = Data.volume, sensitivity = Data.sensitivity };
             Data.Save();
             ReturnHub();
             SetMode(ScreenMode.Menu);
@@ -158,7 +166,8 @@ namespace FirstResponse
 
         public void ReturnHub()
         {
-            ActiveCasualty?.SetPreview(false);
+            ActiveCasualty?.CloseCase();
+            ResetTreatmentView();
             player.Warp(hub);
             Attempt = null;
             Subtitle = null;
@@ -180,21 +189,30 @@ namespace FirstResponse
         public void Enter(int room)
         {
             if (!Data.Unlocked(room)) { Feedback = "locked"; return; }
-            ActiveCasualty?.SetPreview(false);
+            ActiveCasualty?.CloseCase();
+            ResetTreatmentView();
             player.Warp(roomSpawns[room]);
-            Attempt = new Attempt(room, room == 2 && Data.attempts[2] % 2 == 1, Data.difficulty);
+            Attempt = new Attempt(room, room == 2 && Data.attempts[2] % 2 == 1);
             placedHands = collapsePresented = false;
             PlannedStation = null;
             analysisRemaining = 0;
             casualties[room].SetPreview(false);
             casualties[room].SetHands(false);
             casualties[room].Prepare(Attempt);
+            foreach (var hazard in roomSpawns[room].parent.GetComponentsInChildren<SceneHazard>()) hazard.ResetHazard();
             chokingCpr.gameObject.SetActive(false);
-            casualties[room].SetPads(false, false);
+            if (room == 3)
+            {
+                foreach (var followup in roomSpawns[room].parent.GetComponentsInChildren<Station>(true))
+                {
+                    if (followup.key == "monitor") followup.gameObject.SetActive(false);
+                    if (followup.key == "breathing") followup.gameObject.SetActive(true);
+                }
+            }
             if (room == 4)
             {
                 aedTrainer.transform.SetPositionAndRotation(aedHome.position, aedHome.rotation);
-                aedTrainer.GetComponent<AedTrainer>().SetPhase(AedPhase.AwaitingDevice);
+                Device.ResetTrainer(Attempt);
             }
             faucet.SetWater(false);
             if (room == 0) stoveLight.enabled = true;
@@ -218,23 +236,30 @@ namespace FirstResponse
             if (Text == null) return;
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (Mode == ScreenMode.Play && CloseView) player.SetCloseView(null, null);
+                if (Mode == ScreenMode.Play && CloseView) LeaveCloseView();
                 else if (Mode == ScreenMode.Play) SetMode(ScreenMode.Pause);
                 else if (Mode != ScreenMode.Language && Mode != ScreenMode.Menu) Back();
                 return;
             }
             if (InRoom)
             {
-                bool active = Mode is ScreenMode.Play or ScreenMode.Identify or ScreenMode.Treatment or ScreenMode.Placement or ScreenMode.Rhythm;
+                bool active = Mode is ScreenMode.Play or ScreenMode.Identify or ScreenMode.Treatment or ScreenMode.Breathing or ScreenMode.Placement or ScreenMode.Rhythm or ScreenMode.AedWork;
                 if (active) AdvanceScenario(Time.deltaTime);
                 casualties[Room].Sync(Attempt, holding ? holding.key : null);
-                if (Room == 4) aedTrainer.GetComponent<AedTrainer>().SetPhase(Attempt.Aed);
+                if (Room == 4) Device.Refresh(Attempt, HasPadInHand);
             }
 
-            if (!verifying && Room >= 1 && (Mode is ScreenMode.Play or ScreenMode.Identify or ScreenMode.Treatment or ScreenMode.Placement or ScreenMode.Rhythm) && Input.GetKeyDown(KeyCode.C))
+            if (!verifying && Room >= 1 && (Mode is ScreenMode.Play or ScreenMode.Identify or ScreenMode.Treatment or ScreenMode.Breathing or ScreenMode.Placement or ScreenMode.Rhythm or ScreenMode.AedWork) && Input.GetKeyDown(KeyCode.C))
                 Act("call");
             if (Mode == ScreenMode.Rhythm) { TickRhythm(); return; }
             if (verifying) return;
+            if (Mode == ScreenMode.AedWork)
+            {
+                Ray pointer = player.eyes.ScreenPointToRay(Input.mousePosition);
+                Device.AimPad(pointer, Attempt);
+                if (Input.GetMouseButtonDown(0)) UseAedPointer(pointer);
+                return;
+            }
             if (Mode == ScreenMode.Placement)
             {
                 if (Input.GetMouseButtonDown(0)) TryPlaceHands(player.eyes.ScreenPointToRay(Input.mousePosition));
@@ -244,11 +269,10 @@ namespace FirstResponse
             if (Mode == ScreenMode.Handbook && Input.GetKeyDown(KeyCode.F)) { Back(); return; }
             if (Mode != ScreenMode.Play) return;
             if (Input.GetKeyDown(KeyCode.F)) { OpenHandbook(); return; }
-            if (Input.GetKeyDown(KeyCode.Tab) && Assisted) { SetMode(ScreenMode.Objectives); return; }
-            if (Input.GetKeyDown(KeyCode.V) && InRoom) ToggleTreatmentView();
+            if (Input.GetKeyDown(KeyCode.Tab)) { SetMode(ScreenMode.Objectives); return; }
 
             player.Tick(Data.sensitivity);
-            var target = player.Focused;
+            var target = InteractionTarget;
             if (!target) { holding = null; HoldFraction = 0; return; }
             if (target.kind == StationKind.Hold)
             {
@@ -268,7 +292,13 @@ namespace FirstResponse
             }
             string blocked = Attempt.Block(target.key);
             if (blocked != null) { Feedback = blocked; return; }
-            if (holding != target) { holding = target; HoldFraction = 0; target.Play(1); }
+            if (holding != target)
+            {
+                if (target.key is "cool" or "pressure") BeginTreatmentCloseUp(target);
+                holding = target;
+                HoldFraction = 0;
+                target.Play(1);
+            }
             if (target.key == "cool" && (!faucet.water.isPlaying || !ActiveCasualty.CoolingContact)) return;
             HoldFraction += elapsed / target.seconds;
             if (HoldFraction >= 1)
@@ -276,6 +306,7 @@ namespace FirstResponse
                 Act(target.key, target);
                 holding = null;
                 HoldFraction = 0;
+                if (CloseView) LeaveCloseView();
             }
         }
 
@@ -302,13 +333,49 @@ namespace FirstResponse
                     }
                     if (target.key == "breathing")
                     {
-                        Act("breathing", target);
-                        if (!Attempt.Has("breathing")) return;
+                        if (!Attempt.Has("response")) { Feedback = "need.response"; return; }
+                        var actor = ActiveCasualty;
+                        OpenView(actor.observationView, actor.breathingContact);
+                        actor.PlayBreathing(Room == 3);
+                        SetMode(ScreenMode.Breathing);
+                        return;
                     }
                     if (target.key == "airway") Subtitle = "chokeSay";
                     DiagnosisFeedback = null;
                     if (target.key != "breathing" && target.key != "airway" && target.key != "inspect") return;
                     SetMode(ScreenMode.Identify);
+                    return;
+                case StationKind.Hazard:
+                    if (target.hazard && target.hazard.Clear())
+                    {
+                        Act(target.key, target);
+                        if (Room != 0) Attempt.Actions.Add("scene");
+                    }
+                    return;
+                case StationKind.Gloves:
+                    if (!Attempt.GlovesWorn)
+                    {
+                        Act("gloves", target);
+                        player.ShowGloves();
+                    }
+                    return;
+                case StationKind.PrepareChest:
+                    if (Attempt.Aed == AedPhase.Pads && !Attempt.Has("bareChest"))
+                    {
+                        Act("bareChest", target);
+                        if (!Attempt.Has("bareChest")) return;
+                        Device.PrepareChest(ActiveCasualty);
+                        SetMode(ScreenMode.AedWork);
+                    }
+                    return;
+                case StationKind.PadPickup:
+                    if (Attempt.Aed == AedPhase.Pads && Attempt.Has("bareChest") && !HasPadInHand)
+                    {
+                        HasPadInHand = true;
+                        Device.ShowGuides(true, Attempt);
+                        Feedback = "padAim";
+                        SetMode(ScreenMode.AedWork);
+                    }
                     return;
                 case StationKind.Supply:
                     player.Pick(target);
@@ -317,6 +384,12 @@ namespace FirstResponse
                     return;
                 case StationKind.Rhythm: StartRhythm(target); return;
                 case StationKind.Aed:
+                    if (Mode == ScreenMode.Play && Attempt.Has("cpr") && Attempt.Aed != AedPhase.Monitoring)
+                    {
+                        OpenView(ActiveCasualty.treatmentView, ActiveCasualty.sternum);
+                        SetMode(ScreenMode.AedWork);
+                        return;
+                    }
                     if (Attempt.Aed is AedPhase.Power or AedPhase.Shock)
                     {
                         Feedback = Attempt.Aed == AedPhase.Power ? "need.aedPowerButton" : "need.aedShockButton";
@@ -326,7 +399,12 @@ namespace FirstResponse
                     return;
                 case StationKind.AedControl:
                     if ((target.key == "aedPowerButton" && Attempt.Aed == AedPhase.Power) ||
-                        (target.key == "aedShockButton" && Attempt.Aed == AedPhase.Shock)) Act("aed", target);
+                        (target.key == "aedShockButton" && Attempt.Aed == AedPhase.Shock))
+                    {
+                        Act("aed", target);
+                        if (Attempt.Aed == AedPhase.Resume) StartRhythm(gymCompression);
+                        else if (CloseView) SetMode(ScreenMode.AedWork);
+                    }
                     return;
                 case StationKind.TreatmentOption:
                     if (Attempt.Has("oil"))
@@ -361,31 +439,92 @@ namespace FirstResponse
                 {
                     PlannedStation = Lesson.TreatmentStation;
                     Feedback = "plan." + PlannedStation;
+                    if (CloseView) LeaveCloseView();
                     SetMode(ScreenMode.Play);
                     return;
                 }
                 PreviewChoice = key;
                 Feedback = Attempt.Wrong(key);
                 previewPreviousClose = CloseView;
-                if (!CloseView) OpenView(ActiveCasualty.observationView, ActiveCasualty.observationTarget);
+                if (!CloseView)
+                {
+                    var actor = ActiveCasualty;
+                    if (Room < 2) OpenWoundView(actor);
+                    else OpenView(actor.observationView, actor.observationTarget);
+                }
                 SetMode(ScreenMode.Consequence);
             }
         }
 
         void OpenView(Transform view, Transform target) => player.SetCloseView(view, target);
 
-        public void ToggleTreatmentView()
+        public void FinishBreathing()
         {
+            if (Mode != ScreenMode.Breathing) return;
+            ActiveCasualty.StopBreathing();
+            Act("breathing", Choice);
+            SetMode(ScreenMode.Identify);
+        }
+
+        void OpenWoundView(CasualtyActor actor)
+        {
+            var wound = actor.injuryContact;
+            actor.woundView.position = wound.position + wound.up * .57f + Vector3.up * .34f
+                - actor.rig.forward * .25f;
+            OpenView(actor.woundView, wound);
+        }
+
+        void BeginTreatmentCloseUp(Station target)
+        {
+            if (!target) return;
+            var actor = ActiveCasualty;
+            closeTreatment = target;
+            if (target.key == "cool") OpenView(actor.treatmentView, target.transform);
+            else OpenWoundView(actor);
+        }
+
+        void LeaveCloseView()
+        {
+            ResetTreatmentView();
+            player.SetCloseView(null, null);
+        }
+
+        void ResetTreatmentView()
+        {
+            closeTreatment = holding = null;
+            HoldFraction = 0;
             if (!InRoom) return;
-            if (!CloseView && Vector3.Distance(player.transform.position, ActiveCasualty.transform.position) > 3.5f &&
-                (Room != 0 || Vector3.Distance(player.eyes.transform.position, ActiveCasualty.coolingTarget.position) > 3.5f)) return;
-            if (CloseView) player.SetCloseView(null, null);
-            else
+            ActiveCasualty.StopBreathing();
+            if (Room == 4)
             {
-                var actor = ActiveCasualty;
-                bool sink = Room == 0 && Attempt.Has("faucet") && !Attempt.Has("cool");
-                OpenView(sink ? actor.treatmentView : actor.observationView, sink ? actor.coolingStation.transform : actor.observationTarget);
+                HasPadInHand = false;
+                Device.ShowGuides(false, Attempt);
             }
+        }
+
+        internal bool UseAedPointer(Ray ray)
+        {
+            if (Mode != ScreenMode.AedWork) return false;
+            if (HasPadInHand)
+            {
+                string pad = Device.SiteAt(ray, Attempt);
+                if (pad == null)
+                {
+                    Feedback = "padRetry";
+                    return false;
+                }
+                HasPadInHand = false;
+                Act(pad);
+                Device.ShowGuides(false, Attempt);
+                return true;
+            }
+            var target = player.FindStation(ray);
+            if (target && target.kind is StationKind.Aed or StationKind.AedControl or StationKind.PadPickup or StationKind.PrepareChest or StationKind.Hazard)
+            {
+                Interact(target);
+                return true;
+            }
+            return false;
         }
 
         internal void AdvanceScenario(float seconds)
@@ -423,6 +562,14 @@ namespace FirstResponse
                 Feedback = "ok.breathing" + Room;
                 Subtitle = Room == 3 ? "breathSay" : "arrestSay";
             }
+            if (key == "recovery" && Room == 3)
+            {
+                foreach (var followup in roomSpawns[Room].parent.GetComponentsInChildren<Station>(true))
+                {
+                    if (followup.key == "monitor") followup.gameObject.SetActive(true);
+                    if (followup.key == "breathing") followup.gameObject.SetActive(false);
+                }
+            }
             if (key == "airway") Subtitle = "chokeSay";
             if (key == PlannedStation) PlannedStation = null;
             if (Feedback == "ok.clear") Subtitle = "clearSay";
@@ -435,8 +582,9 @@ namespace FirstResponse
                 player.RestoreEquipment();
                 Attempt.Equipment = null;
             }
+            if (key == "cover") BeginTreatmentCloseUp(station);
             if (key == "padA" || key == "padB")
-                casualties[Room].SetPads(Attempt.Has("padA"), Attempt.Has("padB"));
+                Device.ShowPlaced(Attempt);
             if (key is "blow" or "thrust") casualties[Room].Impact();
             if (phase == AedPhase.AwaitingDevice && Attempt.Aed == AedPhase.Power)
                 aedTrainer.transform.SetPositionAndRotation(aedBesideCasualty.position, aedBesideCasualty.rotation);
@@ -488,7 +636,7 @@ namespace FirstResponse
             RhythmTime = Time.unscaledTime;
             if (RhythmTime >= nextBeat)
             {
-                if (Assisted) rhythmStation.Play(4);
+                rhythmStation.Play(4);
                 nextBeat = RhythmTime + 60f / 110;
             }
             if (verifying || (!Input.GetKeyDown(KeyCode.Space) && !Input.GetMouseButtonDown(0))) return;
@@ -502,7 +650,13 @@ namespace FirstResponse
             if (Rhythm.OnTarget < (Attempt.Aed == AedPhase.Resume ? 7 : 9)) return;
             Act(rhythmStation.key, rhythmStation);
             ActiveCasualty.SetHands(false);
-            player.SetCloseView(null, null);
+            if (Room == 4 && Attempt.Aed != AedPhase.Monitoring)
+            {
+                if (Attempt.Aed == AedPhase.AwaitingDevice) Act("aed", aedTrainer);
+                SetMode(ScreenMode.AedWork);
+                return;
+            }
+            LeaveCloseView();
             SetMode(ScreenMode.Play);
         }
     }

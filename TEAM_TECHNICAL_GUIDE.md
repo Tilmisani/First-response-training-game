@@ -8,12 +8,12 @@ Show the hub and room finishes. Explain how the Editor builder recreates the res
 
 ## 2. Player, interaction, and physics
 
-Aim at a real object, press E, and walk through a door trigger. Show the CharacterController, camera ray, door prefab, rigidbody pickup, faucet and treatment view. Demonstrate how a contact-following station stays with the wrist or injury as the rig moves. Repeat with the actual AED power and shock buttons.
+Aim at a real object, press E, and walk through a door trigger. Show the CharacterController, camera ray, door prefab, rigidbody pickup, faucet and treatment view. Demonstrate how a contact-following station stays with the wrist or injury as the rig moves. Show a room hazard, such as repositioning the chair before treating the choking casualty. Aim at the physical AED power and shock buttons in the treatment close-up.
 
 ## 3. UI, Arabic, accessibility, and persistence
 
-Switch languages and difficulty, distinguish the identification and treatment windows, and show the visual consequence preview. UI Toolkit Advanced Text Generator shapes logical Arabic with Noto Sans Arabic. The world signs use a shared offscreen UI panel. Explain that mode and scores load from the same JSON save and that timing and deterioration are simulated.
+Switch languages, distinguish the identification and treatment windows, and show the visual consequence preview. UI Toolkit Advanced Text Generator shapes logical Arabic with Noto Sans Arabic. The world signs use a shared offscreen UI panel. Show how the handbook scrolls and how language preferences and scores persist. Timing and deterioration are simulated.
 
 ## 4. Casualty behavior, timing, and CPR
 
-Show the Animator states and how `CasualtyModel` transfers authored limb directions to the skin rig. Demonstrate the kitchen forearm alignment and water contact test, or direct pressure in the workshop. In the gym, place the virtual hands on the lower sternum, follow the metronome, and show the AED interlocks. Demonstrate the final professional handover. The input tests placement and timing.
+Show the Animator states and how `CasualtyModel` transfers authored limb directions to the skin rig. Demonstrate the kitchen forearm alignment and water contact test, or direct pressure in the workshop. In the gym, place the virtual hands on the lower sternum, follow the metronome, then pick up and aim each pad at the outlined bare-skin location. Explain the analysis and shock interlocks, then resume compressions in the same view. Demonstrate the final professional handover. The input tests placement and timing.

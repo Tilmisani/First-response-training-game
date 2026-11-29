@@ -10,7 +10,7 @@ namespace FirstResponse
     {
         static readonly string[][] Critical =
         {
-            new[] { "stove", "inspect", "oil", "faucet", "jewelry", "cool", "cover", "assessment" },
+            new[] { "stove", "spillBarrier", "inspect", "oil", "faucet", "jewelry", "cool", "cover", "assessment" },
             new[] { "scene", "inspect", "call", "pressure", "monitor" },
             new[] { "scene", "airway", "call", "clear", "monitor" },
             new[] { "scene", "response", "breathing", "normal", "call", "recovery", "monitor" },
@@ -20,10 +20,10 @@ namespace FirstResponse
         readonly bool chokingCollapse;
         string[] Required => ChokingUnresponsive ? CollapseCritical : Critical[Room];
         public readonly int Room;
-        public readonly TrainingDifficulty Difficulty;
         public CasualtyCondition Condition { get; }
         public readonly HashSet<string> Actions = new();
         public string Equipment { get; set; }
+        public bool GlovesWorn => Has("gloves");
         public int Mistakes { get; private set; }
         public int Blows { get; private set; }
         public int Thrusts { get; private set; }
@@ -35,10 +35,9 @@ namespace FirstResponse
         public int Score => Math.Clamp(Progress * 100 / Total - Math.Min(36, Mistakes * 6), 0, 100);
         public string Objective => Array.Find(Required, key => !Has(key)) ?? "handover";
 
-        public Attempt(int room, bool chokingCollapse = false, TrainingDifficulty difficulty = TrainingDifficulty.Assisted)
+        public Attempt(int room, bool chokingCollapse = false)
         {
             Room = room;
-            Difficulty = difficulty;
             this.chokingCollapse = room == 2 && chokingCollapse;
             Condition = new CasualtyCondition(this);
         }
@@ -66,10 +65,11 @@ namespace FirstResponse
                     if (Room == 3 && !Has("recovery")) return "need.recovery";
                     return null;
                 case "chokeCpr": return !ChokingUnresponsive ? "need.clear" : !Has("call") ? "need.call" : null;
-                case "blow": return ChokingUnresponsive ? "need.chokeCpr" : Has("clear") ? "need.stop" : Blows >= 5 ? "need.thrust" : null;
-                case "thrust": return ChokingUnresponsive ? "need.chokeCpr" : Has("clear") ? "need.stop" : Blows < 5 ? "need.blow" : null;
+                case "blow": return ChokingUnresponsive ? "need.chokeCpr" : Has("clear") ? "need.stop" : !Has("clearChair") ? "need.chair" : Blows >= 5 ? "need.thrust" : null;
+                case "thrust": return ChokingUnresponsive ? "need.chokeCpr" : Has("clear") ? "need.stop" : !Has("clearChair") ? "need.chair" : Blows < 5 ? "need.blow" : null;
                 case "breathing": return !Has("response") ? "need.response" : null;
-                case "recovery": return !Has("breathing") ? "need.breathing" : null;
+                case "recovery": return !Has("breathing") ? "need.breathing" : !Has("clearTable") ? "need.table" : null;
+                case "bareChest": return !Has("clearWeights") ? "need.weights" : null;
                 case "cpr":
                     if (!Has("breathing")) return "need.breathing";
                     if (!Has("call")) return "need.call";
@@ -130,6 +130,7 @@ namespace FirstResponse
                 case "padA":
                 case "padB":
                     if (Aed != AedPhase.Pads) return "need.power";
+                    if (!Has("bareChest")) return "need.bareChest";
                     break;
             }
             Actions.Add(key);

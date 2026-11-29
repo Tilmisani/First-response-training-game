@@ -1,7 +1,7 @@
-# Development status
+# Classroom-demo release checkpoint
 
-## 30 November 2026 immersion revision
+The updated Unity scene and Windows player are ready for classroom use. The five guided scenarios, alternate choking collapse, Arabic and English interface, and manual AED workflow are covered in `TEST_REPORT.md`.
 
-The five-room project now has separate identification and treatment screens, visual consequence previews, persistent Assisted and Realistic modes, simulated condition and time, close-up treatment views, anatomical CPR placement, and physical AED controls. The kitchen hold now depends on water and forearm contact. The workshop models active bleeding and a placed dressing. The casualties use rigged, textured adult meshes, and on-screen and world text share Unity UI Toolkit's Arabic shaper.
+The editable scene is `Assets/FirstResponse/Generated/Training.unity`. Rebuild in Unity 6000.6.10f1 using First Response > Generate Game, Validate Game and Build Windows. The executable is `Builds/Windows/FirstResponse.exe`. The Windows and Unity source archives sit one directory above the project.
 
-The local repository retains the original release checkpoint. Unity Personal activation was restored after an initial batch exit 198. The final build checks, test limits, and reproduction commands are in [TEST_REPORT.md](TEST_REPORT.md). The Unity project and Windows ZIPs are delivered in the parent workspace.
+The working repository contains the release implementation and the previous playable commit `7ed2891`. If development resumes after a usage reset, start here and use the validation command in the test report. Runtime captures and isolated save data are under `Builds/QA`. The previous release archives are kept under `Builds/QA/previous-release`.

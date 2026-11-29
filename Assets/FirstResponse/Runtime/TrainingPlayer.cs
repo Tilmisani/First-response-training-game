@@ -9,6 +9,8 @@ namespace FirstResponse
         public TrainingGame Game { get; set; }
         public Station Focused { get; private set; }
         public bool CloseView { get; private set; }
+        public Transform gloveView;
+        float glovesUntil;
         CharacterController motor;
         Vector3 standingCamera;
         Quaternion standingLook;
@@ -24,6 +26,7 @@ namespace FirstResponse
         {
             motor = GetComponent<CharacterController>();
             standingCamera = eyes.transform.localPosition;
+            if (gloveView) gloveView.gameObject.SetActive(false);
         }
 
         public void SetCloseView(Transform viewpoint, Transform target)
@@ -35,7 +38,7 @@ namespace FirstResponse
                 eyes.transform.localRotation = standingLook;
                 CloseView = false;
                 eyes.fieldOfView = 62;
-                SetFocus(null);
+                ClearFocus();
                 return;
             }
             if (!CloseView) standingLook = eyes.transform.localRotation;
@@ -44,22 +47,31 @@ namespace FirstResponse
             eyes.transform.SetPositionAndRotation(viewpoint.position, viewBase);
             eyes.fieldOfView = 56;
             CloseView = true;
-            SetFocus(null);
+            ClearFocus();
         }
 
-        internal void UpdateMarkers()
+        public bool FirstPersonGlovesVisible => gloveView && gloveView.gameObject.activeSelf;
+
+        public void ShowGloves()
         {
-            if (Game == null) return;
-            foreach (var station in Game.GetComponentsInChildren<Station>(true))
-                if (station.marker) station.marker.enabled = false;
-            Focused = null;
+            glovesUntil = Time.unscaledTime + 1.55f;
+            if (gloveView) gloveView.gameObject.SetActive(true);
         }
+
+        void LateUpdate()
+        {
+            if (gloveView && gloveView.gameObject.activeSelf && (CloseView || Time.unscaledTime > glovesUntil))
+                gloveView.gameObject.SetActive(false);
+        }
+
+        internal void ClearFocus() => Focused = null;
 
         public void Warp(Transform anchor)
         {
             RestoreEquipment();
+            if (gloveView) gloveView.gameObject.SetActive(false);
             SetCloseView(null, null);
-            SetFocus(null);
+            ClearFocus();
             motor.enabled = false;
             transform.SetPositionAndRotation(anchor.position, anchor.rotation);
             motor.enabled = true;
@@ -91,33 +103,23 @@ namespace FirstResponse
             motor.Move((transform.TransformDirection(move) * 3.5f + Vector3.up * fall) * seconds);
         }
 
-        internal void RefreshFocus() => SetFocus(FindStation());
+        internal void RefreshFocus() => Focused = FindStation();
 
-        internal Station FindStation()
+        internal Station FindStation() => FindStation(new Ray(eyes.transform.position, eyes.transform.forward));
+
+        internal Station FindStation(Ray ray)
         {
             Station station = null;
-            if (Physics.Raycast(eyes.transform.position, eyes.transform.forward, out var hit, 3.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(ray, out var hit, 3.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 station = hit.collider.GetComponentInParent<Station>();
             return station;
-        }
-
-        void SetFocus(Station station)
-        {
-            if (Focused == station) return;
-            if (Focused) { Focused.Focus(false); if (Focused.marker) Focused.marker.enabled = false; }
-            Focused = station;
-            if (Focused && Game.Assisted)
-            {
-                if (Focused.marker) Focused.marker.enabled = true;
-                Focused.Focus(true);
-            }
         }
 
         public void Pick(Station station)
         {
             RestoreEquipment();
             if (!station.pickup) return;
-            SetFocus(null);
+            ClearFocus();
             carrying = station;
             rest = station.pickup.position;
             restRotation = station.pickup.rotation;

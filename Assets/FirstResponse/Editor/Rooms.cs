@@ -25,7 +25,6 @@ namespace FirstResponse
             component.key = "available";
             component.kind = StationKind.Door;
             component.movingDoor = swing;
-            component.marker = Marker(swing, new Vector3(1.08f, 1.21f, -.13f));
             component.cue = Spatial(door);
             doorPrefab = SavePrefab(door, "TrainingDoor");
 
@@ -33,18 +32,27 @@ namespace FirstResponse
             Equipment(dressing, paper, teal);
             dressingPrefab = SavePrefab(dressing.transform, "SterileDressing");
 
-            var aed = StationAt(null, "aed", Vector3.zero, StationKind.Aed, new Vector3(.48f, .36f, .36f));
-            Box(aed.transform, "AED impact case", 0, 0, 0, .46f, .32f, .32f, ruby);
-            Box(aed.transform, "AED handle", 0, .18f, .03f, .25f, .065f, .085f, dark);
-            Box(aed.transform, "Screen surround", -.08f, .036f, -.164f, .19f, .128f, .024f, dark);
-            var indicator = Box(aed.transform, "AED screen", -.08f, .036f, -.18f, .15f, .092f, .011f, glass).GetComponent<Renderer>();
-            var power = StationAt(aed.transform, "aedPowerButton", Spot(.09f, .065f, -.185f), StationKind.AedControl, Size(.074f, .074f, .065f));
-            var shock = StationAt(aed.transform, "aedShockButton", Spot(.155f, -.032f, -.185f), StationKind.AedControl, Size(.075f, .075f, .065f));
-            Shape(power.transform, "Power key", Vector3.zero, Size(.060f, .061f, .025f), teal, PrimitiveType.Sphere);
-            var shockKey = Shape(shock.transform, "Shock key", Vector3.zero, Size(.061f, .063f, .026f), gold, PrimitiveType.Sphere);
+            var aed = StationAt(null, "aed", Vector3.zero, StationKind.Aed, Size(.49f,.164f,.38f));
+            Box(aed.transform, "AED impact case", 0, 0, 0, .48f,.154f,.36f,ruby);
+            Box(aed.transform, "Rubber bumper", 0, -.065f, 0, .486f,.024f,.367f,dark);
+            Box(aed.transform, "Carry grip", 0, -.018f, .207f, .23f,.044f,.034f,dark);
+            foreach (int side in new[] { -1, 1 })
+                Box(aed.transform, "Carry grip mount", side*.103f,-.018f,.179f,.039f,.045f,.055f,dark);
+            Box(aed.transform, "AED control panel", 0, .077f, -.083f, .414f,.014f,.148f,dark);
+            var indicator = Box(aed.transform, "AED display", -.118f,.088f,-.084f,.129f,.013f,.080f,glass).GetComponent<Renderer>();
+            var power = StationAt(aed.transform, "aedPowerButton", Spot(.025f,.101f,-.08f), StationKind.AedControl, Size(.063f,.048f,.063f));
+            var shock = StationAt(aed.transform, "aedShockButton", Spot(.139f,.102f,-.083f), StationKind.AedControl, Size(.070f,.050f,.070f));
+            Shape(power.transform, "Power key", Vector3.zero, Size(.051f,.025f,.050f), teal, PrimitiveType.Sphere);
+            var shockKey = Shape(shock.transform, "Shock key", Vector3.zero, Size(.059f,.028f,.059f), gold, PrimitiveType.Sphere);
             var trainer = aed.gameObject.AddComponent<AedTrainer>();
             trainer.indicator = indicator;
             trainer.shockKey = shockKey.GetComponent<Renderer>();
+            trainer.trayPads = Node(aed.transform, "Electrode tray", Spot(-.042f,.093f,.079f));
+            Electrode(trainer.trayPads, "Packaged electrode", Spot(-.074f,.009f,0));
+            Electrode(trainer.trayPads, "Packaged electrode", Spot(.072f,.012f,.005f));
+            trainer.pickup = StationAt(aed.transform, "pickPad", Spot(-.042f,.110f,.077f), StationKind.PadPickup, Size(.28f,.039f,.134f));
+            trainer.pickup.gameObject.SetActive(false);
+            trainer.trayPads.gameObject.SetActive(false);
             aedPrefab = SavePrefab(aed.transform, "AedTrainer");
         }
 
@@ -89,7 +97,6 @@ namespace FirstResponse
             Sign(hub, "facility", new Vector3(0, 2.91f, 6.86f), .060f);
             Box(hub, "Wall dashboard", 6.3f, 2.1f, 1.65f, 3.65f, 1.33f, .11f, navy);
             var dashboard = StationAt(hub, "results", Spot(6.3f, 2.07f, 1.51f), StationKind.Report, Size(3.56f, 1.27f, .18f));
-            dashboard.marker.transform.localPosition = Spot(-1.55f, -.45f, -.13f);
             Sign(hub, "results", Spot(6.3f, 2.12f, 1.43f), .035f).showCount = true;
             for (int i = 0; i < 3; i++) Seat(hub, new Vector3(5.6f + i * .68f, 0, .32f), navy);
             Cabinet(hub, new Vector3(-7.7f, 0, 3.75f), 1.26f, 1.84f, chalk);
@@ -134,7 +141,7 @@ namespace FirstResponse
             if (index == 0) Kitchen(room, game);
             if (index == 1) Workshop(room, game.casualties[1]);
             if (index == 2) Restaurant(room, game);
-            if (index == 3) Living(room);
+            if (index == 3) Living(room, game.casualties[3]);
             if (index == 4) Gym(room, game);
         }
 
@@ -153,10 +160,7 @@ namespace FirstResponse
                 var phone = StationAt(console, "call", Spot(-.58f, 1.19f, -.21f), StationKind.Action, Size());
                 Box(phone.transform, "Dispatch handset", 0, 0, 0, .32f, .17f, .20f, ruby);
                 Sign(phone.transform, "call", Spot(0, .013f, -.105f), .0068f);
-                var safety = StationAt(room, "scene", Spot(-2.03f, 1.35f, -2.1f), StationKind.Action, Size(.49f, .54f, .25f));
-                Box(safety.transform, "Safety observation placard", 0, 0, .03f, .45f, .48f, .07f, teal);
-                Box(safety.transform, "Safety placard pedestal", 0, -.75f, .04f, .08f, .99f, .12f, metal);
-                Sign(safety.transform, "scene", Spot(0, .04f, -.016f), .0054f);
+
             }
         }
 
@@ -173,6 +177,11 @@ namespace FirstResponse
             Shape(r, "Cast iron frying pan", Spot(-4.04f, 1.17f, 2.53f), Size(.58f, .057f, .58f), dark, PrimitiveType.Cylinder);
             Box(r, "Pan handle", -3.59f, 1.22f, 2.53f, .44f, .05f, .075f, dark);
             Shape(r, "Oil spill", Spot(-3.5f, .008f, 1.54f), Size(.88f, .008f, .48f), gold, PrimitiveType.Sphere);
+            var cone = Node(r, "Spill marker", Spot(-3.78f, 0, .55f));
+            Box(cone, "Marker foot", 0,.022f,0,.31f,.044f,.29f,dark);
+            Shape(cone, "Marker body", Spot(0,.165f,0), Size(.16f,.26f,.16f), gold, PrimitiveType.Capsule);
+            var marked = Node(r, "Caution zone dry edge", Spot(-3.88f, 0, 1.28f));
+            HazardAt(r, "spillBarrier", cone.localPosition + Spot(0,.18f,0), Size(.26f,.33f,.25f), cone, marked);
             Cabinet(r, Spot(-4.85f, 0, 5.02f), 1.03f, 2.35f, metal);
             Cabinet(r, Spot(-2.5f, 0, 4.83f), 2.62f, .97f, cabinets);
             Cabinet(r, Spot(.60f, 0, 4.83f), 3.35f, .97f, cabinets);
@@ -184,17 +193,29 @@ namespace FirstResponse
             Box(r, "Sink basin", -.17f, 1.116f, .76f, .87f, .023f, .67f, metal);
             Box(r, "Basin recess", -.17f, 1.130f, .74f, .67f, .012f, .49f, dark);
             var faucet = StationAt(r, "faucet", Spot(.02f, 1.58f, .72f), StationKind.Action, Size(.48f, .35f, .21f));
-            Box(faucet.transform, "Faucet stem", 0, -.23f, .29f, .11f, .53f, .11f, metal);
-            Box(faucet.transform, "Faucet arm", 0, .03f, .17f, .11f, .11f, .35f, metal);
-            Box(faucet.transform, "Faucet nozzle", 0, -.03f, -.025f, .10f, .15f, .10f, metal);
+            var chrome = Mat("Brushed faucet steel", 0xb8c7ca, .79f);
+            Vector3 stem = Spot(0, -.45f, .29f);
+            Vector3 tip = Spot(0, -.092f, -.035f);
+            var arc = new[] { stem, Spot(0,-.025f,.29f), Spot(0,.085f,.245f),
+                Spot(0,.13f,.13f), Spot(0,.102f,.029f), Spot(0,.016f,-.032f), tip };
+            for (int i = 1; i < arc.Length; i++)
+            {
+                Vector3 span = arc[i] - arc[i-1];
+                Shape(faucet.transform, "Gooseneck pipe", (arc[i] + arc[i-1]) * .5f,
+                    Size(.035f, span.magnitude + .018f, .035f), chrome, PrimitiveType.Cylinder).localRotation =
+                    Quaternion.FromToRotation(Vector3.up, span);
+                Shape(faucet.transform, "Smooth spout joint", arc[i], Size(.036f,.036f,.036f), chrome, PrimitiveType.Sphere);
+            }
+            Shape(faucet.transform, "Faucet base", stem + Spot(0,.010f,0), Size(.095f,.035f,.095f), chrome, PrimitiveType.Cylinder);
+            Box(faucet.transform, "Tap lever", .047f, -.304f, .258f, .108f, .022f, .032f, chrome);
             var water = Node(faucet.transform, "Running water emitter", Spot(0, -.103f, -.035f));
             water.localRotation = Quaternion.Euler(90, 0, 0);
             var system = water.gameObject.AddComponent<ParticleSystem>();
             var main = system.main;
             main.playOnAwake = false;
-            main.startLifetime = .29f;
+            main.startLifetime = .14f;
             main.startSpeed = 1.10f;
-            main.startSize = .012f;
+            main.startSize = .008f;
             main.startColor = new Color(.66f, .90f, 1, .92f);
             main.gravityModifier = .44f;
             var emission = system.emission;
@@ -202,7 +223,7 @@ namespace FirstResponse
             var shape = system.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;
             shape.angle = 5;
-            shape.radius = .027f;
+            shape.radius = .009f;
             var droplets = system.GetComponent<ParticleSystemRenderer>();
             droplets.renderMode = ParticleSystemRenderMode.Stretch;
             droplets.lengthScale = 2;
@@ -213,16 +234,16 @@ namespace FirstResponse
             stream.useWorldSpace = false;
             stream.positionCount = 3;
             stream.SetPositions(new[] { Vector3.zero, Spot(0, -.12f, 0), Spot(0, -.25f, -.006f) });
-            stream.startWidth = .015f;
-            stream.endWidth = .012f;
+            stream.startWidth = .010f;
+            stream.endWidth = .006f;
             stream.sharedMaterial = Fluid("Tap water", 0xb0ecff, .62f, false);
             stream.enabled = false;
             faucet.waterStream = stream;
             var kitchenCasualty = game.casualties[0];
-            kitchenCasualty.coolingTarget = Node(r, "Water to skin contact", faucet.transform.localPosition + Spot(0, -.235f, -.04f));
+            kitchenCasualty.coolingTarget = Node(r, "Water to skin contact", faucet.transform.localPosition + Spot(0, -.265f, -.035f));
             kitchenCasualty.coolingFeet = Node(r, "Casualty stance at sink", Spot(.38f, 0, .82f));
             kitchenCasualty.coolingFeet.localEulerAngles = Spot(0, 127, 0);
-            kitchenCasualty.treatmentView.localPosition = Spot(-.46f, 1.84f, -.34f);
+            kitchenCasualty.treatmentView.localPosition = Spot(-.39f, 1.96f, .03f);
             kitchenCasualty.waterImpact = Node(r, "Water impact on forearm", kitchenCasualty.coolingTarget.localPosition);
             kitchenCasualty.splashes = TreatmentParticles(kitchenCasualty.waterImpact, "Water rebound", .013f, .17f, droplets.sharedMaterial, 45);
             kitchenCasualty.splashes.Play();
@@ -255,12 +276,8 @@ namespace FirstResponse
         {
             Table(r, Spot(0, 0, 4.71f), 7f, .85f, warmWood, 1.03f);
             Box(r, "Tool pegboard", 0, 1.98f, 5.43f, 6.5f, 1.31f, .11f, dark);
-            for (int i = 0; i < 12; i++)
-            {
-                var handle = Box(r, "Tool handle", -2.9f + i * .50f, 1.82f, 5.33f, .088f, .39f, .10f, i % 2 == 0 ? ruby : gold);
-                handle.Rotate(0, 0, i % 3 * 17 - 17);
-                Box(r, "Tool head", -2.9f + i * .50f, 2.07f, 5.29f, .22f, .095f, .11f, metal);
-            }
+            MountWorkshopTools(r);
+            WorkshopSafety(r);
             for (int i = 0; i < 3; i++)
             {
                 Cabinet(r, Spot(-4.35f, i * .50f, 4.95f), 1.64f, .49f, concrete);
@@ -268,8 +285,12 @@ namespace FirstResponse
             }
             Table(r, Spot(-3.3f, 0, .73f), 1.53f, .86f, concrete, 1.07f);
             Instance(dressingPrefab, r, Spot(-3.62f, 1.18f, .55f));
-            var gloves = StationAt(r, "gloves", Spot(-2.99f, 1.18f, .55f), StationKind.Supply, Size(.32f, .11f, .22f));
-            Equipment(gloves, glass, chalk);
+            var gloves = StationAt(r, "gloves", Spot(-2.99f, 1.18f, .55f), StationKind.Gloves, Size(.32f, .14f, .23f));
+            Box(gloves.transform, "Nitrile glove dispenser", 0, 0, 0, .30f, .108f, .20f, glass);
+            Box(gloves.transform, "Dispenser aperture", 0, .056f, 0, .115f, .006f, .06f, dark);
+            var dispensed = Node(gloves.transform, "Visible nitrile glove", Spot(0, .066f, 0));
+            dispensed.localScale = Vector3.one * .75f;
+            MakeGlove(dispensed, Mat("Responder nitrile", 0x408eaa, .25f));
             StationAt(r, "inspect", ChairCasualty + Spot(0, 1.55f, -.26f), StationKind.Choice, Size(.44f, .33f, .25f));
             var pressure = StationAt(r, "pressure", ChairCasualty + Spot(.20f, 1.16f, -.34f), StationKind.Hold, Size(.44f, .24f, .29f));
             pressure.seconds = 8;
@@ -288,27 +309,39 @@ namespace FirstResponse
                 float z = i < 2 ? .68f : 2.95f;
                 Table(r, Spot(x, 0, z), 1.40f, .94f, warmWood);
                 Seat(r, Spot(x, 0, z + .76f), ruby);
-                Seat(r, Spot(x, 0, z - .73f), navy);
+                var opposite = Node(r, "Chair facing table", Spot(x, 0, z - .76f));
+                opposite.localEulerAngles = Spot(0, 180, 0);
+                Seat(opposite, Vector3.zero, navy);
                 Box(r, "Meal tray", x, .885f, z, .44f, .035f, .31f, dark);
                 Shape(r, "Plate", Spot(x, .911f, z), Size(.26f, .030f, .26f), chalk, PrimitiveType.Cylinder);
                 Shape(r, "Bread roll", Spot(x, .95f, z), Size(.11f, .066f, .12f), gold, PrimitiveType.Sphere);
             }
             StationAt(r, "airway", ChairCasualty + Spot(0, 1.58f, -.30f), StationKind.Choice, Size(.44f, .31f, .26f));
-            StationAt(r, "blow", ChairCasualty + Spot(.21f, 1.33f, .23f), StationKind.Action, Size(.49f, .34f, .34f));
-            StationAt(r, "thrust", ChairCasualty + Spot(.04f, 1.04f, -.33f), StationKind.Action, Size(.49f, .26f, .30f));
+            var actor = game.casualties[2];
+            AnatomyStation(r, "blow", actor.backContact, StationKind.Action, Size(.23f,.18f,.17f));
+            AnatomyStation(r, "thrust", actor.thrustContact, StationKind.Action, Size(.24f,.18f,.17f));
+            var obstruction = Node(r, "Chair obstructing rear access", ChairCasualty + Spot(.07f, 0, .95f));
+            Seat(obstruction, Vector3.zero, ruby);
+            var park = Node(r, "Chair parking position", ChairCasualty + Spot(1.21f, 0, 1.16f));
+            park.localEulerAngles = Spot(0, 18, 0);
+            HazardAt(r, "clearChair", obstruction.localPosition + Spot(0,.58f,-.06f), Size(.47f,.39f,.5f), obstruction, park);
             StationAt(r, "monitor", ChairCasualty + Spot(-.41f, 1.31f, -.02f), StationKind.Action, Size(.25f, .29f, .29f));
             game.chokingCpr = StationAt(r, "chokeCpr", ChairCasualty + Spot(0, .37f, 1.22f), StationKind.Rhythm, Size(.47f, .39f, .40f));
             game.chokingCpr.gameObject.SetActive(false);
         }
 
-        static void Living(Transform r)
+        static void Living(Transform r, CasualtyActor actor)
         {
             Box(r, "Woven rug", .26f, .008f, 1.81f, 5.97f, .016f, 4.45f, Mat("Sage carpet", 0x7c8c78));
             Box(r, "Sofa base", -.31f, .31f, 4.38f, 3.42f, .59f, 1.16f, navy, true);
             Box(r, "Sofa back", -.31f, .78f, 4.83f, 3.42f, .79f, .31f, navy);
             for (int i = 0; i < 3; i++) Box(r, "Seat cushion", -1.42f + i * 1.1f, .62f, 4.28f, 1.02f, .18f, .86f, teal);
             for (int i = -1; i <= 1; i += 2) Box(r, "Sofa arm", -.31f + i * 1.66f, .69f, 4.34f, .30f, .50f, 1.05f, navy);
-            Table(r, Spot(-2.55f, 0, 1.84f), 1.58f, .85f, warmWood, .48f);
+            var sideTable = Node(r, "Table in recovery work area", Spot(1.69f, 0, 2.78f));
+            Table(sideTable, Vector3.zero, .85f, .63f, warmWood, .45f);
+            var tableParking = Node(r, "Side table safe position", Spot(2.36f, 0, 3.52f));
+            HazardAt(r, "clearTable", sideTable.localPosition + Spot(0,.50f,-.08f), Size(.77f,.15f,.54f),
+                sideTable, tableParking);
             Box(r, "TV console cabinet", -4.7f, .29f, -.18f, 1.37f, .58f, 2.41f, warmWood, true);
             Box(r, "Flat panel television", -4.77f, 1.12f, -.18f, .13f, .91f, 1.65f, dark);
             Box(r, "Display glass", -4.69f, 1.12f, -.18f, .031f, .82f, 1.55f, glass);
@@ -318,10 +351,17 @@ namespace FirstResponse
             reading.color = new Color(1, .76f, .48f);
             reading.intensity = 1.1f;
             reading.range = 4.4f;
-            StationAt(r, "response", FloorCasualty + Spot(0, .26f, 1.47f), StationKind.Action, Size(.53f, .43f, .37f));
-            StationAt(r, "breathing", FloorCasualty + Spot(0, .27f, .88f), StationKind.Choice, Size(.46f, .40f, .34f));
-            StationAt(r, "recovery", FloorCasualty + Spot(.44f, .19f, .53f), StationKind.Action, Size(.29f, .38f, .36f));
-            StationAt(r, "monitor", FloorCasualty + Spot(-.43f, .17f, .50f), StationKind.Action, Size(.27f, .36f, .36f));
+            AnatomyStation(r, "response", actor.shoulderContact, StationKind.Action, Size(.15f,.17f,.16f));
+            AnatomyStation(r, "breathing", actor.breathingContact, StationKind.Choice, Size(.21f,.19f,.16f));
+            AnatomyStation(r, "recovery", actor.hipContact, StationKind.Action, Size(.19f,.19f,.23f));
+            AnatomyStation(r, "monitor", actor.breathingContact, StationKind.Action, Size(.21f,.19f,.16f)).gameObject.SetActive(false);
+        }
+
+        static Station AnatomyStation(Transform room, string key, Transform contact, StationKind kind, Vector3 size)
+        {
+            var station = StationAt(room, key, room.InverseTransformPoint(contact.position), kind, size);
+            station.contact = contact;
+            return station;
         }
 
         static void Gym(Transform r, TrainingGame game)
@@ -342,17 +382,23 @@ namespace FirstResponse
                 foreach (float z in new[] { 4.24f, 4.56f })
                     Box(r, "Dumbbell plate", x, 1.19f, z, .23f, .23f, .105f, dark);
             }
+            GymEquipment(r);
+            var loose = Node(r, "Loose weight at resuscitation area", FloorCasualty + Spot(.85f,-.15f,.46f));
+            Kettlebell(loose, Vector3.zero, .98f);
+            var parking = Node(r, "Stowed loose weight", Spot(2.71f, 0, 1.16f));
+            HazardAt(r, "clearWeights", loose.localPosition + Spot(0,.13f,0), Size(.27f,.27f,.25f), loose, parking);
             Cabinet(r, Spot(3.52f, 0, 1.06f), 1.29f, .97f, ruby);
             Cross(r, Spot(3.52f, .52f, .74f), .32f, chalk);
-            game.aedHome = Node(r, "AED cabinet docking point", Spot(3.52f, 1.25f, .97f));
-            game.aedBesideCasualty = Node(r, "AED treatment docking point", FloorCasualty + Spot(1.10f, .019f, .40f));
+            game.aedHome = Node(r, "AED cabinet docking point", Spot(3.52f, 1.047f, .97f));
+            game.aedBesideCasualty = Node(r, "AED on floor next to casualty", FloorCasualty + Spot(-.59f, -.048f, .89f));
+            game.aedBesideCasualty.localRotation = Quaternion.Euler(0, -92, 0);
             game.aedTrainer = Instance(aedPrefab, r, game.aedHome.localPosition);
             Sign(r, "aed", Spot(3.52f, 1.68f, .78f), .031f);
-            StationAt(r, "response", FloorCasualty + Spot(0, .26f, 1.47f), StationKind.Action, Size(.54f, .40f, .38f));
-            StationAt(r, "breathing", FloorCasualty + Spot(0, .27f, 1.05f), StationKind.Choice, Size(.44f, .38f, .32f));
-            StationAt(r, "cpr", FloorCasualty + Spot(0, .31f, .66f), StationKind.Rhythm, Size(.37f, .37f, .33f));
-            StationAt(r, "padA", FloorCasualty + Spot(-.32f, .21f, .88f), StationKind.Action, Size(.21f, .29f, .24f));
-            StationAt(r, "padB", FloorCasualty + Spot(.33f, .22f, .41f), StationKind.Action, Size(.22f, .28f, .24f));
+            var actor = game.casualties[4];
+            game.gymResponse = AnatomyStation(r, "response", actor.shoulderContact, StationKind.Action, Size(.15f,.17f,.16f));
+            game.gymBreathing = AnatomyStation(r, "breathing", actor.breathingContact, StationKind.Choice, Size(.21f,.19f,.16f));
+            game.gymCompression = AnatomyStation(r, "cpr", actor.sternum, StationKind.Rhythm, Size(.17f,.22f,.16f));
+            SetAedSites(actor, game.aedTrainer.GetComponent<AedTrainer>());
         }
     }
 }

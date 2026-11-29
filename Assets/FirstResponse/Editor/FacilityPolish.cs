@@ -1,0 +1,124 @@
+using UnityEngine;
+
+namespace FirstResponse
+{
+    public static partial class GameBuilder
+    {
+        static SceneHazard HazardAt(Transform room, string key, Vector3 position, Vector3 size, Transform prop = null, Transform destination = null)
+        {
+            var station = StationAt(room, key, position, StationKind.Hazard, size);
+            var hazard = station.gameObject.AddComponent<SceneHazard>();
+            station.hazard = hazard;
+            hazard.prop = prop;
+            hazard.clearedPosition = destination;
+            return hazard;
+        }
+
+        static void WorkshopSafety(Transform room)
+        {
+            var bay = Node(room, "Workshop motor controls", Spot(-4.40f, 0, 2.65f));
+            Box(bay, "Machine pedestal", 0, .49f, 0, .75f, .97f, .67f, navy, true);
+            Box(bay, "Machine worktop", 0, .99f, 0, 1.04f, .09f, .75f, metal, true);
+            Box(bay, "Machine motor housing", 0, 1.25f, .22f, .65f, .48f, .34f, concrete);
+            Shape(bay, "Guarded wheel", Spot(0, 1.21f, -.12f), Size(.35f, .10f, .35f), metal, PrimitiveType.Cylinder).localEulerAngles = Spot(90, 0, 0);
+            var stop = HazardAt(room, "machineStop", Spot(-3.98f, 1.11f, 2.21f), Size(.19f,.21f,.16f));
+            Box(stop.transform, "Emergency stop yellow mount", 0, 0, .026f, .18f, .17f, .06f, gold);
+            Shape(stop.transform, "Red emergency stop", Vector3.zero, Size(.112f,.108f,.063f), ruby, PrimitiveType.Sphere);
+            stop.warning = Box(bay, "Running indicator", -.21f, 1.35f, .034f, .065f, .055f, .017f,
+                Mat("Machine running light", 0xff9735, 0, "Unlit/Color")).gameObject;
+            Sign(bay, "machineStop", Spot(0, 1.60f, -.19f), .009f);
+        }
+
+        static void MountWorkshopTools(Transform room)
+        {
+            for (int slot = 0; slot < 8; slot++)
+            {
+                float x = -2.76f + .79f * slot;
+                var tool = Node(room, "Pegboard tool " + slot, Spot(x, 1.96f, 5.32f));
+                Box(room, "Steel hook", x, 2.14f, 5.36f, .15f, .039f, .10f, metal);
+                if (slot is 0 or 1)
+                {
+                    Box(tool, "Rubber hammer handle", 0, -.09f, -.011f, .058f, .31f, .045f, dark);
+                    Box(tool, "Machined hammer head", 0, .072f, -.015f, .27f,.084f,.095f, metal);
+                    Box(tool, "Curved claw", .127f, .055f, -.015f, .105f,.043f,.093f, metal).localEulerAngles = Spot(0,0,-19);
+                }
+                else if (slot is 2 or 3)
+                {
+                    Shape(tool, "Screwdriver grip", Spot(0,-.087f,-.03f), Size(.068f,.15f,.058f), slot == 2 ? ruby : teal, PrimitiveType.Sphere);
+                    Box(tool, "Steel screwdriver shaft", 0, .065f, -.02f, .032f, .212f, .028f, metal);
+                }
+                else if (slot == 4)
+                {
+                    foreach (int side in new[] { -1, 1 })
+                    {
+                        Box(tool, "Pliers grip", side*.065f,-.102f,-.025f,.057f,.202f,.055f,ruby).localEulerAngles = Spot(0,0,side*19);
+                        Box(tool, "Pliers jaw", side*.026f,.065f,-.022f,.046f,.16f,.04f,metal).localEulerAngles = Spot(0,0,side*-12);
+                    }
+                    Shape(tool, "Rivet", Spot(0,.01f,-.055f), Size(.074f,.074f,.028f), metal, PrimitiveType.Sphere);
+                }
+                else if (slot == 5)
+                {
+                    Box(tool, "Spanner shank", 0, -.054f,-.018f,.05f,.265f,.035f,metal);
+                    foreach (int side in new[] { -1, 1 })
+                        Box(tool, "Open jaw", side*.044f,.109f,-.018f,.045f,.112f,.035f,metal).localEulerAngles = Spot(0,0,side*-13);
+                    Box(tool, "Jaw bridge", 0,.071f,-.018f,.108f,.035f,.034f,metal);
+                }
+                else if (slot == 6)
+                {
+                    Box(tool, "Handsaw blade", -.031f,.03f,-.021f,.12f,.36f,.018f,metal).localEulerAngles = Spot(0,0,-16);
+                    Box(tool, "Saw handle", .09f,-.157f,-.023f,.16f,.091f,.048f,warmWood);
+                    for (int tooth = 0; tooth < 7; tooth++)
+                        Box(tool, "Saw tooth", -.132f+.014f*tooth,.12f-.038f*tooth,-.024f,.025f,.025f,.018f,metal).localEulerAngles = Spot(0,0,45);
+                }
+                else
+                {
+                    Box(tool, "Clamp spine", -.086f,0,-.018f,.045f,.275f,.05f,navy);
+                    Box(tool, "Clamp top jaw", -.021f,.111f,-.020f,.16f,.047f,.052f,navy);
+                    Box(tool, "Clamp lower jaw", -.021f,-.111f,-.020f,.16f,.047f,.052f,navy);
+                    Box(tool, "Threaded clamp screw", .042f,-.137f,-.023f,.029f,.10f,.03f,metal);
+                }
+            }
+        }
+
+        static void GymEquipment(Transform room)
+        {
+            var bench = Node(room, "Barbell training bench", Spot(-3.42f, 0, 2.31f));
+            Table(bench, Vector3.zero, .53f, 1.37f, dark, .47f);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Box(bench, "Rack upright", .61f * side,.84f,.51f,.088f,1.68f,.09f,metal,true);
+                Box(bench, "Rack foot", .61f * side,.046f,.44f,.13f,.092f,.64f,navy);
+                Shape(bench, "Loaded barbell weight", Spot(.50f*side,1.29f,.46f), Size(.37f,.041f,.37f), dark, PrimitiveType.Cylinder)
+                    .localEulerAngles = Spot(0,0,90);
+            }
+            Box(bench, "Barbell shaft", 0,1.29f,.46f,1.59f,.036f,.036f,metal);
+            Box(bench, "Rack cradle", 0,1.24f,.50f,1.44f,.071f,.09f,navy);
+
+            var bike = Node(room, "Stationary training bicycle", Spot(4.23f, 0, 2.65f));
+            Box(bike, "Bike front floor rail", 0,.047f,-.44f,.59f,.09f,.14f,dark,true);
+            Box(bike, "Bike rear floor rail", 0,.047f,.43f,.59f,.09f,.14f,dark,true);
+            Shape(bike, "Bike enclosed flywheel", Spot(0,.34f,-.16f), Size(.61f,.079f,.61f), navy, PrimitiveType.Cylinder).localEulerAngles = Spot(0,0,90);
+            Box(bike, "Bike frame", 0,.45f,.05f,.088f,.723f,.12f,metal).localEulerAngles = Spot(-31,0,0);
+            Box(bike, "Saddle post", 0,.64f,.28f,.06f,.48f,.06f,metal);
+            Shape(bike, "Bike saddle", Spot(0,.906f,.29f), Size(.27f,.07f,.34f), dark, PrimitiveType.Sphere);
+            Box(bike, "Bike steering post", 0,.72f,-.37f,.085f,.81f,.09f,metal).localEulerAngles = Spot(-14,0,0);
+            Box(bike, "Bike handlebar", 0,1.11f,-.47f,.49f,.067f,.072f,dark);
+            Box(bike, "Bike centre cover", 0,.32f,.05f,.19f,.32f,.36f,concrete,true);
+
+            var shelf = Node(room, "Kettlebell station", Spot(3.92f, 0, -2.14f));
+            Table(shelf, Vector3.zero, 1.61f, .55f, metal, .25f);
+            for (int i = 0; i < 3; i++)
+                Kettlebell(shelf, Spot(-.45f + i * .45f, .30f, -.042f), 1 + i * .16f);
+        }
+
+        static void Kettlebell(Transform parent, Vector3 at, float scale)
+        {
+            var handle = Node(parent, "Kettlebell", at);
+            handle.localScale = Vector3.one * scale;
+            Shape(handle, "Cast iron body", Spot(0,.088f,0), Size(.21f,.178f,.19f), dark, PrimitiveType.Sphere);
+            foreach (float side in new[] { -1f, 1f })
+                Box(handle, "Handle shoulder", side * .060f,.185f,0,.035f,.109f,.036f,metal);
+            Box(handle, "Handle grip", 0,.229f,0,.153f,.033f,.042f,metal);
+        }
+    }
+}

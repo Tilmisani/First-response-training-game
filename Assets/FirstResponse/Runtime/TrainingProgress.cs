@@ -8,7 +8,6 @@ namespace FirstResponse
     public sealed class TrainingProgress
     {
         public string language = "";
-        public TrainingDifficulty difficulty;
         public float volume = .8f;
         public float sensitivity = 2.2f;
         public bool[] finished = new bool[5];
