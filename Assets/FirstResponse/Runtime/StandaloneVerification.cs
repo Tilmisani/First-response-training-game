@@ -71,12 +71,23 @@ namespace FirstResponse
             yield return Snapshot("03-menu-ar.png");
             game.ReturnHub();
             var cupboard = game.GetComponentsInChildren<Station>().Single(item => item.kind == StationKind.Cabinet);
+            MoveTo(cupboard.transform.position - cupboard.transform.forward * 1.6f, cupboard.transform.position + Vector3.up);
+            Check(game.player.FindStation() == cupboard, "cabinet reachable from aisle");
             game.Interact(cupboard);
             yield return new WaitForSeconds(.85f);
+            yield return Snapshot("credits-cabinet.png");
             Check(Quaternion.Angle(cupboard.movingDoor.localRotation, Quaternion.identity) > 80, "credits cupboard opens");
             game.Interact(cupboard);
             yield return new WaitForSeconds(.85f);
             Check(Quaternion.Angle(cupboard.movingDoor.localRotation, Quaternion.identity) < 1, "credits cupboard closes");
+            foreach (var entrance in game.doors)
+                foreach (int side in new[] {-1,1})
+                {
+                    Vector3 wall = entrance.transform.position + Vector3.right * side * 1.13f;
+                    MoveTo(wall + Vector3.back + Vector3.up * .04f, wall + Vector3.up);
+                    for (int step=0; step<35; step++) game.player.Move(Vector3.forward,.02f);
+                    Check(game.player.transform.position.z < entrance.transform.position.z, "sealed side of " + entrance.key);
+                }
             var door = game.doors[0];
             MoveTo(door.transform.position + new Vector3(0, .04f, -1.7f), door.transform.position + new Vector3(0, 1.1f, 0));
             Check(game.player.FindStation() == door, "door camera raycast");
@@ -124,6 +135,7 @@ namespace FirstResponse
             yield return new WaitForSeconds(1.2f);
             yield return Snapshot("05a-contact-check.png");
             var actor = game.ActiveCasualty;
+            yield return SideCapture(actor.transform.position, "sink-clearance.png");
             Check(actor.CoolingContact, "injured skin aligned with the stream: " +
                 Vector3.Distance(actor.injuryContact.position, actor.coolingTarget.position).ToString("F3") + " m; " +
                 "shoulder-to-stream " + Vector3.Distance(actor.upperArm.position, actor.coolingTarget.position).ToString("F3") +
@@ -140,7 +152,7 @@ namespace FirstResponse
             Check(!game.CloseView, "covering leaves player in first person");
             At("assessment");
             Finish(0);
-            yield return Snapshot("results-room-0.png");
+            yield return ResultsCapture(0);
             Check(game.Data.best[0] == 88, "corrected mistake score");
             bool arabicRun = Array.IndexOf(Environment.GetCommandLineArgs(), "-fr-arabic-playthrough") >= 0;
             game.Language(arabicRun);
@@ -165,7 +177,7 @@ namespace FirstResponse
             At("call"); At("machineStop"); At("inspect"); game.Choose("severeBleeding"); game.Choose("pressure"); At("monitor");
             yield return Snapshot("06-workshop-en.png");
             Finish(1);
-            yield return Snapshot("results-room-1.png");
+            yield return ResultsCapture(1);
 
             game.Enter(2);
             At("call");
@@ -184,7 +196,7 @@ namespace FirstResponse
             At("monitor");
             yield return Snapshot("07-restaurant-en.png");
             Finish(2);
-            yield return Snapshot("results-room-2.png");
+            yield return ResultsCapture(2);
 
             game.Enter(3);
             At("call"); At("response");
@@ -199,10 +211,11 @@ namespace FirstResponse
             At("clearTable"); At("recovery");
             yield return new WaitForSeconds(.8f);
             Check(game.casualties[3].animator.GetCurrentAnimatorStateInfo(0).IsName("Recovery"), "Animator recovery transition");
+            yield return SideCapture(game.ActiveCasualty.transform.position + Vector3.forward*.92f, "sofa-clearance.png");
             At("monitor");
             yield return Snapshot("08-recovery-en.png");
             Finish(3);
-            yield return Snapshot("results-room-3.png");
+            yield return ResultsCapture(3);
 
             game.Enter(4);
             At("response");
@@ -253,7 +266,7 @@ namespace FirstResponse
             for (int i = 0; i < 8; i++) game.ApplyCompression(i * 60f / 110);
             Check(game.Attempt.Has("resume"), "post-shock CPR");
             Finish(4);
-            yield return Snapshot("results-room-4.png");
+            yield return ResultsCapture(4);
             yield return Snapshot("10-results-en.png");
             Check(TrainingProgress.Load().Complete, "completion persisted to disk");
             game.OpenHandbook();
@@ -268,7 +281,7 @@ namespace FirstResponse
             for (int i = 0; i < 10; i++) game.ApplyCompression(i * 60f / 110);
             Check(game.Attempt.Has("chokeCpr"), "choking collapse CPR");
             Finish(2);
-            yield return Snapshot("results-room-2.png");
+            yield return ResultsCapture(2);
             game.Enter(0);
             Check(game.Attempt.Progress == 0 && game.Data.best[0] == 88 && game.Data.finished[0], "room replay preserves record");
             game.ResetProgress();
@@ -303,6 +316,28 @@ namespace FirstResponse
             Check(!game.TryPlaceHands(new Ray(origin, sternum.position + sternum.right * .20f - origin)), "incorrect hand placement rejected");
             Check(game.TryPlaceHands(new Ray(origin, sternum.position - origin)) && game.Mode == ScreenMode.Rhythm,
                 "centered hand placement starts CPR");
+        }
+
+        IEnumerator ResultsCapture(int room)
+        {
+            bool arabic = game.Text.Arabic;
+            string name = "results-" + room + (game.Attempt.ChokingUnresponsive ? "-replay" : "");
+            game.Language(false);
+            yield return Snapshot(name + "-en.png");
+            game.Language(true);
+            yield return Snapshot(name + "-ar.png");
+            game.Language(arabic);
+        }
+
+        IEnumerator SideCapture(Vector3 feet,string name)
+        {
+            Transform eye = game.player.eyes.transform;
+            var position=eye.position;
+            var rotation=eye.rotation;
+            eye.position=feet + new Vector3(2.4f,1.38f,-1.5f);
+            eye.LookAt(feet + Vector3.up*.68f);
+            yield return Snapshot(name);
+            eye.SetPositionAndRotation(position,rotation);
         }
 
         IEnumerator Snapshot(string name)

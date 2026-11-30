@@ -8,7 +8,7 @@
 | --- | --- |
 | Unity | The Editor generated 30 localized signs and 52 active stations. Scene validation and the Windows build passed. |
 | Kitchen | The two decision windows, visual toothpaste consequence, stove and spill controls, equipment pickup, faucet, and covering passed. Cooling stayed at zero until the injured forearm met the stream. |
-| Workshop | Bleeding particles, untreated deterioration, gloves, the emergency stop, physical pressure and the transition to controlled bleeding passed. Pressure was available before calling or stopping the machine. |
+| Workshop | Bleeding particles, untreated deterioration, gloves, the emergency stop, physical pressure and the transition to controlled bleeding passed. Pressure required the equipped workshop dressing. The gloves-only attempt was rejected. |
 | Restaurant | The emergency call was available before moving the chair. The chair prevented unsafe blows. The run checked the order of blows and thrusts, stopping after clearance, and CPR after an alternate choking collapse. |
 | Living room | The chest-and-face breathing view opened. The side table blocked the recovery roll until moved. The recovery pose and monitoring completed. |
 | Gym | Incorrect hand and pad aims were rejected. Correct aims worked from the kneeling view. Chest preparation required clearing the floor, the pads attached individually to bare skin, and shock remained gated until analysis and clearance. Post-shock CPR resumed from the same camera position. |
@@ -19,3 +19,5 @@
 The Windows regression driver completed all five rooms and the choking-collapse replay at 1280 × 720 in a mixed English and Arabic run and at 1920 × 1080 with Arabic gameplay. The 1080p run used the extracted Windows archive. Captures were reviewed for the joined Arabic letters and diacritics, numerals, fit of the prompts, sink contact, gloves, pad placement, CPR framing, and the handbook and results. The driver invokes the game’s physics rays and action handlers and supplies simulated hold and rhythm inputs. The visual review used key gameplay captures.
 
 Run the executable with `-fr-smoke "<new empty directory>" -logFile "<directory>/player.log"`. Add `-fr-arabic-playthrough` to run the later rooms in Arabic. The isolated run prints `FIRST RESPONSE SMOKE PASSED` and exits with code 0 on success. The test folders are under `Builds/QA` in the working project.
+
+The cabinet opened and closed from the aisle, and the creator plaque was visible. Collision checks covered both sides of all five hub doorframes. The faucet switched off and back on, skin-to-stream contact passed, and applying the burn cover left the player in first person. The release checks included side-view sink and sofa captures and separate English and Arabic results captures for every room. Logs and images are in Builds/QA/cabinet-release/release720 and release1080.

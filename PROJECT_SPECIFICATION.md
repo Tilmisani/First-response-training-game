@@ -5,7 +5,7 @@ First Response is an offline Unity desktop first-aid simulation for the Universi
 ## Content and progression
 
 1. **Kitchen** — isolate a hot stove, mark the spill from the dry side, identify an oil burn, remove loose jewelry, operate the sink, cool the injury, use a non-adherent cover and arrange assessment.
-2. **Workshop** — stop nearby machinery, identify severe bleeding, activate dispatch, equip available gloves and maintain pressure without delay. Monitor for professional handover.
+2. **Workshop** — stop nearby machinery, identify severe bleeding, activate dispatch, pick up the dressing, equip available gloves and maintain pressure without delay. Monitor for professional handover.
 3. **Restaurant** — assess coughing, speech and breathing, activate dispatch, move the obstructing chair, deliver contextual interventions and reassess. Stop interventions after clearance and monitor.
 4. **Living room** — recognize a normally breathing unresponsive adult, activate dispatch, move the side table, position for recovery and continue checking breathing.
 5. **Gym** — recognize suspected arrest, activate dispatch, practice compression rhythm, clear loose equipment, prepare the chest and manually apply AED pads, follow analysis and shock prompts, resume CPR and hand over.
