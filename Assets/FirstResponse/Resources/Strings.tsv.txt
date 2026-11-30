@@ -268,3 +268,9 @@ ok.clearChair	The approach to the casualty's back is clear.	أصبح الوصو�
 ok.clearTable	There is room to turn the casualty safely.	توجد الآن مساحة لوضع المصاب على جانبه بأمان.
 ok.clearWeights	The floor around the AED is clear.	أصبحت الأرضية حول مزيل الرجفان خالية من الأوزان.
 chokingCount	Back blows {0}/5 · Thrusts {1}	ضربات الظهر {0}/5 · الضغطات البطنية {1}
+creditsCabinet	Open or close the credits cabinet	افتح خزانة فريق العمل أو أغلقها
+createdBy	Created by	من تصميم
+creatorName	MOSTAFA AL-TILMISANI	MOSTAFA AL-TILMISANI
+cabinetCredits	Characters · MakeHuman   |   Font · Noto	الشخصيات · MakeHuman   |   الخط · Noto
+tapOff	Water turned off.	تم إغلاق الصنبور.
+need.dressing	Pick up the workshop dressing to apply pressure.	التقط ضمادة الورشة لتضغط على الجرح.

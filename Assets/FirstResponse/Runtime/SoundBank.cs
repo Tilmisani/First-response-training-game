@@ -13,27 +13,14 @@ namespace FirstResponse
         {
             int index = normal ? 0 : 1;
             if (Airway[index]) return Airway[index];
-            const int rate = 22050;
-            float period = normal ? 3.5f : 4.7f;
-            var data = new float[(int)(rate * period)];
-            var rng = new System.Random(index + 721);
-            float filter = 0;
-            for (int i = 0; i < data.Length; i++)
-            {
-                float t = i / (float)rate;
-                filter = filter * .81f + ((float)rng.NextDouble() * 2 - 1) * .19f;
-                float envelope = normal ? Mathf.Pow(Mathf.Sin(Mathf.PI * t / period), 2.4f) :
-                    Mathf.Exp(-Mathf.Abs(t - .38f) * 10) * Mathf.Clamp01(t * 12);
-                data[i] = envelope * filter * (normal ? .22f : .45f);
-            }
-            var clip = AudioClip.Create(normal ? "Regular breathing" : "Isolated gasp", data.Length, 1, rate, false);
-            clip.SetData(data, 0);
-            return Airway[index] = clip;
+            return Airway[index] = Resources.Load<AudioClip>(normal ? "RegularAirway" : "AgonalAirway");
         }
 
         public static AudioClip Get(int index)
         {
             if (Clips[index]) return Clips[index];
+            if (index == 0 || index == 3 || index == 5)
+                return Clips[index] = Resources.Load<AudioClip>(index == 0 ? "DoorHinge" : index == 3 ? "TapWater" : "Cough");
             const int sampleRate = 22050;
             float duration = index == 3 || index == 6 ? 2f : index == 0 ? .46f : .19f;
             var samples = new float[(int)(sampleRate * duration)];

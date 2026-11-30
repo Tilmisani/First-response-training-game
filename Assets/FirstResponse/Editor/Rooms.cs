@@ -99,14 +99,27 @@ namespace FirstResponse
             var dashboard = StationAt(hub, "results", Spot(6.3f, 2.07f, 1.51f), StationKind.Report, Size(3.56f, 1.27f, .18f));
             Sign(hub, "results", Spot(6.3f, 2.12f, 1.43f), .035f).showCount = true;
             for (int i = 0; i < 3; i++) Seat(hub, new Vector3(5.6f + i * .68f, 0, .32f), navy);
-            Cabinet(hub, new Vector3(-7.7f, 0, 3.75f), 1.26f, 1.84f, chalk);
-            Cabinet(hub, new Vector3(8.1f, 0, 4.01f), 1.24f, 1.8f, teal);
+            var cabinet = StationAt(hub, "creditsCabinet", Spot(-9.60f,0,1.4f), StationKind.Cabinet, Size(1.30f,1.86f,.60f));
+            cabinet.transform.localEulerAngles = Spot(0,-90,0);
+            cabinet.GetComponent<BoxCollider>().center = Spot(0,.93f,0);
+            Box(cabinet.transform,"Cabinet backing",0,.93f,.22f,1.3f,1.86f,.07f,chalk);
+            foreach (int side in new[] {-1,1})
+                Box(cabinet.transform,"Cabinet side",side*.63f,.93f,0,.055f,1.86f,.51f,chalk);
+            foreach (float y in new[] {.035f,1.825f})
+                Box(cabinet.transform,"Cabinet shelf",0,y,0,1.30f,.07f,.51f,chalk);
+            var hinge = cabinet.movingDoor = Node(cabinet.transform,"Wardrobe hinge",Spot(-.63f,0,-.27f));
+            Box(hinge,"White cabinet door",.63f,.93f,0,1.26f,1.81f,.042f,chalk);
+            Box(hinge,"Brushed pull",1.14f,.94f,-.047f,.03f,.18f,.045f,metal);
+            Box(cabinet.transform,"Credits plaque",0,1.07f,.13f,1.20f,.68f,.04f,navy);
+            Sign(cabinet.transform,"createdBy",Spot(0,1.29f,.09f),.014f);
+            Sign(cabinet.transform,"creatorName",Spot(0,1.08f,.09f),.014f);
+            Sign(cabinet.transform,"cabinetCredits",Spot(0,.85f,.09f),.014f);
             Box(hub, "Wayfinding runner", 0, .005f, 2.25f, 15.5f, .012f, .94f, teal);
             for (int i = 0; i < 5; i++)
             {
                 float x = (i - 2) * 3.22f;
                 for (int side = -1; side <= 1; side += 2)
-                    Box(hub, "Room door surround", x + side * 1.12f, 1.36f, 6.55f, .64f, 2.68f, .065f, i % 2 == 0 ? teal : metal);
+                    Box(hub, "Room door surround", x + side * 1.13f, 1.36f, 6.54f, .82f, 2.68f, .88f, i % 2 == 0 ? teal : metal, true);
                 var station = Instance(doorPrefab, hub, new Vector3(x, 0, 6.17f));
                 station.key = "room" + i;
                 station.destination = i;
@@ -136,7 +149,7 @@ namespace FirstResponse
             Box(exit.transform, "Exit kiosk", 0, -.25f, .08f, .77f, 1.20f, .09f, navy, true);
             Sign(exit.transform, "hub", Spot(0, .24f, -.07f), .025f);
             CoffeeLine(room, index);
-            game.casualties[index] = MakeCasualty(room, index, index < 3 ? ChairCasualty : FloorCasualty);
+            game.casualties[index] = MakeCasualty(room, index, index < 3 ? ChairCasualty : FloorCasualty + (index == 3 ? Vector3.back * .74f : Vector3.zero));
             RoomFinishes(room, index);
             if (index == 0) Kitchen(room, game);
             if (index == 1) Workshop(room, game.casualties[1]);
@@ -178,8 +191,7 @@ namespace FirstResponse
             Box(r, "Pan handle", -3.59f, 1.22f, 2.53f, .44f, .05f, .075f, dark);
             Shape(r, "Oil spill", Spot(-3.5f, .008f, 1.54f), Size(.88f, .008f, .48f), gold, PrimitiveType.Sphere);
             var cone = Node(r, "Spill marker", Spot(-3.78f, 0, .55f));
-            Box(cone, "Marker foot", 0,.022f,0,.31f,.044f,.29f,dark);
-            Shape(cone, "Marker body", Spot(0,.165f,0), Size(.16f,.26f,.16f), gold, PrimitiveType.Capsule);
+            CautionPanels(cone);
             var marked = Node(r, "Caution zone dry edge", Spot(-3.88f, 0, 1.28f));
             HazardAt(r, "spillBarrier", cone.localPosition + Spot(0,.18f,0), Size(.26f,.33f,.25f), cone, marked);
             Cabinet(r, Spot(-4.85f, 0, 5.02f), 1.03f, 2.35f, metal);
@@ -188,24 +200,14 @@ namespace FirstResponse
             Cabinet(r, Spot(-2.2f, 1.78f, 5.04f), 2.86f, .72f, cabinets);
             Cabinet(r, Spot(1.25f, 1.78f, 5.04f), 2.70f, .72f, cabinets);
             Box(r, "Pale worktop", -.44f, 1.02f, 4.67f, 7.2f, .12f, .92f, paper, true);
-            Box(r, "Island front", -.48f, .52f, .82f, 1.55f, 1.04f, .88f, teal, true);
-            Box(r, "Island worktop", -.48f, 1.062f, .82f, 1.66f, .10f, .98f, paper, true);
-            Box(r, "Sink basin", -.17f, 1.116f, .76f, .87f, .023f, .67f, metal);
-            Box(r, "Basin recess", -.17f, 1.130f, .74f, .67f, .012f, .49f, dark);
+            Box(r, "Island front", -.70f, .52f, .82f, 1.55f, 1.04f, .88f, teal, true);
+            Box(r, "Island worktop", -.70f, 1.062f, .82f, 1.66f, .10f, .98f, paper, true);
+            Box(r, "Sink basin", -.26f, 1.116f, .76f, .73f, .023f, .67f, metal);
+            Box(r, "Basin recess", -.26f, 1.130f, .74f, .67f, .012f, .49f, dark);
             var faucet = StationAt(r, "faucet", Spot(.02f, 1.58f, .72f), StationKind.Action, Size(.48f, .35f, .21f));
             var chrome = Mat("Brushed faucet steel", 0xb8c7ca, .79f);
             Vector3 stem = Spot(0, -.45f, .29f);
-            Vector3 tip = Spot(0, -.092f, -.035f);
-            var arc = new[] { stem, Spot(0,-.025f,.29f), Spot(0,.085f,.245f),
-                Spot(0,.13f,.13f), Spot(0,.102f,.029f), Spot(0,.016f,-.032f), tip };
-            for (int i = 1; i < arc.Length; i++)
-            {
-                Vector3 span = arc[i] - arc[i-1];
-                Shape(faucet.transform, "Gooseneck pipe", (arc[i] + arc[i-1]) * .5f,
-                    Size(.035f, span.magnitude + .018f, .035f), chrome, PrimitiveType.Cylinder).localRotation =
-                    Quaternion.FromToRotation(Vector3.up, span);
-                Shape(faucet.transform, "Smooth spout joint", arc[i], Size(.036f,.036f,.036f), chrome, PrimitiveType.Sphere);
-            }
+            CurvedSpout(faucet.transform, chrome);
             Shape(faucet.transform, "Faucet base", stem + Spot(0,.010f,0), Size(.095f,.035f,.095f), chrome, PrimitiveType.Cylinder);
             Box(faucet.transform, "Tap lever", .047f, -.304f, .258f, .108f, .022f, .032f, chrome);
             var water = Node(faucet.transform, "Running water emitter", Spot(0, -.103f, -.035f));
@@ -241,7 +243,7 @@ namespace FirstResponse
             faucet.waterStream = stream;
             var kitchenCasualty = game.casualties[0];
             kitchenCasualty.coolingTarget = Node(r, "Water to skin contact", faucet.transform.localPosition + Spot(0, -.265f, -.035f));
-            kitchenCasualty.coolingFeet = Node(r, "Casualty stance at sink", Spot(.38f, 0, .82f));
+            kitchenCasualty.coolingFeet = Node(r, "Casualty stance at sink", Spot(.42f, 0, .82f));
             kitchenCasualty.coolingFeet.localEulerAngles = Spot(0, 127, 0);
             kitchenCasualty.treatmentView.localPosition = Spot(-.39f, 1.96f, .03f);
             kitchenCasualty.waterImpact = Node(r, "Water impact on forearm", kitchenCasualty.coolingTarget.localPosition);

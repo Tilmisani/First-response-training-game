@@ -411,8 +411,7 @@ namespace FirstResponse
             {
                 Frame("results");
                 Text(new Rect(326, 209, 628, 65), T("score") + "   " + game.Attempt.Score + "%", 33, Teal);
-                Text(new Rect(326, 278, 628, 75), Debrief(), 19, White, true);
-                ReadingPanel(new Rect(326, 362, 628, 195), T("book" + game.Room), 19, Quiet);
+                ReadingPanel(new Rect(326, 282, 628, 275), Debrief() + "\n\n" + T("book" + game.Room), 19, White);
             }
             else
             {
@@ -424,7 +423,7 @@ namespace FirstResponse
                     Text(Mirror(new Rect(826, y, 126, 40)), game.Data.best[i] + "%", 21, Teal);
                 }
                 Text(new Rect(326, 414, 628, 48), T("overall") + "  " + Mathf.RoundToInt((float)game.Data.best.Average()) + "%", 25, Teal);
-                Text(new Rect(326, 471, 628, 105), game.InRoom ? Debrief() : T("takeaway"), 18, Quiet, true);
+                ReadingPanel(new Rect(326, 465, 628, 112), game.InRoom ? Debrief() : T("takeaway"), 18, Quiet);
             }
             buttonSize = 18;
             if (Button(Mirror(new Rect(326, 588, 195, 44)), "hub")) game.ReturnHub();

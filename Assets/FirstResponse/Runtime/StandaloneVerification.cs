@@ -70,6 +70,13 @@ namespace FirstResponse
             Check(TrainingProgress.Load().language == "ar" && Mathf.Approximately(TrainingProgress.Load().volume, .67f), "settings round trip");
             yield return Snapshot("03-menu-ar.png");
             game.ReturnHub();
+            var cupboard = game.GetComponentsInChildren<Station>().Single(item => item.kind == StationKind.Cabinet);
+            game.Interact(cupboard);
+            yield return new WaitForSeconds(.85f);
+            Check(Quaternion.Angle(cupboard.movingDoor.localRotation, Quaternion.identity) > 80, "credits cupboard opens");
+            game.Interact(cupboard);
+            yield return new WaitForSeconds(.85f);
+            Check(Quaternion.Angle(cupboard.movingDoor.localRotation, Quaternion.identity) < 1, "credits cupboard closes");
             var door = game.doors[0];
             MoveTo(door.transform.position + new Vector3(0, .04f, -1.7f), door.transform.position + new Vector3(0, 1.1f, 0));
             Check(game.player.FindStation() == door, "door camera raycast");
@@ -107,7 +114,8 @@ namespace FirstResponse
             game.Back();
             game.Choose("cool");
             Check(game.Mode == ScreenMode.Play && !game.Attempt.Has("cool"), "treatment selection requires real interaction");
-            At("faucet");
+            At("faucet"); At("faucet");
+            Check(!game.faucet.water.isPlaying, "tap switched off"); At("faucet");
             Check(game.faucet.water.isPlaying && game.faucet.cue.isPlaying, "faucet particles and audio");
             var cool = Find("cool");
             game.TickHold(cool, true, 4f);
@@ -129,8 +137,10 @@ namespace FirstResponse
             Check(covering.pickup.isKinematic && !covering.pickup.detectCollisions, "rigidbody equipment pickup");
             yield return new WaitForFixedUpdate();
             At("cover");
+            Check(!game.CloseView, "covering leaves player in first person");
             At("assessment");
             Finish(0);
+            yield return Snapshot("results-room-0.png");
             Check(game.Data.best[0] == 88, "corrected mistake score");
             bool arabicRun = Array.IndexOf(Environment.GetCommandLineArgs(), "-fr-arabic-playthrough") >= 0;
             game.Language(arabicRun);
@@ -144,6 +154,9 @@ namespace FirstResponse
             Check(game.Attempt.Condition.Delayed && game.Attempt.Condition.Stage == 1, "simulated untreated bleeding deterioration");
             At("gloves");
             Check(game.Attempt.GlovesWorn && game.player.FirstPersonGlovesVisible, "gloves are visibly equipped");
+            At("pressure", hold: true);
+            Check(!game.Attempt.Has("pressure") && game.Feedback == "need.dressing", "gloves alone cannot supply gauze");
+            At("dressing");
             var pressure = Find("pressure");
             game.TickHold(pressure, true, .35f);
             yield return Snapshot("06b-gloved-pressure.png");
@@ -152,6 +165,7 @@ namespace FirstResponse
             At("call"); At("machineStop"); At("inspect"); game.Choose("severeBleeding"); game.Choose("pressure"); At("monitor");
             yield return Snapshot("06-workshop-en.png");
             Finish(1);
+            yield return Snapshot("results-room-1.png");
 
             game.Enter(2);
             At("call");
@@ -170,6 +184,7 @@ namespace FirstResponse
             At("monitor");
             yield return Snapshot("07-restaurant-en.png");
             Finish(2);
+            yield return Snapshot("results-room-2.png");
 
             game.Enter(3);
             At("call"); At("response");
@@ -187,6 +202,7 @@ namespace FirstResponse
             At("monitor");
             yield return Snapshot("08-recovery-en.png");
             Finish(3);
+            yield return Snapshot("results-room-3.png");
 
             game.Enter(4);
             At("response");
@@ -237,6 +253,7 @@ namespace FirstResponse
             for (int i = 0; i < 8; i++) game.ApplyCompression(i * 60f / 110);
             Check(game.Attempt.Has("resume"), "post-shock CPR");
             Finish(4);
+            yield return Snapshot("results-room-4.png");
             yield return Snapshot("10-results-en.png");
             Check(TrainingProgress.Load().Complete, "completion persisted to disk");
             game.OpenHandbook();
@@ -251,6 +268,7 @@ namespace FirstResponse
             for (int i = 0; i < 10; i++) game.ApplyCompression(i * 60f / 110);
             Check(game.Attempt.Has("chokeCpr"), "choking collapse CPR");
             Finish(2);
+            yield return Snapshot("results-room-2.png");
             game.Enter(0);
             Check(game.Attempt.Progress == 0 && game.Data.best[0] == 88 && game.Data.finished[0], "room replay preserves record");
             game.ResetProgress();

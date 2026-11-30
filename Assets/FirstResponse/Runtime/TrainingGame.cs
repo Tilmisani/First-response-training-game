@@ -227,7 +227,7 @@ namespace FirstResponse
         {
             foreach (var audioSource in ambience) audioSource.Stop();
             var source = ambience[index];
-            source.clip = SoundBank.Get(6);
+            source.clip = index == 0 ? Resources.Load<AudioClip>("HubMusic") : SoundBank.Get(6);
             source.Play();
         }
 
@@ -274,6 +274,12 @@ namespace FirstResponse
             player.Tick(Data.sensitivity);
             var target = InteractionTarget;
             if (!target) { holding = null; HoldFraction = 0; return; }
+            if (CloseView && target.key == "cool" && Input.GetKeyDown(KeyCode.E))
+            {
+                Act("faucet", faucet);
+                LeaveCloseView();
+                return;
+            }
             if (target.kind == StationKind.Hold)
             {
                 TickHold(target, Input.GetMouseButton(0), Time.deltaTime);
@@ -319,6 +325,7 @@ namespace FirstResponse
                     else Feedback = "locked";
                     return;
                 case StationKind.Exit: ReturnHub(); return;
+                case StationKind.Cabinet: target.ToggleCabinet(); return;
                 case StationKind.Report:
                     if (Data.Complete) SetMode(ScreenMode.Results);
                     else SetMode(ScreenMode.Levels);
@@ -548,7 +555,6 @@ namespace FirstResponse
 
         void Act(string key, Station station = null)
         {
-            bool already = Attempt.Has(key);
             var phase = Attempt.Aed;
             Feedback = Attempt.Act(key);
             if (key == "thrust" && Attempt.ChokingUnresponsive)
@@ -574,7 +580,7 @@ namespace FirstResponse
             if (key == PlannedStation) PlannedStation = null;
             if (Feedback == "ok.clear") Subtitle = "clearSay";
             if (key == "stove") stoveLight.enabled = false;
-            if (key == "faucet" && !already) faucet.SetWater(true);
+            if (key == "faucet") { faucet.SetWater(!faucet.water.isPlaying); if (!faucet.water.isPlaying) Feedback = "tapOff"; }
             else if (station) station.Play(key == "aed" ? 4 : 1);
             if (key == "cool") faucet.SetWater(false);
             if (key == "cover" || key == "pressure")
@@ -582,7 +588,6 @@ namespace FirstResponse
                 player.RestoreEquipment();
                 Attempt.Equipment = null;
             }
-            if (key == "cover") BeginTreatmentCloseUp(station);
             if (key == "padA" || key == "padB")
                 Device.ShowPlaced(Attempt);
             if (key is "blow" or "thrust") casualties[Room].Impact();

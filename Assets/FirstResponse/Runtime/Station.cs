@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace FirstResponse
 {
-    public enum StationKind { Action, Choice, Supply, Hold, Door, Exit, Rhythm, Aed, AedControl, PadPickup, PrepareChest, Gloves, Hazard, Report, TreatmentOption }
+    public enum StationKind { Action, Choice, Supply, Hold, Door, Exit, Rhythm, Aed, AedControl, PadPickup, PrepareChest, Gloves, Hazard, Report, TreatmentOption, Cabinet }
 
     [DefaultExecutionOrder(30)]
     public sealed class Station : MonoBehaviour
@@ -24,6 +24,8 @@ namespace FirstResponse
         bool open;
         float opening;
 
+        public void ToggleCabinet() { open = !open; Play(0); }
+
         public void Open()
         {
             if (open) return;
@@ -41,7 +43,7 @@ namespace FirstResponse
             }
             if (!movingDoor) return;
             opening = Mathf.MoveTowards(opening, open ? 1 : 0, Time.deltaTime * 1.5f);
-            movingDoor.localRotation = Quaternion.Euler(0, -102 * Mathf.SmoothStep(0, 1, opening), 0);
+            movingDoor.localRotation = Quaternion.Euler(0, (kind == StationKind.Cabinet ? 102 : -102) * Mathf.SmoothStep(0, 1, opening), 0);
         }
 
         void LateUpdate()

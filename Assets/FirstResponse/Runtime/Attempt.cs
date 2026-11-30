@@ -58,7 +58,7 @@ namespace FirstResponse
                 case "cover": return !Has("cool") ? "need.cool" : Equipment != "coverpack" ? "need.coverpack" : null;
                 case "cool": return !Has("faucet") ? "need.faucet" : null;
                 case "assessment": return !Has("cover") ? "need.cover" : null;
-                case "pressure": return null;
+                case "pressure": return Equipment == "dressing" ? null : "need.dressing";
                 case "monitor":
                     if (Room == 1 && !Has("pressure")) return "need.pressure";
                     if (Room == 2 && !Has("clear")) return "need.clear";

@@ -4,6 +4,96 @@ namespace FirstResponse
 {
     public static partial class GameBuilder
     {
+        static void TubeMesh(Transform parent, string name, Vector3[] path, float radius, Material material)
+        {
+            const int sides = 16;
+            var vertices = new Vector3[path.Length * sides];
+            var faces = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < path.Length; i++)
+            {
+                Vector3 tangent = (path[Mathf.Min(i+1,path.Length-1)] - path[Mathf.Max(0,i-1)]).normalized;
+                Vector3 axis = Vector3.Cross(tangent, Mathf.Abs(tangent.x) < .9f ? Vector3.right : Vector3.forward).normalized;
+                Vector3 other = Vector3.Cross(tangent,axis);
+                for (int j = 0; j < sides; j++)
+                {
+                    float angle = j * 2 * Mathf.PI / sides;
+                    int a = i*sides+j, b = i*sides+(j+1)%sides;
+                    vertices[a] = path[i] + radius * (axis*Mathf.Cos(angle)+other*Mathf.Sin(angle));
+                    if (i+1 < path.Length) faces.AddRange(new[] {a,b,b+sides,a,b+sides,a+sides});
+                }
+            }
+            AttachMesh(parent,name,vertices,faces.ToArray(),material);
+        }
+
+        static void AttachMesh(Transform parent,string name,Vector3[] vertices,int[] faces,Material material)
+        {
+            string path = Generated + "/" + name + ".asset";
+            var mesh = UnityEditor.AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (!mesh) { mesh = new Mesh(); UnityEditor.AssetDatabase.CreateAsset(mesh,path); }
+            mesh.Clear(); mesh.vertices = vertices; mesh.triangles = faces; mesh.RecalculateNormals();
+            mesh.RecalculateBounds(); UnityEditor.EditorUtility.SetDirty(mesh);
+            var part = Node(parent,name,Vector3.zero);
+            part.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            part.gameObject.AddComponent<MeshRenderer>().sharedMaterial = material;
+        }
+
+        static void CurvedSpout(Transform faucet, Material chrome)
+        {
+            var path = new System.Collections.Generic.List<Vector3> { Spot(0,-.45f,.29f) };
+            for (int i=0;i<=32;i++)
+            {
+                float a = Mathf.PI*i/32;
+                path.Add(Spot(0,-.030f+.16f*Mathf.Sin(a),.1275f+.1625f*Mathf.Cos(a)));
+            }
+            path.Add(Spot(0,-.103f,-.035f));
+            TubeMesh(faucet,"Continuous faucet spout",path.ToArray(),.019f,chrome);
+        }
+
+        static void CautionPanels(Transform sign)
+        {
+            foreach(int side in new[] {-1,1})
+            {
+                var panel = Node(sign,"Folding warning panel",Spot(0,.23f,side*.060f));
+                // Both outward faces use local negative Z.
+                panel.localRotation=Quaternion.Euler(0,side<0?0:180,0)*Quaternion.Euler(14,0,0);
+                Box(panel,"Yellow panel",0,0,0,.29f,.46f,.018f,gold);
+                Box(panel,"Grip recess",0,.176f,-.010f,.115f,.027f,.005f,dark);
+                Shape(panel,"Pictogram head",Spot(.029f,.074f,-.014f),Size(.037f,.037f,.007f),dark,PrimitiveType.Sphere);
+                void Stroke(float x,float y,float length,float angle)
+                {
+                    Box(panel,"Slipping person",x,y,-.014f,.016f,length,.006f,dark).localEulerAngles=Spot(0,0,angle);
+                }
+                Stroke(.006f,.022f,.079f,-32); Stroke(-.028f,.021f,.061f,-62);
+                Stroke(.046f,.024f,.066f,62); Stroke(-.049f,-.022f,.078f,-79);
+                Stroke(-.085f,-.043f,.052f,15); Stroke(.004f,-.053f,.083f,40);
+                Stroke(.046f,-.079f,.067f,-75); Stroke(0,-.116f,.20f,90);
+            }
+        }
+
+        static void Handsaw(Transform tool)
+        {
+            var points = new System.Collections.Generic.List<Vector3>();
+            var faces = new System.Collections.Generic.List<int>();
+            for(int i=0;i<=48;i++)
+            {
+                float t=i/48f, y=Mathf.Lerp(-.11f,.245f,t);
+                points.Add(Spot(-.08f+.04f*t,y,-.031f));
+                points.Add(Spot(.064f-.048f*t+(i%2==0?0:.012f),y,-.031f));
+                if(i==48)continue;
+                int a=i*2;
+                faces.AddRange(new[]{a,a+2,a+1,a+1,a+2,a+3,a+1,a+2,a,a+3,a+2,a+1});
+            }
+            AttachMesh(tool,"Tapered toothed steel blade",points.ToArray(),faces.ToArray(),metal);
+            var grip=new Vector3[33];
+            for(int i=0;i<grip.Length;i++)
+            {
+                float angle=i*Mathf.PI/16;
+                grip[i]=Spot(.012f+.072f*Mathf.Cos(angle),-.157f+.056f*Mathf.Sin(angle),-.035f);
+            }
+            TubeMesh(tool,"Beech saw grip",grip,.017f,warmWood);
+            for(int i=0;i<2;i++) Shape(tool,"Brass rivet",Spot(-.034f+i*.07f,-.110f,-.048f),Size(.015f,.015f,.008f),gold,PrimitiveType.Sphere);
+        }
+
         static SceneHazard HazardAt(Transform room, string key, Vector3 position, Vector3 size, Transform prop = null, Transform destination = null)
         {
             var station = StationAt(room, key, position, StationKind.Hazard, size);
@@ -65,10 +155,8 @@ namespace FirstResponse
                 }
                 else if (slot == 6)
                 {
-                    Box(tool, "Handsaw blade", -.031f,.03f,-.021f,.12f,.36f,.018f,metal).localEulerAngles = Spot(0,0,-16);
-                    Box(tool, "Saw handle", .09f,-.157f,-.023f,.16f,.091f,.048f,warmWood);
-                    for (int tooth = 0; tooth < 7; tooth++)
-                        Box(tool, "Saw tooth", -.132f+.014f*tooth,.12f-.038f*tooth,-.024f,.025f,.025f,.018f,metal).localEulerAngles = Spot(0,0,45);
+                    Handsaw(tool);
+
                 }
                 else
                 {
