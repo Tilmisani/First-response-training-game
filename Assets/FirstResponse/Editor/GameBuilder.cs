@@ -85,13 +85,14 @@ namespace FirstResponse
                 MakeGlove(hand, nitrile);
             }
             game.player.gloveView.gameObject.SetActive(false);
-            game.roomSpawns = new Transform[5];
-            game.casualties = new CasualtyActor[5];
-            game.doors = new Station[5];
-            game.ambience = new AudioSource[6];
+            const int rooms = TrainingProgress.RoomCount;
+            game.roomSpawns = new Transform[rooms];
+            game.casualties = new CasualtyActor[rooms];
+            game.doors = new Station[rooms];
+            game.ambience = new AudioSource[rooms + 1];
             Hub(root.transform, game);
             player.SetPositionAndRotation(game.hub.position, game.hub.rotation);
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < rooms; i++)
             {
                 var room = Node(root.transform, "Simulation " + (i + 1), new Vector3(28 * (i + 1), 0, 0));
                 SetRoom(room, i, game);
@@ -131,7 +132,19 @@ namespace FirstResponse
                 Require(Resources.Load<Font>("NotoSansArabic"), "Noto font");
                 Require(game.GetComponent<TrainingInterface>().document.panelSettings, "UI Toolkit overlay panel");
                 Require(game.player && game.player.eyes && game.player.GetComponent<CharacterController>(), "player rig");
-                Require(game.roomSpawns.Length == 5 && game.casualties.Length == 5 && game.doors.Length == 5 && game.ambience.Length == 6, "room binding");
+                const int rooms = TrainingProgress.RoomCount;
+                Require(game.roomSpawns.Length == rooms && game.casualties.Length == rooms && game.doors.Length == rooms &&
+                    game.ambience.Length == rooms + 1 && ScenarioLesson.Rooms.Length == rooms, "room binding");
+                var shockRoom = game.roomSpawns[5].parent;
+                var supply = shockRoom.GetComponentInChildren<PowerIsolation>(true);
+                Require(supply && supply.mainSwitch && supply.hum && supply.arc && shockRoom.GetComponentsInChildren<Station>(true).Any(s => s.key == "isolate") &&
+                    game.casualties[5].pourJug && game.casualties[5].pourStream && game.casualties[5].injuryContact && game.casualties[5].dressing, "electric shock room binding");
+                var allergy = game.casualties[6];
+                Require(allergy.thighContact && allergy.injectorAtThigh && allergy.usedInjector &&
+                    new[] { "injector", "autoCap", "autoThigh", "autoHold", "autoTime", "position" }.All(key =>
+                        game.roomSpawns[6].parent.GetComponentsInChildren<Station>(true).Any(s => s.key == key)), "anaphylaxis room binding");
+                foreach (var key in new[] { "room", "intro", "book" })
+                    for (int i = 0; i < rooms; i++) Require(loc.Has(key + i), "room text " + key + i);
                 var aed = game.aedTrainer.GetComponent<AedTrainer>();
                 Require(game.faucet.water && aed && aed.prep && aed.pickup && aed.cursorPad && aed.sites.Length == 2 &&
                     aed.sites.All(site => site) && aed.outlines.All(outline => outline) &&

@@ -202,7 +202,7 @@ chokingCollapse	The adult is now unresponsive.	المصاب الآن لا يست
 need.chokeCpr	Stop back blows and thrusts. Call for emergency help and start CPR with compressions.	أوقف الضربات والضغطات البطنية. اتصل بالطوارئ وابدأ الإنعاش بالضغطات الصدرية.
 chokeRhythmInfo	Follow dispatcher guidance. Start with compressions and look for a visible object before giving breaths if trained. Input measures timing only.	اتبع تعليمات الطوارئ. ابدأ بالضغطات وتحقق من وجود جسم مرئي قبل إعطاء النفخات إذا كنت مدربًا. يقيس الإدخال التوقيت فقط.
 ok.chokeCpr	Continue CPR and follow dispatcher instructions until responders take over.	واصل الإنعاش واتبع تعليمات الطوارئ حتى يتولى المسعفون الرعاية.
-takeaway	All five rooms complete. Keep monitoring after treatment, and hand over promptly when responders arrive.	اكتملت الغرف الخمس. واصل المراقبة بعد التدخل، وسلّم المصاب للمسعفين عند وصولهم.
+takeaway	All seven rooms complete. Keep monitoring after treatment, and hand over promptly when responders arrive.	اكتملت الغرف السبع. واصل المراقبة بعد التدخل، وسلّم المصاب للمسعفين عند وصولهم.
 identifyCondition	Identify the condition	حدّد حالة المصاب
 chooseTreatment	Choose the treatment	اختر طريقة الإسعاف
 treatmentSelect	Choose a response, then carry it out in the room.	اختر الإجراء، ثم نفّذه داخل الغرفة.
@@ -295,3 +295,60 @@ objectivesDone	Objectives	الأهداف
 corrections	Corrections	التصحيحات
 nextRoom	Next room	الغرفة التالية
 handbookShort	Handbook	الدليل
+room5	06  Laundry · Electric shock	06  غرفة الغسيل · صدمة كهربائية
+room6	07  Break room · Anaphylaxis	07  غرفة الاستراحة · صدمة الحساسية
+intro5	An adult has collapsed beside a faulty washing machine. A damaged extension lead lies next to their hand, and the machine is still humming.	سقط شخص بالغ بجانب غسالة معطلة. توجد وصلة كهرباء تالفة بجانب يده، وما زالت الغسالة تطنّ.
+intro6	A colleague ate a snack a few minutes ago. Their lips and face are swelling, there are hives on their skin and they are wheezing.	تناول زميل وجبة خفيفة قبل دقائق. تتورم شفتاه ووجهه، وتظهر طفوح على جلده، ويصدر صفيرًا أثناء التنفس.
+book5	Do not touch the casualty until the supply is isolated: switch off at the consumer unit or unplug, if you can do so safely. For high-voltage sources stay well away and call 997. Then check response and breathing and call 997: everyone who has had an electric shock needs hospital assessment, even if they seem well, because internal injury and heart rhythm problems may not be visible. Cool entry and exit burns with cool running water, cover them loosely with a non-adherent dressing, keep monitoring and be ready to start CPR.	لا تلمس المصاب قبل فصل التيار: أطفئ المفتاح الرئيسي في لوحة الكهرباء أو افصل القابس إن أمكن ذلك بأمان. في حالات الجهد العالي ابتعد واتصل على 997. بعد ذلك افحص الاستجابة والتنفس واتصل على 997؛ فكل من تعرض لصدمة كهربائية يحتاج إلى تقييم في المستشفى حتى لو بدا بخير، لأن الإصابات الداخلية واضطرابات نظم القلب قد لا تظهر. برّد حروق الدخول والخروج بماء جارٍ بارد، وغطّها بضمادة غير لاصقة دون شد، وواصل المراقبة وكن مستعدًا لبدء الإنعاش القلبي الرئوي.
+book6	Suspect anaphylaxis when breathing, airway or circulation problems start suddenly after a trigger such as food, often with hives and swelling. Call 997 and use the person's own adrenaline auto-injector straight away: remove the safety cap, place the tip against the outer mid-thigh (through clothing is fine), press and hold for the time stated on the device, then remove it and note the time. Do not let them stand or walk: lie them flat with legs raised, or let them sit up if breathing is difficult. If there is no improvement after 5 minutes, give a second dose if one is available, and be ready to start CPR.	اشتبه بصدمة الحساسية عند ظهور مشكلات مفاجئة في مجرى الهواء أو التنفس أو الدورة الدموية بعد مسبب مثل الطعام، وغالبًا مع طفح وتورم. اتصل على 997 واستخدم قلم الأدرينالين الخاص بالمصاب فورًا: انزع غطاء الأمان، وضع الطرف على منتصف الجهة الخارجية للفخذ (يمكن الحقن فوق الملابس)، واضغط وثبّت للمدة المكتوبة على الجهاز، ثم أبعده وسجّل الوقت. لا تدعه يقف أو يمشي: مدّده مستويًا مع رفع ساقيه، أو اتركه جالسًا إن كان التنفس صعبًا. إن لم يتحسن بعد 5 دقائق فأعطه جرعة ثانية إن توفرت، وكن مستعدًا لبدء الإنعاش القلبي الرئوي.
+isolate	Switch off the supply at the consumer unit	افصل التيار من لوحة الكهرباء
+rinse	Cool the burns with running water	برّد حروق اليد بماء نظيف جارٍ
+coolHand	Cool the burns with cool running water	تبريد الحروق بماء جارٍ بارد
+faint	Simple faint	إغماء بسيط
+seizure	Seizure	نوبة صرع
+stroke	Stroke	سكتة دماغية
+asthma	Asthma attack	نوبة ربو
+panic	Panic attack	نوبة هلع
+anaphylaxis	Anaphylaxis (severe allergic reaction)	صدمة الحساسية (تأق)
+injector	Adrenaline auto-injector (their own)	قلم الأدرينالين الخاص بالمصاب
+inhaler	Give their asthma inhaler first	إعطاء بخاخ الربو أولًا
+injectorLabel	Casualty's bag · adrenaline pen	حقيبة المصاب · قلم الأدرينالين
+position	Help them sit down on the floor	ساعده على الجلوس على الأرض
+autoCap	Remove the blue safety cap	انزع غطاء الأمان الأزرق
+autoThigh	Place the tip on the outer thigh	ضع الطرف على الفخذ الخارجي
+autoHold	Press firmly and hold for 3 seconds	اضغط بقوة وثبّت 3 ثوانٍ
+autoTime	Remove the pen and note the time	أبعد القلم وسجّل الوقت
+ok.isolate	The main switch is off: the washer has stopped humming. It is now safe to touch the casualty.	أُطفئ المفتاح الرئيسي وتوقف طنين الغسالة. أصبح لمس المصاب آمنًا الآن.
+ok.response5	They open their eyes and answer slowly. They are confused about what happened. Check their breathing.	يفتح عينيه ويجيب ببطء، ويبدو مشوشًا بشأن ما حدث. افحص تنفسه.
+ok.breathing5	Breathing is regular and normal. Call 997: an electric shock needs hospital assessment even when the person seems well.	التنفس منتظم وطبيعي. اتصل على 997، فالصدمة الكهربائية تحتاج تقييمًا في المستشفى حتى لو بدا الشخص بخير.
+ok.electrical	There is a small charred entry burn on the palm. The visible mark can be much smaller than the damage beneath it.	يوجد حرق دخول صغير متفحم في راحة اليد. قد تكون العلامة الظاهرة أصغر بكثير من الضرر الذي تحتها.
+ok.rinse	Cooling complete in the simulation. In real life cool the burns under cool running water for 20 minutes, and check for an exit burn too.	اكتمل التبريد في المحاكاة. في الواقع برّد الحروق بماء جارٍ بارد لمدة 20 دقيقة وابحث أيضًا عن حرق خروج.
+ok.anaphylaxis	Hives, lip and face swelling, wheeze and a hoarse voice minutes after food: this is anaphylaxis. Act now.	طفح وتورم الشفتين والوجه وصفير وبحة صوت بعد الطعام بدقائق: هذه صدمة حساسية. تصرّف الآن.
+ok.position	They are sitting on the floor, supported, because breathing is difficult. If they become faint or pale, lie them flat with legs raised. Never stand or walk.	أصبح جالسًا على الأرض مسنودًا لأن تنفسه صعب. إن شعر بالإغماء أو شحب لونه فمدّده مع رفع ساقيه. لا وقوف ولا مشي.
+ok.injector	You have their own adrenaline auto-injector. Hold it in your fist, orange tip down, thumb clear of both ends.	معك قلم الأدرينالين الخاص به. أمسكه بقبضتك والطرف البرتقالي للأسفل وإبهامك بعيد عن الطرفين.
+ok.autoCap	Safety cap off. Do not touch the orange tip.	نُزع غطاء الأمان. لا تلمس الطرف البرتقالي.
+ok.autoThigh	The tip is against the outer mid-thigh. Giving it through clothing is fine.	الطرف على منتصف الفخذ الخارجي. يمكن الحقن فوق الملابس.
+ok.autoHold	Adrenaline given. Keep the pen in place for the full time stated on the device.	أُعطي الأدرينالين. ثبّت القلم طوال المدة المكتوبة على الجهاز.
+ok.autoTime	Pen removed and the time noted for the paramedics. If there is no improvement after 5 minutes, give a second dose if one is available.	أُبعد القلم وسُجّل الوقت للمسعفين. إن لم يتحسن بعد 5 دقائق فأعطه جرعة ثانية إن توفرت.
+need.rinse	Cool the hand burns with running water before covering them.	برّد حروق اليد بالماء الجاري قبل تغطيتها.
+need.inspect	Examine the casualty first.	افحص المصاب أولًا.
+need.injector	Get the casualty's own adrenaline auto-injector from their bag.	أحضر قلم الأدرينالين الخاص بالمصاب من حقيبته.
+need.autoCap	Remove the blue safety cap first.	انزع غطاء الأمان الأزرق أولًا.
+need.autoThigh	Place the orange tip on the outer mid-thigh first.	ضع الطرف البرتقالي على منتصف الفخذ الخارجي أولًا.
+need.autoHold	Press and hold the pen for the full time first.	اضغط على القلم وثبّته طوال المدة أولًا.
+need.autoTime	Finish using the auto-injector before monitoring.	أكمل استخدام قلم الأدرينالين قبل المراقبة.
+wrong.live	Danger: the casualty may still be live. Never touch them until the supply is switched off at the consumer unit or unplugged.	خطر: قد يكون المصاب ما زال موصولًا بالتيار. لا تلمسه أبدًا قبل فصل التيار من لوحة الكهرباء أو نزع القابس.
+wrong.faint	A faint does not leave burns. The lead, the faulty machine and the hand burn point to an electrical injury.	الإغماء لا يترك حروقًا. الوصلة والغسالة المعطلة وحرق اليد تدل على إصابة كهربائية.
+wrong.seizure	There was no seizure activity. The evidence points to an electrical injury.	لم تظهر علامات نوبة صرع. الدلائل تشير إلى إصابة كهربائية.
+wrong.stroke	There are no signs of stroke. The hand burn and damaged lead point to an electrical injury.	لا توجد علامات سكتة دماغية. حرق اليد والوصلة التالفة يدلان على إصابة كهربائية.
+wrong.asthma	Asthma alone does not cause hives and lip swelling after food. Treat this as anaphylaxis.	الربو وحده لا يسبب طفحًا وتورم الشفتين بعد الطعام. تعامل معها كصدمة حساسية.
+wrong.severeChoking	They can speak and cough. The swelling and hives after food point to anaphylaxis.	يستطيع الكلام والسعال. التورم والطفح بعد الطعام يدلان على صدمة حساسية.
+wrong.panic	Hives, swelling and wheeze are physical signs of anaphylaxis, not panic. Act now.	الطفح والتورم والصفير علامات جسدية لصدمة الحساسية وليست هلعًا. تصرّف الآن.
+wrong.inhaler	Adrenaline comes first in anaphylaxis. An inhaler may be used afterwards for wheeze, but it does not treat anaphylaxis.	الأدرينالين أولًا في صدمة الحساسية. قد يُستخدم البخاخ لاحقًا للصفير لكنه لا يعالج صدمة الحساسية.
+preview.inhaler	The swelling and wheeze keep getting worse while adrenaline is delayed. Use their auto-injector straight away.	يزداد التورم والصفير سوءًا مع تأخير الأدرينالين. استخدم قلم الأدرينالين فورًا.
+plan.rinse	Pour clean, cool water over the hand burns, then cover them loosely.	اسكب ماءً نظيفًا باردًا على حروق اليد ثم غطّها دون شد.
+plan.injector	Get their auto-injector from the bag and use it on the outer mid-thigh.	أحضر قلم الأدرينالين من الحقيبة واستخدمه على منتصف الفخذ الخارجي.
+shockSay	My hand… I touched the machine and it threw me back.	يدي… لمست الغسالة فقذفتني للخلف.
+allergySay	My lips feel huge… I can't breathe properly. There were peanuts in that biscuit. My pen is in my bag.	أشعر أن شفتيّ متورمتان… لا أستطيع التنفس جيدًا. كان في البسكويت فول سوداني. قلمي في حقيبتي.
+sign.wheeze	Wheeze, hoarse voice	صفير وبحة في الصوت
+sign.drowsy	Drowsy, responds to voice	نعسان ويستجيب للصوت

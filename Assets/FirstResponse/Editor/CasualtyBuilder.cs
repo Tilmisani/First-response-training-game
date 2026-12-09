@@ -18,15 +18,16 @@ namespace FirstResponse
             actor.animator.runtimeAnimatorController = poses;
             actor.animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             actor.sound = Spatial(person, 5);
-            actor.observationView = Node(room, "Assessment viewpoint", position + Spot(index < 3 ? .88f : .95f, 1.15f, index < 3 ? -1.12f : .95f));
-            actor.observationTarget = Node(room, "Assessment gaze", position + Spot(0, index < 3 ? 1.23f : .28f, index < 3 ? 0 : 1.02f));
+            bool standing = Standing(index);
+            actor.observationView = Node(room, "Assessment viewpoint", position + Spot(standing ? .88f : .95f, 1.15f, standing ? -1.12f : .95f));
+            actor.observationTarget = Node(room, "Assessment gaze", position + Spot(0, standing ? 1.23f : .28f, standing ? 0 : 1.02f));
             actor.treatmentView = Node(room, "Treatment viewpoint", position + Spot(-.83f, 1.04f, .97f));
             var rig = Node(person, "Rig", Vector3.zero);
             actor.rig = rig;
-            var skin = Mat("Skin " + index, new[] { 0xd49d75, 0x935f46, 0xbc815b, 0xa47053, 0xc8936a }[index]);
-            var shirt = Mat("Casualty shirt " + index, new[] { 0xb9a982, 0x3c6d80, 0xad6e70, 0x8b8eaa, 0x586977 }[index]);
-            var pants = Mat("Casualty trousers " + index, new[] { 0x485259, 0x637073, 0x374d55, 0x51615b, 0x3a424c }[index]);
-            var hair = Mat("Casualty hair " + index, new[] { 0x302629, 0x241f1e, 0x382920, 0x322d26, 0x242427 }[index]);
+            var skin = Mat("Skin " + index, new[] { 0xd49d75, 0x935f46, 0xbc815b, 0xa47053, 0xc8936a, 0x8a5a40, 0xb88763 }[index]);
+            var shirt = Mat("Casualty shirt " + index, new[] { 0xb9a982, 0x3c6d80, 0xad6e70, 0x8b8eaa, 0x586977, 0x8c8577, 0x7d2a33 }[index]);
+            var pants = Mat("Casualty trousers " + index, new[] { 0x485259, 0x637073, 0x374d55, 0x51615b, 0x3a424c, 0x5c5850, 0x3e5878 }[index]);
+            var hair = Mat("Casualty hair " + index, new[] { 0x302629, 0x241f1e, 0x382920, 0x322d26, 0x242427, 0x1a1716, 0x241a16 }[index]);
             var torso = Node(rig, "Torso", Spot(0, 1.03f, 0));
             Ellipsoid(torso, "Shirt body", Spot(0, .19f, 0), Size(.43f, .57f, .24f), shirt);
             Ellipsoid(torso, "Shoulder taper", Spot(0, .374f, .004f), Size(.48f, .25f, .239f), shirt);
@@ -43,7 +44,7 @@ namespace FirstResponse
             {
                 Ellipsoid(head, "Ear", Spot(.109f * s, .031f, .002f), Size(.045f, .069f, .05f), skin);
                 Ellipsoid(head, "Brow", Spot(s * .046f, .067f, -.098f), Size(.046f, .012f, .012f), hair);
-                if (index < 3)
+                if (standing)
                 {
                     Ellipsoid(head, "Eye", Spot(s * .046f, .047f, -.102f), Size(.038f, .019f, .014f), paper);
                     Ellipsoid(head, "Iris", Spot(s * .046f, .047f, -.11f), Size(.016f, .016f, .009f), hair);
@@ -57,7 +58,7 @@ namespace FirstResponse
                 Ellipsoid(elbow, "Forearm", Spot(0, -.116f, 0), Size(.105f, .26f, .11f), skin);
                 Node(elbow, "Wrist pivot", Spot(0, -.255f, 0));
                 Ellipsoid(elbow, "Hand", Spot(0, -.26f, 0), Size(.085f, .135f, .09f), skin);
-                if (s > 0 && index < 2)
+                if (s > 0 && (index < 2 || index == 5))
                 {
                     actor.upperArm = shoulder;
                     actor.forearm = elbow;
@@ -72,12 +73,12 @@ namespace FirstResponse
                                 Size(.023f, .006f, .037f), toothpaste, PrimitiveType.Sphere).localEulerAngles = Spot(0, stripe * 24 - 20, 0);
                         actor.consequenceProp.SetActive(false);
                     }
-                    else
+                    else if (index == 1)
                     {
                         actor.bleeding = TreatmentParticles(actor.injuryContact, "Small blood droplets", .012f, .32f,
                             Fluid("Training blood droplets", 0x761e2c, .86f, true), 2.4f);
                     }
-                    actor.dressing = Node(actor.injuryContact, index == 0 ? "Loose burn covering" : "Contoured sterile gauze", Vector3.zero);
+                    actor.dressing = Node(actor.injuryContact, index == 1 ? "Contoured sterile gauze" : "Loose burn covering", Vector3.zero);
                     var cloth = Mat("Woven dressing", 0xf0ece1, .11f);
                     Surface(cloth, "Textile", new Vector2(8, 8));
                     FormDressing(actor.dressing, index, cloth);
@@ -101,7 +102,7 @@ namespace FirstResponse
 
             if (index is 2 or 4) SetSternum(actor, room, position, index);
             SetSkin(actor, index);
-            if (index >= 3) rig.localRotation = Quaternion.Euler(90, 0, 0);
+            if (!standing) rig.localRotation = Quaternion.Euler(90, 0, 0);
             else if (index == 1) rig.localRotation = Quaternion.Euler(0, -6, 0);
             return actor;
         }
@@ -109,7 +110,9 @@ namespace FirstResponse
         static void SetSkin(CasualtyActor actor, int index)
         {
             const string folder = "Assets/FirstResponse/Art/Casualties/";
-            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(folder + "Casualty" + (index + 1) + ".fbx");
+            // Rooms 6 and 7 reuse body meshes 3 and 4 with their own skin, hair and clothing textures.
+            int mesh = index == 5 ? 3 : index == 6 ? 4 : index + 1;
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(folder + "Casualty" + mesh + ".fbx");
             if (!asset) return;
             var rig = actor.rig;
             var model = (GameObject)PrefabUtility.InstantiatePrefab(asset, rig);
@@ -200,15 +203,32 @@ namespace FirstResponse
                 actor.upperArm = Skin("upperarm" + boneSide);
                 actor.forearm = Skin("lowerarm" + boneSide);
                 actor.wrist = Skin("hand" + boneSide);
-                Vector3 mark = Vector3.Lerp(actor.forearm.position, actor.wrist.position, .46f) - rig.forward * .044f;
+                Vector3 mark = actor.room == 5 ? HandCentre(actor) - rig.forward * .02f :
+                    Vector3.Lerp(actor.forearm.position, actor.wrist.position, .46f) - rig.forward * .044f;
                 actor.injuryContact.SetParent(actor.forearm, true);
                 actor.injuryContact.SetPositionAndRotation(mark, rig.rotation * Quaternion.Euler(0, 0, 90));
                 if (actor.room == 0) WearJewelry(actor, body, Skin("ring_01" + boneSide), Skin("ring_02" + boneSide));
             }
             follower.joints = joints.ToArray();
+            if (actor.room == 6)
+            {
+                // Outer mid-thigh of the casualty's right leg, on the trouser surface, following the thigh bone.
+                string boneSide = leftIsPositive ? "_l" : "_r";
+                var thigh = Skin("thigh" + boneSide);
+                var calf = Skin("calf" + boneSide);
+                var otherThigh = Skin("thigh" + (boneSide == "_r" ? "_l" : "_r"));
+                Vector3 mid = Vector3.Lerp(thigh.position, calf.position, .45f);
+                Vector3 outward = Vector3.ProjectOnPlane(thigh.position - otherThigh.position, (calf.position - thigh.position).normalized).normalized;
+                actor.thighContact = Node(thigh, "Outer mid-thigh injection site", Vector3.zero);
+                actor.thighContact.position = mid + outward * .085f;
+                actor.thighContact.rotation = Quaternion.LookRotation(calf.position - thigh.position, outward);
+            }
             Require(body && outfit, "skinned casualty materials " + index);
             BindAnatomy(actor, body, leftShoulder, Skin("upperarm_r"), outfit);
         }
+
+        static Vector3 HandCentre(CasualtyActor actor) =>
+            actor.wrist.position + (actor.wrist.position - actor.forearm.position).normalized * .055f;
 
         static void SetSternum(CasualtyActor actor, Transform room, Vector3 position, int index)
         {
@@ -360,29 +380,33 @@ namespace FirstResponse
                 clip = new AnimationClip { name = name, frameRate = 30 };
                 AssetDatabase.CreateAsset(clip, path);
             }
-            float duration = gesture ? .32f : pose is CasualtyPose.Breathing or CasualtyPose.Recovery ? 3.5f : 1.65f;
+            float duration = gesture ? .32f : pose is CasualtyPose.Breathing or CasualtyPose.Recovery ? 3.5f :
+                pose == CasualtyPose.Wheeze ? 1.1f : 1.65f;
             bool lying = pose is CasualtyPose.Arrest or CasualtyPose.Breathing or CasualtyPose.Recovery;
             bool side = pose == CasualtyPose.Recovery;
             bool injured = pose is CasualtyPose.Burn or CasualtyPose.Bleeding;
             bool choke = pose == CasualtyPose.Choking;
             bool treat = pose == CasualtyPose.Treatment;
-            float breath = pose is CasualtyPose.Breathing or CasualtyPose.Recovery ? 1.7f : lying ? 0f : 2.4f;
+            // Anaphylaxis: leaning forward with a hand at the chest and throat, breathing fast; then sat on the floor, legs out.
+            bool wheeze = pose == CasualtyPose.Wheeze;
+            bool seated = pose == CasualtyPose.Seated;
+            float breath = pose is CasualtyPose.Breathing or CasualtyPose.Recovery ? 1.7f : wheeze ? 3.6f : seated ? 2.2f : lying ? 0f : 2.4f;
             var body = Quaternion.AngleAxis(lying ? 90 : 0, Vector3.right);
             if (side) body = Quaternion.AngleAxis(-68, Vector3.forward) * body;
             euler(clip, "Rig", body.eulerAngles, 0, duration);
             AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve("Rig", typeof(Transform), "m_LocalPosition.y"),
                 AnimationCurve.Constant(0, duration, side ? .03f : 0));
-            euler(clip, "Rig/Torso", new Vector3(choke ? -9 : injured ? -5 : 0, 0, injured ? 5 : 0),
+            euler(clip, "Rig/Torso", new Vector3(choke ? -9 : wheeze ? -14 : seated ? 3 : injured ? -5 : 0, 0, injured ? 5 : 0),
                 gesture ? (choke ? -12 : 7) : breath, duration);
-            euler(clip, "Rig/Torso/Head", new Vector3(choke ? -12 : injured ? -13 : 1, side ? -16 : 0, injured ? -7 : 0), lying ? 0 : 2, duration);
-            euler(clip, "Rig/Torso/LArm", new Vector3(choke ? 48 : injured ? 33 : treat ? 55 : side ? 39 : 3, -4, side ? 39 : -8), 0, duration);
-            euler(clip, "Rig/Torso/RArm", new Vector3(choke ? 55 : injured ? 47 : treat ? 66 : side ? 24 : 3, 5, side ? -28 : 8), 0, duration);
-            euler(clip, "Rig/Torso/LArm/Elbow", new Vector3(choke ? 119 : injured ? 98 : treat ? 11 : side ? 72 : 8, injured ? 34 : 8, 0), choke ? 6 : 0, duration);
-            euler(clip, "Rig/Torso/RArm/Elbow", new Vector3(choke ? 111 : injured ? 82 : treat ? 15 : side ? 54 : 8, injured ? -23 : 0, 0), choke ? 5 : 0, duration);
-            euler(clip, "Rig/LLeg", new Vector3(side ? 42 : 0, 0, -3), 0, duration);
-            euler(clip, "Rig/RLeg", new Vector3(side ? -18 : 0, 0, 3), 0, duration);
-            euler(clip, "Rig/LLeg/Knee", new Vector3(side ? -56 : 0, 0, 0), 0, duration);
-            euler(clip, "Rig/RLeg/Knee", Vector3.zero, 0, duration);
+            euler(clip, "Rig/Torso/Head", new Vector3(choke ? -12 : wheeze ? 6 : seated ? 2 : injured ? -13 : 1, side ? -16 : 0, injured ? -7 : 0), lying ? 0 : 2, duration);
+            euler(clip, "Rig/Torso/LArm", new Vector3(choke ? 48 : wheeze ? 36 : seated ? 24 : injured ? 33 : treat ? 55 : side ? 39 : 3, -4, side ? 39 : seated ? -12 : -8), 0, duration);
+            euler(clip, "Rig/Torso/RArm", new Vector3(choke ? 55 : wheeze ? 12 : seated ? 22 : injured ? 47 : treat ? 66 : side ? 24 : 3, 5, side ? -28 : seated ? 12 : wheeze ? 14 : 8), 0, duration);
+            euler(clip, "Rig/Torso/LArm/Elbow", new Vector3(choke ? 119 : wheeze ? 112 : seated ? 38 : injured ? 98 : treat ? 11 : side ? 72 : 8, injured ? 34 : 8, 0), choke ? 6 : 0, duration);
+            euler(clip, "Rig/Torso/RArm/Elbow", new Vector3(choke ? 111 : wheeze ? 28 : seated ? 36 : injured ? 82 : treat ? 15 : side ? 54 : 8, injured ? -23 : 0, 0), choke ? 5 : 0, duration);
+            euler(clip, "Rig/LLeg", new Vector3(side ? 42 : seated ? 86 : 0, 0, seated ? -6 : -3), 0, duration);
+            euler(clip, "Rig/RLeg", new Vector3(side ? -18 : seated ? 82 : 0, 0, seated ? 6 : 3), 0, duration);
+            euler(clip, "Rig/LLeg/Knee", new Vector3(side ? -56 : seated ? -14 : 0, 0, 0), 0, duration);
+            euler(clip, "Rig/RLeg/Knee", new Vector3(seated ? -22 : 0, 0, 0), 0, duration);
             var settings = AnimationUtility.GetAnimationClipSettings(clip);
             settings.loopTime = !gesture;
             AnimationUtility.SetAnimationClipSettings(clip, settings);

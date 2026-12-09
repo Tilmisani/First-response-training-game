@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace FirstResponse
 {
     public enum AedPhase { AwaitingDevice, Power, Pads, ClearAnalysis, Analyzing, ClearShock, Shock, Resume, Monitoring }
-    public enum CasualtyPose { Alert, Burn, Bleeding, Choking, Breathing, Arrest, Treatment, Recovery, Controlled, Awaiting }
+    public enum CasualtyPose { Alert, Burn, Bleeding, Choking, Breathing, Arrest, Treatment, Recovery, Controlled, Awaiting, Wheeze, Seated }
 
     public sealed class Attempt
     {
@@ -14,8 +14,13 @@ namespace FirstResponse
             new[] { "scene", "inspect", "call", "pressure", "monitor" },
             new[] { "scene", "airway", "call", "clear", "monitor" },
             new[] { "scene", "response", "breathing", "normal", "call", "recovery", "monitor" },
-            new[] { "scene", "response", "breathing", "arrest", "call", "cpr", "shock", "resume" }
+            new[] { "scene", "response", "breathing", "arrest", "call", "cpr", "shock", "resume" },
+            new[] { "isolate", "response", "breathing", "call", "electrical", "rinse", "cover", "monitor" },
+            new[] { "anaphylaxis", "call", "position", "autoCap", "autoThigh", "autoHold", "autoTime", "monitor" }
         };
+        // Electric shock room: parts of the casualty that cannot be touched until the supply is isolated.
+        static readonly string[] LiveContacts = { "response", "breathing", "inspect", "rinse", "cover", "monitor" };
+        bool touchedLive;
         static readonly string[] CollapseCritical = { "scene", "airway", "call", "chokeCpr" };
         readonly bool chokingCollapse;
         string[] Required => ChokingUnresponsive ? CollapseCritical : Critical[Room];
@@ -55,7 +60,15 @@ namespace FirstResponse
         {
             switch (key)
             {
-                case "cover": return !Has("cool") ? "need.cool" : Equipment != "coverpack" ? "need.coverpack" : null;
+                case "cover":
+                    if (Room == 5) return !Has("rinse") ? "need.rinse" : Equipment != "coverpack" ? "need.coverpack" : null;
+                    return !Has("cool") ? "need.cool" : Equipment != "coverpack" ? "need.coverpack" : null;
+                case "rinse": return !Has("electrical") ? "need.inspect" : null;
+                case "position": return !Has("anaphylaxis") ? "need.inspect" : null;
+                case "autoCap": return !Has("anaphylaxis") ? "need.inspect" : Equipment != "injector" ? "need.injector" : null;
+                case "autoThigh": return !Has("autoCap") ? "need.autoCap" : null;
+                case "autoHold": return !Has("autoThigh") ? "need.autoThigh" : null;
+                case "autoTime": return !Has("autoHold") ? "need.autoHold" : null;
                 case "cool": return !Has("faucet") ? "need.faucet" : null;
                 case "assessment": return !Has("cover") ? "need.cover" : null;
                 case "pressure": return Equipment == "dressing" ? null : "need.dressing";
@@ -63,6 +76,8 @@ namespace FirstResponse
                     if (Room == 1 && !Has("pressure")) return "need.pressure";
                     if (Room == 2 && !Has("clear")) return "need.clear";
                     if (Room == 3 && !Has("recovery")) return "need.recovery";
+                    if (Room == 5 && !Has("cover")) return "need.cover";
+                    if (Room == 6 && !Has("autoTime")) return "need.autoTime";
                     return null;
                 case "chokeCpr": return !ChokingUnresponsive ? "need.clear" : !Has("call") ? "need.call" : null;
                 case "blow": return ChokingUnresponsive ? "need.chokeCpr" : Has("clear") ? "need.stop" : !Has("clearChair") ? "need.chair" : Blows >= 5 ? "need.thrust" : null;
@@ -81,6 +96,16 @@ namespace FirstResponse
         }
 
         public string Wrong(string key) { Mistakes++; return "wrong." + key; }
+
+        // True when this key would touch a casualty who may still be in contact with a live supply.
+        public bool IsLiveContact(string key) => Room == 5 && !Has("isolate") && Array.IndexOf(LiveContacts, key) >= 0;
+
+        // Touching before isolation is a serious error: it counts double, once per attempt.
+        public string TouchLive()
+        {
+            if (!touchedLive) { touchedLive = true; Mistakes += 2; }
+            return "wrong.live";
+        }
 
         public string Act(string key)
         {
@@ -154,6 +179,8 @@ namespace FirstResponse
                     1 => Has("pressure") ? CasualtyPose.Controlled : CasualtyPose.Bleeding,
                     2 => Has("clear") ? CasualtyPose.Controlled : CasualtyPose.Choking,
                     3 => Has("recovery") ? CasualtyPose.Recovery : CasualtyPose.Breathing,
+                    5 => CasualtyPose.Breathing,
+                    6 => Has("position") ? CasualtyPose.Seated : CasualtyPose.Wheeze,
                     _ => CasualtyPose.Arrest
                 };
             }

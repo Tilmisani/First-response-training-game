@@ -259,10 +259,10 @@ namespace FirstResponse
         void Levels()
         {
             Frame("levels");
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < TrainingProgress.RoomCount; i++)
             {
-                float y = 195 + i * 58;
-                if (Button(Mirror(new Rect(326, y, 433, 45)), "room" + i, game.Data.Unlocked(i))) game.Enter(i);
+                float y = 190 + i * 55;
+                if (Button(Mirror(new Rect(326, y, 433, 46)), "room" + i, game.Data.Unlocked(i))) game.Enter(i);
                 string status = game.Data.finished[i] ? T("completed") + "   " + game.Data.best[i] + "%" : T(game.Data.Unlocked(i) ? "available" : "locked");
                 Text(Mirror(new Rect(776, y + 7, 179, 37)), status, 18, game.Data.Unlocked(i) ? Teal : Quiet);
             }
@@ -324,8 +324,8 @@ namespace FirstResponse
         void Handbook()
         {
             Frame("handbook");
-            for (int i = 0; i < 5; i++)
-                if (Button(Mirror(new Rect(326 + i * 128, 187, 116, 40)), "0" + (i + 1))) bookIndex = i;
+            for (int i = 0; i < TrainingProgress.RoomCount; i++)
+                if (Button(Mirror(new Rect(326 + i * 91, 187, 83, 40)), "0" + (i + 1))) bookIndex = i;
             Text(new Rect(326, 249, 628, 59), T("room" + bookIndex), 25, Teal, true);
             var page = ReadingPanel(new Rect(326, 319, 628, 238), T("book" + bookIndex), 19, White);
             if (displayedBook != bookIndex) page.scrollOffset = Vector2.zero;
@@ -447,16 +447,16 @@ namespace FirstResponse
             else
             {
                 Frame("results");
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < TrainingProgress.RoomCount; i++)
                 {
-                    float y = 195 + 43 * i;
-                    Text(Mirror(new Rect(326, y, 475, 40)), T("room" + i), 21, White);
-                    Text(Mirror(new Rect(826, y, 126, 40)), game.Data.best[i] + "%", 21, Teal);
+                    float y = 190 + 31 * i;
+                    Text(Mirror(new Rect(326, y, 475, 31)), T("room" + i), 18, White);
+                    Text(Mirror(new Rect(826, y, 126, 31)), game.Data.best[i] + "%", 18, Teal);
                 }
-                Text(new Rect(326, 414, 628, 48), T("overall") + "  " + Mathf.RoundToInt((float)game.Data.best.Average()) + "%", 25, Teal);
-                ReadingPanel(new Rect(326, 465, 628, 112), game.InRoom ? Debrief() : T("takeaway"), 18, Quiet);
+                Text(new Rect(326, 412, 628, 46), T("overall") + "  " + Mathf.RoundToInt((float)game.Data.best.Average()) + "%", 24, Teal);
+                ReadingPanel(new Rect(326, 462, 628, 115), game.InRoom ? Debrief() : T("takeaway"), 18, Quiet);
             }
-            bool next = game.InRoom && game.Room < 4 && game.Data.Unlocked(game.Room + 1);
+            bool next = game.InRoom && game.Room < TrainingProgress.RoomCount - 1 && game.Data.Unlocked(game.Room + 1);
             buttonSize = next ? 16 : 18;
             float width = next ? 148 : 201, step = width + 12;
             if (Button(Mirror(new Rect(326, 588, width, 44)), "hub")) game.ReturnHub();
@@ -528,8 +528,8 @@ namespace FirstResponse
             }
             else
             {
-                Text(Mirror(new Rect(39, 77, 434, 43)), T("completed") + "   " + game.Data.finished.Count(x => x) + " / 5", 19, White);
-                Meter(Mirror(new Rect(39, 130, 434, 5)), game.Data.finished.Count(x => x) / 5f);
+                Text(Mirror(new Rect(39, 77, 434, 43)), T("completed") + "   " + game.Data.finished.Count(x => x) + " / " + TrainingProgress.RoomCount, 19, White);
+                Meter(Mirror(new Rect(39, 130, 434, 5)), game.Data.finished.Count(x => x) / (float)TrainingProgress.RoomCount);
             }
             Bar(new Rect(635, 359, 11, 2), White);
             Bar(new Rect(639, 355, 2, 10), White);

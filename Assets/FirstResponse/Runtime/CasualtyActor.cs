@@ -20,6 +20,13 @@ namespace FirstResponse
         public SkinSurface bodySurface;
         public Transform breathingContact, shoulderContact, hipContact, backContact, thrustContact, woundView, pressureHands;
         public SkinnedMeshRenderer removableShirt, shoes;
+        // Electric shock room: a jug of clean water poured over the hand burn.
+        public Transform pourJug;
+        public LineRenderer pourStream;
+        // Anaphylaxis room: the outer mid-thigh injection site and the pen shown there and after use.
+        public Transform thighContact;
+        public GameObject injectorAtThigh, usedInjector;
+        float nextCough;
         bool activeCase;
         bool restingOnFloor;
         AudioSource airwaySound;
@@ -56,6 +63,7 @@ namespace FirstResponse
             cooling = false;
             CoolingContact = false;
             nextGasp = Time.time + 2.5f;
+            nextCough = Time.time + 3f;
             pose = (CasualtyPose)(-1);
             Sync(attempt, null);
             animator.Play(attempt.Pose.ToString(), 0, 0);
@@ -68,7 +76,16 @@ namespace FirstResponse
         {
             cooling = room == 0 && treatment == "cool";
             bool pressure = room == 1 && treatment == "pressure";
-            restingOnFloor = room >= 3 || attempt.ChokingUnresponsive;
+            restingOnFloor = (room >= 3 && room != 6) || attempt.ChokingUnresponsive || (room == 6 && attempt.Has("position"));
+            if (pourJug) pourJug.gameObject.SetActive(room == 5 && treatment == "rinse");
+            if (injectorAtThigh) injectorAtThigh.SetActive(attempt.Has("autoThigh") && !attempt.Has("autoTime"));
+            if (usedInjector) usedInjector.SetActive(attempt.Has("autoTime"));
+            // Hoarse coughing and wheeze continue until adrenaline has been given.
+            if (room == 6 && activeCase && !attempt.Has("autoHold") && Time.time >= nextCough)
+            {
+                sound.PlayOneShot(SoundBank.Get(5), .22f);
+                nextCough = Time.time + Random.Range(6f, 9f);
+            }
             if (pressureHands) pressureHands.gameObject.SetActive(pressure && attempt.GlovesWorn);
             bool woundCovered = attempt.Has("cover") || attempt.Has("pressure");
             var next = cooling || pressure ? CasualtyPose.Treatment : attempt.Pose;
@@ -122,7 +139,7 @@ namespace FirstResponse
                 bodySurface.Align();
                 if (restingOnFloor)
                 {
-                    float floor = transform.parent.position.y + (room == 2 ? .004f : room == 3 ? .017f : .031f);
+                    float floor = transform.parent.position.y + (room == 2 ? .004f : room == 3 ? .017f : room == 6 ? .012f : .031f);
                     float current = bodySurface.LowestPoint(shoes);
                     transform.position += Vector3.up * Mathf.Clamp(floor - current, -Time.deltaTime * 1.7f, Time.deltaTime * 1.7f);
                 }
@@ -143,6 +160,20 @@ namespace FirstResponse
             {
                 var emission = splashes.emission;
                 emission.enabled = CoolingContact;
+            }
+            if (pourJug && pourJug.gameObject.activeSelf && injuryContact)
+            {
+                // The jug hovers above the hand and its stream lands on the burn.
+                pourJug.position = injuryContact.position + Vector3.up * .26f + transform.parent.right * .05f;
+                pourJug.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(transform.parent.forward, Vector3.up), Vector3.up) * Quaternion.Euler(0, 0, 62);
+                if (pourStream)
+                {
+                    Vector3 lip = pourJug.TransformPoint(new Vector3(0, .09f, .06f));
+                    float wobble = Mathf.Sin(Time.time * 23) * .004f;
+                    pourStream.SetPosition(0, lip);
+                    pourStream.SetPosition(1, Vector3.Lerp(lip, injuryContact.position, .5f) + Vector3.right * wobble);
+                    pourStream.SetPosition(2, injuryContact.position + Vector3.up * .006f);
+                }
             }
             if (pressureHands && pressureHands.gameObject.activeSelf)
                 TurnHandsTowardCasualty(pressureHands, injuryContact, woundView);

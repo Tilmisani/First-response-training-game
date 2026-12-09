@@ -10,14 +10,17 @@ namespace FirstResponse
         public string language = "";
         public float volume = .8f;
         public float sensitivity = 2.2f;
-        public bool[] finished = new bool[5];
-        public int[] best = new int[5];
-        public int[] attempts = new int[5];
-        public int[] correct = new int[5];
-        public int[] mistakes = new int[5];
-        public string[] actions = new string[5];
+        // Seven rooms since the electric shock and anaphylaxis cases were added; saves from the
+        // five-room release are extended on load, keeping every earlier result.
+        public const int RoomCount = 7;
+        public bool[] finished = new bool[RoomCount];
+        public int[] best = new int[RoomCount];
+        public int[] attempts = new int[RoomCount];
+        public int[] correct = new int[RoomCount];
+        public int[] mistakes = new int[RoomCount];
+        public string[] actions = new string[RoomCount];
 
-        public bool Unlocked(int room) => room >= 0 && room < 5 && (room == 0 || finished[room - 1]);
+        public bool Unlocked(int room) => room >= 0 && room < RoomCount && (room == 0 || finished[room - 1]);
         public bool Complete => Array.TrueForAll(finished, value => value);
         static string Pathname
         {
@@ -39,12 +42,12 @@ namespace FirstResponse
                     var data = JsonUtility.FromJson<TrainingProgress>(File.ReadAllText(Pathname));
                     if (data != null)
                     {
-                        Array.Resize(ref data.finished, 5);
-                        Array.Resize(ref data.best, 5);
-                        Array.Resize(ref data.attempts, 5);
-                        Array.Resize(ref data.correct, 5);
-                        Array.Resize(ref data.mistakes, 5);
-                        Array.Resize(ref data.actions, 5);
+                        Array.Resize(ref data.finished, RoomCount);
+                        Array.Resize(ref data.best, RoomCount);
+                        Array.Resize(ref data.attempts, RoomCount);
+                        Array.Resize(ref data.correct, RoomCount);
+                        Array.Resize(ref data.mistakes, RoomCount);
+                        Array.Resize(ref data.actions, RoomCount);
                         return data;
                     }
                 }

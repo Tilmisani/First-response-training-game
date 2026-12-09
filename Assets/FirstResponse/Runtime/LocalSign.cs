@@ -14,7 +14,7 @@ namespace FirstResponse
         {
             string value = text.Get(key);
             if (showCount)
-                value += "\n" + text.Get("completed") + "  " + System.Array.FindAll(progress.finished, finished => finished).Length + "/5";
+                value += "\n" + text.Get("completed") + "  " + System.Array.FindAll(progress.finished, finished => finished).Length + "/" + TrainingProgress.RoomCount;
             if (showStatus)
                 value += "\n" + text.Get(progress.finished[room] ? "completed" : progress.Unlocked(room) ? "available" : "locked");
             return value;

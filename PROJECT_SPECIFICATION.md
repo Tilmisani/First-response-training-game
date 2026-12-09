@@ -19,5 +19,5 @@ The hub has a reception area and five scripted entrances. Rooms unlock in order.
 - `CasualtyActor` maps patient state to an Animator, and `CasualtyModel` applies the posed controls to textured skinned adults. Skin-surface bindings keep the wound, treatment stations and AED targets aligned through pose transitions. Cooling progresses only when the injured skin meets the water.
 - `TrainingInterface` uses UI Toolkit for responsive, mirrored screens. `Localization` reads the bilingual key table. `TrainingTypography` and `SignAtlas` render logical Arabic with the Advanced Text Generator and Noto Sans Arabic.
 - `TrainingProgress` writes completion, scores, recorded actions and preferences to an atomic local JSON save.
-- `GameBuilder`, `Rooms` and `CasualtyBuilder` create the hub, five rooms, prefabs, materials, lights, locomotion, colliders and Animator assets. The single training scene places rooms in separate enclosed volumes reached through the hub doors.
+- `GameBuilder`, `Rooms` and `CasualtyBuilder` create the hub, seven rooms, prefabs, materials, lights, locomotion, colliders and Animator assets. The single training scene places rooms in separate enclosed volumes reached through the hub doors.
 - `StandaloneVerification` drives real physics raycasts and the same interaction handlers with a separate QA save directory.

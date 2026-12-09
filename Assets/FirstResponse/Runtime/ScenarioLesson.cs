@@ -25,7 +25,9 @@ namespace FirstResponse
             new("severeBleeding", new[] { "minorBleeding", "severeBleeding" }, "pressure", "lift", "pressure"),
             new("severeChoking", new[] { "effectiveCough", "severeChoking" }, "blow", "water", "blow"),
             new("normal", new[] { "normal", "gasp" }, "recovery", "wrongcpr", "recovery"),
-            new("arrest", new[] { "gasp", "arrest" }, "cpr", "delayCpr", "cpr")
+            new("arrest", new[] { "gasp", "arrest" }, "cpr", "delayCpr", "cpr"),
+            new("electrical", new[] { "faint", "seizure", "electrical", "stroke" }, "coolHand", "ice", "rinse"),
+            new("anaphylaxis", new[] { "asthma", "severeChoking", "anaphylaxis", "panic" }, "injector", "inhaler", "injector")
         };
 
         public string[] Treatments(int room) => room == 0
@@ -43,8 +45,8 @@ namespace FirstResponse
     {
         // These times create opportunities for reassessment within a short training case.
         // They are not biological thresholds and do not predict outcomes.
-        static readonly float[] ConcernAt = { 45, 30, 20, 45, 15 };
-        static readonly float[] UrgentAt = { 90, 60, 45, 90, 35 };
+        static readonly float[] ConcernAt = { 45, 30, 20, 45, 15, 40, 25 };
+        static readonly float[] UrgentAt = { 90, 60, 45, 90, 35, 80, 50 };
         readonly Attempt attempt;
 
         public float Elapsed { get; private set; }
@@ -56,11 +58,14 @@ namespace FirstResponse
             Controlled ? "condition.controlled" : Stage == 0 ? "condition.watch" : "condition.urgent";
         public bool Controlled => attempt.Room switch
         {
-            0 => attempt.Has("cool"), 1 => attempt.Has("pressure"), 2 => attempt.Has("clear"), 3 => attempt.Has("recovery"), _ => false
+            0 => attempt.Has("cool"), 1 => attempt.Has("pressure"), 2 => attempt.Has("clear"), 3 => attempt.Has("recovery"),
+            5 => attempt.Has("rinse"), 6 => attempt.Has("autoHold"), _ => false
         };
         public string Breathing => attempt.Room == 4 ? "sign.gasp" : attempt.ChokingUnresponsive ? "sign.absent" :
-            attempt.Room == 2 && !attempt.Has("clear") ? "sign.obstructed" : "sign.normal";
-        public string Responsive => attempt.Room >= 3 || attempt.ChokingUnresponsive ? "sign.unresponsive" : "sign.responsive";
+            attempt.Room == 2 && !attempt.Has("clear") ? "sign.obstructed" :
+            attempt.Room == 6 && !attempt.Has("autoHold") ? "sign.wheeze" : "sign.normal";
+        public string Responsive => attempt.Room is 3 or 4 || attempt.ChokingUnresponsive ? "sign.unresponsive" :
+            attempt.Room == 5 ? "sign.drowsy" : "sign.responsive";
         public string Bleeding => attempt.Room != 1 ? "sign.noBleeding" : Controlled ? "sign.controlledBleeding" : "sign.bleeding";
 
         public CasualtyCondition(Attempt attempt) => this.attempt = attempt;

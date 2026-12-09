@@ -86,7 +86,7 @@ namespace FirstResponse
 
             if (actor.injuryContact && actor.forearm && actor.wrist)
             {
-                var center = Vector3.Lerp(actor.forearm.position, actor.wrist.position, .57f);
+                var center = actor.room == 5 ? HandCentre(actor) : Vector3.Lerp(actor.forearm.position, actor.wrist.position, .57f);
                 if (Bind(actor.injuryContact, center, front, .003f, out Vector2 uv))
                 {
                     marks[^1].axisStart = actor.forearm;
@@ -191,8 +191,8 @@ namespace FirstResponse
 
             int cx = Mathf.RoundToInt(woundUv.x * image.width);
             int cy = Mathf.RoundToInt(woundUv.y * image.height);
-            int rx = Mathf.Max(6, image.width / (room == 0 ? 34 : 48));
-            int ry = Mathf.Max(5, image.height / (room == 0 ? 44 : 76));
+            int rx = Mathf.Max(6, image.width / (room == 0 ? 34 : room == 5 ? 64 : 48));
+            int ry = Mathf.Max(5, image.height / (room == 0 ? 44 : room == 5 ? 64 : 76));
             for (int y = -ry; y <= ry; y++)
             {
                 for (int x = -rx; x <= rx; x++)
@@ -204,9 +204,12 @@ namespace FirstResponse
                     float edge = Mathf.Clamp01((.90f - Mathf.Sqrt(u * u + v * v) + .19f * (colors - .4f)) * 2.7f);
                     float cut = Mathf.Clamp01(1 - Mathf.Abs(v - u * .35f - Mathf.Sin(u * 9) * .08f) * 7);
                     Color skin = image.GetPixel(px, py);
+                    float radius = Mathf.Sqrt(u * u + v * v);
                     Color tint = room == 0 ? new Color(.68f, .23f + colors * .16f, .20f + colors * .12f) :
+                        room == 5 ? ElectricalBurn(radius, colors) :
                         Color.Lerp(new Color(.60f, .15f, .12f), new Color(.24f, .037f, .039f), cut);
-                    float strength = room == 0 ? edge * .63f : edge * (.22f + cut * .70f);
+                    float strength = room == 0 ? edge * .63f : room == 5 ? Mathf.Clamp01((1.05f - radius + .15f * (colors - .4f)) * 3f) * .92f :
+                        edge * (.22f + cut * .70f);
                     image.SetPixel(px, py, Color.Lerp(skin, tint, strength));
                 }
             }
@@ -219,6 +222,15 @@ namespace FirstResponse
             material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             EditorUtility.SetDirty(material);
             body.sharedMaterials = Enumerable.Repeat(material, body.sharedMaterials.Length).ToArray();
+        }
+
+        // Electrical entry burn: a small charred, depressed centre, a pale grey-yellow coagulated ring
+        // and a red inflamed margin (the external mark is often small compared with the internal injury).
+        static Color ElectricalBurn(float radius, float noise)
+        {
+            if (radius < .32f) return Color.Lerp(new Color(.16f, .12f, .10f), new Color(.30f, .24f, .20f), noise);
+            if (radius < .62f) return Color.Lerp(new Color(.78f, .72f, .58f), new Color(.66f, .60f, .50f), noise);
+            return Color.Lerp(new Color(.72f, .30f, .24f), new Color(.80f, .42f, .34f), noise);
         }
 
         static void SetAedSites(CasualtyActor actor, AedTrainer device)

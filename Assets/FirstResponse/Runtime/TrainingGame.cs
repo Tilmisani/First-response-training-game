@@ -221,7 +221,7 @@ namespace FirstResponse
             casualties[room].Prepare(Attempt);
             foreach (var hazard in roomSpawns[room].parent.GetComponentsInChildren<SceneHazard>()) hazard.ResetHazard();
             chokingCpr.gameObject.SetActive(false);
-            if (room == 3)
+            if (room is 3 or 5)
             {
                 foreach (var followup in roomSpawns[room].parent.GetComponentsInChildren<Station>(true))
                 {
@@ -234,10 +234,22 @@ namespace FirstResponse
                 aedTrainer.transform.SetPositionAndRotation(aedHome.position, aedHome.rotation);
                 Device.ResetTrainer(Attempt);
             }
+            roomStations = roomSpawns[room].parent.GetComponentsInChildren<Station>(true);
+            if (room == 5)
+            {
+                foreach (var supply in roomSpawns[room].parent.GetComponentsInChildren<PowerIsolation>(true)) supply.SetLive(true);
+                ShowStep(HandSteps, "inspect");
+            }
+            if (room == 6)
+            {
+                var injector = RoomStation("injector");
+                injector.gameObject.SetActive(true);
+                foreach (Transform part in injector.transform) part.gameObject.SetActive(true);
+                ShowStep(InjectorSteps, InjectorSteps[0]);
+            }
             faucet.SetWater(false);
             if (room == 0) stoveLight.enabled = true;
             StartAmbience(room + 1);
-            roomStations = roomSpawns[room].parent.GetComponentsInChildren<Station>(true);
             RoomEnteredAt = Time.unscaledTime;
             ObjectiveDoneAt = -10;
             trackedProgress = 0;
@@ -298,7 +310,7 @@ namespace FirstResponse
                 }
                 string key = Attempt.Objective switch
                 {
-                    "oil" => "inspect", "arrest" or "resume" => "cpr", "normal" => "recovery", "shock" => "aed",
+                    "oil" or "electrical" or "anaphylaxis" => "inspect", "arrest" or "resume" => "cpr", "normal" => "recovery", "shock" => "aed",
                     "clear" => Attempt.Blows < 5 ? "blow" : "thrust", var open => open
                 };
                 if (key == "scene")
@@ -383,6 +395,7 @@ namespace FirstResponse
 
         internal void TickHold(Station target, bool pressed, float elapsed)
         {
+            if (pressed && GuardLive(target)) return;
             if (!pressed || Attempt.Has(target.key))
             {
                 holding = null;
@@ -393,7 +406,7 @@ namespace FirstResponse
             if (blocked != null) { Feedback = blocked; return; }
             if (holding != target)
             {
-                if (target.key is "cool" or "pressure") BeginTreatmentCloseUp(target);
+                if (target.key is "cool" or "pressure" or "rinse") BeginTreatmentCloseUp(target);
                 holding = target;
                 HoldFraction = 0;
                 target.Play(1);
@@ -411,6 +424,7 @@ namespace FirstResponse
 
         internal void Interact(Station target)
         {
+            if (GuardLive(target)) return;
             switch (target.kind)
             {
                 case StationKind.Door:
@@ -430,13 +444,15 @@ namespace FirstResponse
                         Act("inspect", target);
                         if (Room == 0) Subtitle = "burnSay";
                         if (Room == 1) Subtitle = "bleedSay";
+                        if (Room == 5) Subtitle = "shockSay";
+                        if (Room == 6) Subtitle = "allergySay";
                     }
                     if (target.key == "breathing")
                     {
                         if (!Attempt.Has("response")) { Feedback = "need.response"; return; }
                         var actor = ActiveCasualty;
                         OpenView(actor.observationView, actor.breathingContact);
-                        actor.PlayBreathing(Room == 3);
+                        actor.PlayBreathing(Room is 3 or 5);
                         SetMode(ScreenMode.Breathing);
                         return;
                     }
@@ -564,6 +580,12 @@ namespace FirstResponse
             if (Mode != ScreenMode.Breathing) return;
             ActiveCasualty.StopBreathing();
             Act("breathing", Choice);
+            if (Room == 5)
+            {
+                LeaveCloseView();
+                SetMode(ScreenMode.Play);
+                return;
+            }
             SetMode(ScreenMode.Identify);
         }
 
@@ -660,9 +682,26 @@ namespace FirstResponse
             if (key == "breathing")
             {
                 Feedback = "ok.breathing" + Room;
-                Subtitle = Room == 3 ? "breathSay" : "arrestSay";
+                Subtitle = Room is 3 or 5 ? "breathSay" : "arrestSay";
             }
-            if (key == "recovery" && Room == 3)
+            if (key == "response" && Room == 5) { Feedback = "ok.response5"; Subtitle = "shockSay"; }
+            if (key == "isolate") foreach (var supply in roomSpawns[Room].parent.GetComponentsInChildren<PowerIsolation>(true)) supply.SetLive(false);
+            if (Room == 5 && key is "electrical" or "rinse") ShowStep(HandSteps, key == "electrical" ? "rinse" : "cover");
+            if (Room == 5 && key == "cover") ShowStep(HandSteps, null);
+            if (Room == 6)
+            {
+                int step = Array.IndexOf(InjectorSteps, key);
+                if (step >= 0) ShowStep(InjectorSteps, step + 1 < InjectorSteps.Length ? InjectorSteps[step + 1] : null);
+                if (key == "autoCap") RoomStation("injector").transform.Find("Blue safety cap")?.gameObject.SetActive(false);
+                if (key == "autoThigh")
+                {
+                    // The pen leaves the hand and is shown pressed against the thigh.
+                    player.RestoreEquipment();
+                    Attempt.Equipment = null;
+                    RoomStation("injector").gameObject.SetActive(false);
+                }
+            }
+            if ((key == "recovery" && Room == 3) || (key == "breathing" && Room == 5))
             {
                 foreach (var followup in roomSpawns[Room].parent.GetComponentsInChildren<Station>(true))
                 {
@@ -693,6 +732,29 @@ namespace FirstResponse
             Data.Record(Room, Attempt);
             RefreshSigns();
             SetMode(ScreenMode.Results);
+        }
+
+        static readonly string[] HandSteps = { "inspect", "rinse", "cover" };
+        static readonly string[] InjectorSteps = { "autoCap", "autoThigh", "autoHold", "autoTime" };
+
+        Station RoomStation(string key) => roomStations.First(item => item.key == key);
+
+        // Several steps share one body landmark: only the current one is offered there.
+        void ShowStep(string[] chain, string current)
+        {
+            foreach (var station in roomStations)
+                if (Array.IndexOf(chain, station.key) >= 0) station.gameObject.SetActive(station.key == current);
+        }
+
+        // Before the supply is isolated, any contact with the shock casualty is a serious error and is refused.
+        bool GuardLive(Station target)
+        {
+            if (!InRoom || !target || !Attempt.IsLiveContact(target.key)) return false;
+            Feedback = Attempt.TouchLive();
+            holding = null;
+            HoldFraction = 0;
+            target.Play(4);
+            return true;
         }
 
         void StartRhythm(Station station)

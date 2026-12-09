@@ -56,7 +56,7 @@ namespace FirstResponse
                 Box(room, "Living-room timber frame", -2.79f, 1.94f, 5.56f, 1.09f, .79f, .08f, warmWood);
                 Box(room, "Textile wall art", -2.79f, 1.94f, 5.51f, .96f, .68f, .018f, twoTone);
             }
-            else
+            else if (index == 4)
             {
                 Material panel = Mat("Gym wall padding", 0x38454b, .27f);
                 Surface(panel, "Rubber", new Vector2(8, 5));

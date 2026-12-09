@@ -95,9 +95,12 @@ namespace FirstResponse
             Box(hub, "Reception monitor", -6.4f, 1.26f, -.97f, .53f, .33f, .09f, dark);
             Box(hub, "Monitor leg", -6.4f, 1.07f, -.97f, .07f, .17f, .12f, metal);
             Sign(hub, "facility", new Vector3(0, 2.91f, 6.86f), .060f);
-            Box(hub, "Wall dashboard", 6.3f, 2.1f, 1.65f, 3.65f, 1.33f, .11f, navy);
-            var dashboard = StationAt(hub, "results", Spot(6.3f, 2.07f, 1.51f), StationKind.Report, Size(3.56f, 1.27f, .18f));
-            Sign(hub, "results", Spot(6.3f, 2.12f, 1.43f), .035f).showCount = true;
+            // Results board mounted on the east wall, clear of the seven entrances.
+            var board = Node(hub, "Results wall", Spot(9.88f, 0, 1.75f));
+            board.localEulerAngles = Spot(0, 90, 0);
+            Box(board, "Wall dashboard", 0, 2.1f, 0, 3.65f, 1.33f, .11f, navy);
+            var dashboard = StationAt(board, "results", Spot(0, 2.07f, -.14f), StationKind.Report, Size(3.56f, 1.27f, .18f));
+            Sign(board, "results", Spot(0, 2.12f, -.22f), .035f).showCount = true;
             for (int i = 0; i < 3; i++) Seat(Node(hub, "Waiting seat", new Vector3(5.6f + i * .68f, 0, .32f)), Vector3.zero, navy);
             var cabinet = StationAt(hub, "creditsCabinet", Spot(-9.60f,0,1.4f), StationKind.Cabinet, Size(1.30f,1.86f,.60f));
             cabinet.transform.localEulerAngles = Spot(0,-90,0);
@@ -114,17 +117,19 @@ namespace FirstResponse
             Sign(cabinet.transform,"createdBy",Spot(0,1.29f,.09f),.014f);
             Sign(cabinet.transform,"creatorName",Spot(0,1.08f,.09f),.014f);
             Sign(cabinet.transform,"cabinetCredits",Spot(0,.85f,.09f),.014f);
-            Box(hub, "Wayfinding runner", 0, .005f, 2.25f, 15.5f, .012f, .94f, teal);
-            for (int i = 0; i < 5; i++)
+            Box(hub, "Wayfinding runner", 0, .005f, 2.25f, 17.6f, .012f, .94f, teal);
+            // Seven entrances along the back wall, 2.72 m apart: each door has its own surround, directory panel and floor tile.
+            const float pitch = 2.72f;
+            for (int i = 0; i < TrainingProgress.RoomCount; i++)
             {
-                float x = (i - 2) * 3.22f;
+                float x = (i - (TrainingProgress.RoomCount - 1) / 2f) * pitch;
                 for (int side = -1; side <= 1; side += 2)
-                    Box(hub, "Room door surround", x + side * 1.13f, 1.36f, 6.54f, .82f, 2.68f, .88f, i % 2 == 0 ? teal : metal, true);
+                    Box(hub, "Room door surround", x + side * 1.07f, 1.36f, 6.54f, .58f, 2.68f, .88f, i % 2 == 0 ? teal : metal, true);
                 var station = Instance(doorPrefab, hub, new Vector3(x, 0, 6.17f));
                 station.key = "room" + i;
                 station.destination = i;
-                Box(hub, "Room directory panel", x, 2.51f, 6.19f, 2.91f, .47f, .13f, navy);
-                station.sign = Sign(hub, "room" + i, new Vector3(x, 2.51f, 6.11f), .021f, true, i);
+                Box(hub, "Room directory panel", x, 2.51f, 6.19f, 2.58f, .47f, .13f, navy);
+                station.sign = Sign(hub, "room" + i, new Vector3(x, 2.51f, 6.11f), .019f, true, i);
                 game.doors[i] = station;
                 Box(hub, "Colour wayfinding tile", x, .008f, 4.45f, 1.32f, .016f, 2.96f, i % 2 == 0 ? teal : metal);
             }
@@ -137,8 +142,8 @@ namespace FirstResponse
 
         static void SetRoom(Transform room, int index, TrainingGame game)
         {
-            var floor = Mat("Surface " + index, new[] { 0x9fa6a0, 0x727884, 0x8d6350, 0xaa8b74, 0x3f525d }[index]);
-            var accent = Mat("Feature wall " + index, new[] { 0x306365, 0x4c5660, 0x644f41, 0x516867, 0x294b66 }[index]);
+            var floor = Mat("Surface " + index, new[] { 0x9fa6a0, 0x727884, 0x8d6350, 0xaa8b74, 0x3f525d, 0x9aa0a2, 0x9c968c }[index]);
+            var accent = Mat("Feature wall " + index, new[] { 0x306365, 0x4c5660, 0x644f41, 0x516867, 0x294b66, 0x4f6a78, 0x5d6b58 }[index]);
             Shell(room, 12.2f, 11.4f, floor, accent, index is 2 or 3 ? new Color(1, .88f, .70f) : new Color(.87f, .97f, 1));
             game.roomSpawns[index] = Node(room, "Scenario arrival", Spot(0, .035f, -4.2f));
             game.ambience[index + 1] = Ambience(room);
@@ -149,14 +154,19 @@ namespace FirstResponse
             Box(exit.transform, "Exit kiosk", 0, -.25f, .08f, .77f, 1.20f, .09f, navy, true);
             Sign(exit.transform, "hub", Spot(0, .24f, -.07f), .025f);
             CoffeeLine(room, index);
-            game.casualties[index] = MakeCasualty(room, index, index < 3 ? ChairCasualty : FloorCasualty + (index == 3 ? Vector3.back * .74f : Vector3.zero));
+            game.casualties[index] = MakeCasualty(room, index, Standing(index) ? ChairCasualty : FloorCasualty + (index == 3 ? Vector3.back * .74f : Vector3.zero));
             RoomFinishes(room, index);
             if (index == 0) Kitchen(room, game);
             if (index == 1) Workshop(room, game.casualties[1]);
             if (index == 2) Restaurant(room, game);
             if (index == 3) Living(room, game.casualties[3]);
             if (index == 4) Gym(room, game);
+            if (index == 5) Laundry(room, game);
+            if (index == 6) BreakRoom(room, game);
         }
+
+        // Casualties who start on their feet (the others are found on the floor).
+        static bool Standing(int index) => index < 3 || index == 6;
 
         static void CoffeeLine(Transform room, int index)
         {

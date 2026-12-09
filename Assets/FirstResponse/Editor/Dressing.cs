@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace FirstResponse
 {
-    // Finishes and CC0 Poly Haven furniture for the hub and the five rooms. Each room is dressed as
+    // Finishes and CC0 Poly Haven furniture for the hub and the seven rooms. Each room is dressed as
     // the real place would be: a clinic training centre, a domestic kitchen, a workshop, a family
     // restaurant, a living room and a gym. Everything here is visual: models carry no colliders unless
     // they are wall-flush furniture clear of every station, and gameplay boxes keep their colliders and logic.
@@ -22,7 +22,7 @@ namespace FirstResponse
             EditorUtility.SetDirty(metal);
 
             var hub = root.Find("Training centre");
-            var rooms = Enumerable.Range(1, 5).Select(i => root.Find("Simulation " + i)).ToArray();
+            var rooms = Enumerable.Range(1, TrainingProgress.RoomCount).Select(i => root.Find("Simulation " + i)).ToArray();
             foreach (var area in rooms.Prepend(hub))
             {
                 Remap(area, warmWood, wood);
@@ -47,6 +47,12 @@ namespace FirstResponse
 
             DressGym(rooms[4]);
             Relight(rooms[4], false, Cool, new Vector3(.2f, 2.7f, .2f));
+
+            DressLaundry(rooms[5]);
+            Relight(rooms[5], false, Neutral, new Vector3(.2f, 2.7f, 0));
+
+            DressBreakRoom(rooms[6]);
+            Relight(rooms[6], false, Neutral, new Vector3(.3f, 2.7f, -.2f));
 
             foreach (var room in rooms) ResponsePoint(room);
             ApplyWorldUvs(root);
@@ -191,8 +197,8 @@ namespace FirstResponse
             Prop(hub, "wheelchair_01", new Vector3(-8.7f, 0, -4.9f), 35);
 
             // Corners, safety equipment and the clock.
-            Prop(hub, "potted_plant_01", new Vector3(-9.25f, 0, 6.25f), 0);
-            Prop(hub, "potted_plant_01", new Vector3(9.25f, 0, 6.25f), 90);
+            Prop(hub, "potted_plant_01", new Vector3(-9.45f, 0, 5.35f), 0);
+            Prop(hub, "potted_plant_01", new Vector3(9.45f, 0, 5.35f), 90);
             Prop(hub, "potted_plant_02", new Vector3(-9.1f, 0, -6.1f), 40, 1.0f);
             Prop(hub, "korean_fire_extinguisher_01", new Vector3(9.78f, 0, -1.9f), 90);
             Prop(hub, "fire_alarm", new Vector3(9.97f, 1.45f, -1.9f), 90);
