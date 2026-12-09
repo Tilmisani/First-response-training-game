@@ -5,7 +5,7 @@ namespace FirstResponse
 {
     public static class SoundBank
     {
-        static readonly AudioClip[] Clips = new AudioClip[7];
+        static readonly AudioClip[] Clips = new AudioClip[9];
 
         static readonly AudioClip[] Airway = new AudioClip[2];
 
@@ -22,6 +22,7 @@ namespace FirstResponse
             if (index == 0 || index == 3 || index == 5)
                 return Clips[index] = Resources.Load<AudioClip>(index == 0 ? "DoorHinge" : index == 3 ? "TapWater" : "Cough");
             const int sampleRate = 22050;
+            if (index >= 7) return Clips[index] = Tone(index == 7, sampleRate);
             float duration = index == 3 || index == 6 ? 2f : index == 0 ? .46f : .19f;
             var samples = new float[(int)(sampleRate * duration)];
             var noise = new System.Random(991 + index);
@@ -39,6 +40,24 @@ namespace FirstResponse
             var clip = AudioClip.Create("Training cue " + index, samples.Length, 1, sampleRate, false);
             clip.SetData(samples, 0);
             return Clips[index] = clip;
+        }
+
+        // 7: rising two-note confirmation when an objective completes. 8: soft low caution.
+        static AudioClip Tone(bool success, int sampleRate)
+        {
+            float duration = success ? .34f : .22f;
+            var samples = new float[(int)(sampleRate * duration)];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float time = i / (float)sampleRate;
+                float hz = success ? (time < .13f ? 660 : 880) : 196;
+                float local = success && time >= .13f ? time - .13f : time;
+                double envelope = Math.Min(local * 400, 1) * Math.Exp(-local * (success ? 11 : 16));
+                samples[i] = (float)(envelope * (Math.Sin(Math.PI * 2 * hz * time) + .25 * Math.Sin(Math.PI * 4 * hz * time)) * .22);
+            }
+            var clip = AudioClip.Create(success ? "Objective confirmation" : "Caution cue", samples.Length, 1, sampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
         }
     }
 }

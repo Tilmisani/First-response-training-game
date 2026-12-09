@@ -32,6 +32,7 @@ namespace FirstResponse
         bool cooling;
         float compressionTime = -10;
         Vector3 handsRest;
+        float nextGasp;
 
         void Awake()
         {
@@ -52,6 +53,7 @@ namespace FirstResponse
             SetChestExposed(false);
             cooling = false;
             CoolingContact = false;
+            nextGasp = Time.time + 2.5f;
             pose = (CasualtyPose)(-1);
             Sync(attempt, null);
             animator.Play(attempt.Pose.ToString(), 0, 0);
@@ -89,6 +91,12 @@ namespace FirstResponse
                 transform.localPosition = position;
             }
             animator.SetFloat("Distress", attempt.Condition.Stage);
+            // Occasional audible agonal gasps keep the arrest cue present until compressions begin.
+            if (room == 4 && activeCase && !attempt.Has("cpr") && Time.time >= nextGasp && !airwaySound.isPlaying)
+            {
+                sound.PlayOneShot(SoundBank.Breathing(false), .5f);
+                nextGasp = Time.time + Random.Range(6.5f, 8.5f);
+            }
             if (next == pose) return;
             pose = next;
             animator.SetInteger("Pose", (int)pose);

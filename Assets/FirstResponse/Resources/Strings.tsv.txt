@@ -274,3 +274,16 @@ creatorName	MOSTAFA AL-TILMISANI	MOSTAFA AL-TILMISANI
 cabinetCredits	Characters · MakeHuman   |   Font · Noto	الشخصيات · MakeHuman   |   الخط · Noto
 tapOff	Water turned off.	تم إغلاق الصنبور.
 need.dressing	Pick up the workshop dressing to apply pressure.	التقط ضمادة الورشة لتضغط على الجرح.
+hubTutorial	Welcome to the training centre. Move with WASD and look with the mouse. Follow the teal marker to the Kitchen entrance, press E to open it, then walk through. Each room ends at its handover tablet.	مرحبًا بك في مركز التدريب. تحرّك بمفاتيح WASD وانظر بالفأرة. اتبع العلامة الفيروزية إلى مدخل المطبخ، واضغط E لفتحه ثم ادخل. تنتهي كل غرفة عند جهاز تسليم المصاب.
+hintNext	Next	التالي
+objectiveDone	Objective complete	اكتمل الهدف
+firstStep	First step:	الخطوة الأولى:
+rating.excellent	Excellent response	استجابة ممتازة
+rating.good	Good response · review the notes below	استجابة جيدة · راجع الملاحظات أدناه
+rating.review	Review the notes and try the case again	راجع الملاحظات وأعد محاولة الحالة
+newBest	New best score	أفضل نتيجة جديدة
+firstRecord	First completed attempt recorded	سُجّلت أول محاولة مكتملة
+bestSoFar	Best score	أفضل نتيجة
+objectivesDone	Objectives	الأهداف
+corrections	Corrections	التصحيحات
+nextRoom	Next room	الغرفة التالية

@@ -70,6 +70,8 @@ namespace FirstResponse
             Check(TrainingProgress.Load().language == "ar" && Mathf.Approximately(TrainingProgress.Load().volume, .67f), "settings round trip");
             yield return Snapshot("03-menu-ar.png");
             game.ReturnHub();
+            Check(game.Hint == game.doors[0] && game.Feedback == "hubTutorial", "hub tutorial and next-room hint");
+            yield return ArrivalCapture("hub");
             var cupboard = game.GetComponentsInChildren<Station>().Single(item => item.kind == StationKind.Cabinet);
             MoveTo(cupboard.transform.position - cupboard.transform.forward * 1.6f, cupboard.transform.position + Vector3.up);
             Check(game.player.FindStation() == cupboard, "cabinet reachable from aisle");
@@ -100,6 +102,7 @@ namespace FirstResponse
                 yield return new WaitForFixedUpdate();
             }
             Check(game.Room == 0, "player entered door trigger");
+            CheckHint("stove");
             Check(game.ActiveCasualty.model, "rigged adult mesh");
             Check(game.GetComponent<TrainingInterface>().document.rootVisualElement != null, "UI Toolkit root initialized");
             Vector3 start = game.player.transform.position;
@@ -107,6 +110,7 @@ namespace FirstResponse
             Check(game.player.transform.position.z < start.z - .7f && game.player.transform.position.z > game.roomSpawns[0].position.z - 1.5f, "player movement and back-wall collision");
             yield return Snapshot("04-kitchen-ar.png");
             At("stove");
+            CheckHint("spillBarrier");
             At("spillBarrier");
             Check(game.Attempt.Has("spillBarrier"), "spill barrier moved to the dry edge");
             At("inspect");
@@ -145,6 +149,7 @@ namespace FirstResponse
             game.TickHold(cool, true, 8.2f);
             Check(game.Attempt.Has("cool") && !game.faucet.water.isPlaying, "cooling ends at the physical timer");
             At("jewelry");
+            CheckHint("coverpack");
             var covering = At("coverpack");
             Check(covering.pickup.isKinematic && !covering.pickup.detectCollisions, "rigidbody equipment pickup");
             yield return new WaitForFixedUpdate();
@@ -157,6 +162,8 @@ namespace FirstResponse
             bool arabicRun = Array.IndexOf(Environment.GetCommandLineArgs(), "-fr-arabic-playthrough") >= 0;
             game.Language(arabicRun);
             game.Enter(1);
+            CheckHint("machineStop");
+            yield return ArrivalCapture("room1");
             Check(game.ActiveCasualty.bleeding, "workshop wound VFX configured");
             yield return new WaitForSeconds(.35f);
             Check(game.ActiveCasualty.bleeding.isPlaying, "workshop blood droplets active");
@@ -180,6 +187,8 @@ namespace FirstResponse
             yield return ResultsCapture(1);
 
             game.Enter(2);
+            CheckHint("clearChair");
+            yield return ArrivalCapture("room2");
             At("call");
             At("blow");
             Check(game.Attempt.Blows == 0 && game.Feedback == "need.chair", "chair blocks unsafe back blows while calling remains available");
@@ -199,6 +208,8 @@ namespace FirstResponse
             yield return ResultsCapture(2);
 
             game.Enter(3);
+            CheckHint("clearTable");
+            yield return ArrivalCapture("room3");
             At("call"); At("response");
             At("breathing");
             Check(game.Mode == ScreenMode.Breathing && game.CloseView, "breathing inspection opens a face-and-chest view");
@@ -218,6 +229,8 @@ namespace FirstResponse
             yield return ResultsCapture(3);
 
             game.Enter(4);
+            CheckHint("clearWeights");
+            yield return ArrivalCapture("room4");
             At("response");
             At("breathing"); game.FinishBreathing(); game.Back();
             At("call");
@@ -286,6 +299,19 @@ namespace FirstResponse
             Check(game.Attempt.Progress == 0 && game.Data.best[0] == 88 && game.Data.finished[0], "room replay preserves record");
             game.ResetProgress();
             Check(!TrainingProgress.Load().finished[0] && game.Data.Unlocked(0) && !game.Data.Unlocked(1), "confirmed reset state persists");
+        }
+
+        void CheckHint(string key) =>
+            Check(game.Hint && game.Hint.key == key, "next-action hint " + key + " (got " + (game.Hint ? game.Hint.key : "none") + ")");
+
+        IEnumerator ArrivalCapture(string name)
+        {
+            bool arabic = game.Text.Arabic;
+            game.Language(false);
+            yield return Snapshot("arrival-" + name + "-en.png");
+            game.Language(true);
+            yield return Snapshot("arrival-" + name + "-ar.png");
+            game.Language(arabic);
         }
 
         void AedPoint(string key)

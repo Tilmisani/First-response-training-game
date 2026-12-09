@@ -16,6 +16,7 @@ namespace FirstResponse
         static readonly Color Teal = new(.28f, .90f, .79f);
         static readonly Color Quiet = new(.68f, .79f, .84f);
         static readonly Color White = new(.94f, .98f, .99f);
+        static readonly Color Amber = new(.95f, .66f, .30f);
         TrainingGame game;
         public UIDocument document;
         VisualElement canvas;
@@ -410,8 +411,15 @@ namespace FirstResponse
             if (game.Attempt != null && !game.Data.Complete)
             {
                 Frame("results");
-                Text(new Rect(326, 209, 628, 65), T("score") + "   " + game.Attempt.Score + "%", 33, Teal);
-                ReadingPanel(new Rect(326, 282, 628, 275), Debrief() + "\n\n" + T("book" + game.Room), 19, White);
+                var attempt = game.Attempt;
+                Text(Mirror(new Rect(326, 196, 190, 74)), attempt.Score + "%", 54, Teal);
+                Text(Mirror(new Rect(526, 200, 428, 34)), T(Rating(attempt.Score)), 22, White, true);
+                string best = game.PreviousBest < 0 ? T("firstRecord") : attempt.Score > game.PreviousBest ? T("newBest") :
+                    T("bestSoFar") + " " + game.Data.best[game.Room] + "%";
+                Text(Mirror(new Rect(526, 236, 428, 30)), best, 17, attempt.Score > game.PreviousBest ? Amber : Quiet);
+                Text(new Rect(326, 277, 628, 30), T("objectivesDone") + " " + attempt.Progress + "/" + attempt.Total +
+                    "   •   " + T("corrections") + " " + attempt.Mistakes + "   •   " + T("elapsed") + " " + Clock(attempt.Condition.Elapsed), 16, Quiet);
+                ReadingPanel(new Rect(326, 314, 628, 262), Debrief() + "\n\n" + T("book" + game.Room), 18, White);
             }
             else
             {
@@ -425,18 +433,53 @@ namespace FirstResponse
                 Text(new Rect(326, 414, 628, 48), T("overall") + "  " + Mathf.RoundToInt((float)game.Data.best.Average()) + "%", 25, Teal);
                 ReadingPanel(new Rect(326, 465, 628, 112), game.InRoom ? Debrief() : T("takeaway"), 18, Quiet);
             }
-            buttonSize = 18;
-            if (Button(Mirror(new Rect(326, 588, 195, 44)), "hub")) game.ReturnHub();
-            if (game.InRoom && Button(Mirror(new Rect(536, 588, 195, 44)), "replay")) game.Enter(game.Room);
-            if (Button(Mirror(new Rect(746, 588, 208, 44)), "handbook")) game.OpenHandbook();
+            bool next = game.InRoom && game.Room < 4 && game.Data.Unlocked(game.Room + 1);
+            buttonSize = next ? 16 : 18;
+            float width = next ? 148 : 201, step = width + 12;
+            if (Button(Mirror(new Rect(326, 588, width, 44)), "hub")) game.ReturnHub();
+            if (game.InRoom && Button(Mirror(new Rect(326 + step, 588, width, 44)), "replay")) game.Enter(game.Room);
+            if (Button(Mirror(new Rect(326 + step * 2, 588, width, 44)), "handbook")) game.OpenHandbook();
+            if (next && Button(Mirror(new Rect(326 + step * 3, 588, width, 44)), "nextRoom")) game.Enter(game.Room + 1);
             buttonSize = 20;
         }
+
+        static string Rating(int score) => score >= 90 ? "rating.excellent" : score >= 70 ? "rating.good" : "rating.review";
 
         string Debrief()
         {
             var attempt = game.Attempt;
             return
                 T("elapsed") + " " + Clock(attempt.Condition.Elapsed) + "\n" + T(attempt.Condition.Delayed ? "debriefDelay" : "ok.handover");
+        }
+
+        // Corner brackets around the next useful object, or an edge marker pointing toward it.
+        void HintMarker(Station hint)
+        {
+            var contact = hint.GetComponent<Collider>();
+            Vector3 world = contact ? contact.bounds.center : hint.PromptPoint;
+            Vector3 view = game.player.eyes.WorldToViewportPoint(world);
+            bool visible = view.z > 0 && view.x > .03f && view.x < .97f && view.y > .05f && view.y < .95f;
+            float pulse = Mathf.Sin(Time.unscaledTime * 4) * 3;
+            if (visible)
+            {
+                float cx = view.x * W, cy = (1 - view.y) * H, r = 21 + pulse;
+                foreach (int sx in new[] { -1, 1 })
+                    foreach (int sy in new[] { -1, 1 })
+                    {
+                        Bar(new Rect(cx + sx * r - (sx > 0 ? 10 : 0), cy + sy * r - (sy > 0 ? 2 : 0), 10, 2), Teal);
+                        Bar(new Rect(cx + sx * r - (sx > 0 ? 2 : 0), cy + sy * r - (sy > 0 ? 10 : 0), 2, 10), Teal);
+                    }
+                Text(new Rect(cx - 70, cy + r + 4, 140, 24), T("hintNext"), 13, Teal, false, true);
+                return;
+            }
+            Vector2 direction = new(view.x - .5f, view.y - .5f);
+            if (view.z < 0) direction = -direction;
+            if (direction.sqrMagnitude < .0001f) direction = Vector2.down;
+            direction /= Mathf.Max(Mathf.Abs(direction.x) / .44f, Mathf.Abs(direction.y) / .22f);
+            float ex = (.5f + direction.x) * W, ey = (.5f - direction.y) * H;
+            Bar(new Rect(ex - 9, ey - 9, 18, 18), Teal);
+            Bar(new Rect(ex - 5, ey - 5, 10, 10), Navy);
+            Text(new Rect(Mathf.Clamp(ex - 70, 10, W - 150), ey + 12 + pulse, 140, 24), T("hintNext"), 13, Teal, false, true);
         }
 
         static string Clock(float seconds) => TimeSpan.FromSeconds(seconds).ToString(@"mm\:ss");
@@ -468,6 +511,8 @@ namespace FirstResponse
             Bar(new Rect(635, 359, 11, 2), White);
             Bar(new Rect(639, 355, 2, 10), White);
             var target = game.InteractionTarget;
+            var hint = game.CloseView ? null : game.Hint;
+            if (hint && hint != target) HintMarker(hint);
             if (target)
             {
                 string key = target.kind == StationKind.Aed ? "aed." + game.Attempt.Aed : target.key;
@@ -476,6 +521,7 @@ namespace FirstResponse
                 float x = Mathf.Clamp(point.x * W + 30, 35, 935);
                 float y = Mathf.Clamp((1 - point.y) * H - 63, 238, 392);
                 Bar(new Rect(x, y, 302, 73), Navy);
+                if (target == hint) Bar(new Rect(Ar ? x + 298 : x, y, 4, 73), Teal);
                 Text(new Rect(x + 10, y + 3, 282, 41), T(key), 16, Teal, true);
                 Text(new Rect(x + 10, y + 44, 282, 25), T(verb), 14, White);
                 if (game.HoldFraction > 0)
@@ -487,9 +533,30 @@ namespace FirstResponse
             if (!string.IsNullOrEmpty(game.Subtitle))
                 Text(new Rect(160, 516, 960, 45), T(game.Subtitle), 19, White, true, true);
             Bar(new Rect(23, 563, 1234, 132), Navy);
+            int tone = TrainingGame.FeedbackTone(game.Feedback);
+            if (tone != 0)
+            {
+                // A short flash marks new feedback; the thin accent stays to show whether it confirms or corrects.
+                float flash = 1 - Mathf.Clamp01((Time.unscaledTime - game.FeedbackChangedAt) / .7f);
+                Color accent = tone > 0 ? Teal : Amber;
+                Bar(new Rect(23, 563, 1234, 3 + 5 * flash), accent);
+            }
             Text(new Rect(42, 572, 1196, 74), T(game.Feedback), 19, White, true);
             string footer = game.Room >= 1 ? T("phoneKey") + "   •   " + T("controls") : T("controls");
             Text(new Rect(42, 650, 1196, 40), footer, 15, Quiet, true);
+            if (game.InRoom && Time.unscaledTime - game.ObjectiveDoneAt < 2.2f)
+            {
+                Bar(new Rect(470, 196, 340, 44), Navy);
+                Bar(new Rect(470, 236, 340 * Mathf.Clamp01((Time.unscaledTime - game.ObjectiveDoneAt) / 2.2f), 4), Teal);
+                Text(new Rect(480, 200, 320, 34), T("objectiveDone") + "  " + game.Attempt.Progress + "/" + game.Attempt.Total, 18, Teal, false, true);
+            }
+            if (game.InRoom && game.Attempt.Progress == 0 && Time.unscaledTime - game.RoomEnteredAt < 4.5f)
+            {
+                Bar(new Rect(340, 214, 600, 128), new Color(.047f, .09f, .14f, .92f));
+                Bar(new Rect(340, 214, 600, 4), Teal);
+                Text(new Rect(362, 228, 556, 44), T("room" + game.Room), 28, White, false, true);
+                Text(new Rect(362, 276, 556, 56), T("firstStep") + " " + T(Objective), 18, Teal, true, true);
+            }
             if (game.Room == 2 && game.Attempt.Blows > 0)
                 Text(Mirror(new Rect(39, 170, 428, 40)), string.Format(T("chokingCount"), game.Attempt.Blows, game.Attempt.Thrusts),
                     17, Teal);

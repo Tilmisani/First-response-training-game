@@ -59,6 +59,19 @@ namespace FirstResponse
         float nextBeat;
         ScreenMode settingsBack = ScreenMode.Menu;
         ScreenMode handbookBack = ScreenMode.Menu;
+        Station[] roomStations = Array.Empty<Station>();
+        Station report;
+        AudioSource uiCue;
+        float[] ambienceBase;
+        float ambienceGain;
+        string trackedFeedback;
+        int trackedProgress;
+
+        // Presentation timing read by TrainingInterface.
+        public float FeedbackChangedAt { get; private set; } = -10;
+        public float ObjectiveDoneAt { get; private set; } = -10;
+        public float RoomEnteredAt { get; private set; } = -10;
+        public int PreviousBest { get; private set; }
 
         void Start()
         {
@@ -67,6 +80,12 @@ namespace FirstResponse
             LocalFont = Resources.Load<Font>("NotoSansArabic");
             player.Game = this;
             AudioListener.volume = Data.volume;
+            report = GetComponentsInChildren<Station>(true).FirstOrDefault(item => item.kind == StationKind.Report);
+            ambienceBase = ambience.Select(source => source.volume).ToArray();
+            uiCue = gameObject.AddComponent<AudioSource>();
+            uiCue.playOnAwake = false;
+            uiCue.spatialBlend = 0;
+            uiCue.volume = .42f;
             ReturnHub();
             SetMode(Data.language == "" ? ScreenMode.Language : ScreenMode.Menu);
             string output = StandaloneVerification.OutputDirectory;
@@ -171,7 +190,8 @@ namespace FirstResponse
             player.Warp(hub);
             Attempt = null;
             Subtitle = null;
-            Feedback = "hubInfo";
+            roomStations = Array.Empty<Station>();
+            Feedback = Data.finished.Any(done => done) ? "hubInfo" : "hubTutorial";
             faucet.SetWater(false);
             foreach (var door in doors) door.ResetDoor();
             StartAmbience(0);
@@ -217,6 +237,9 @@ namespace FirstResponse
             faucet.SetWater(false);
             if (room == 0) stoveLight.enabled = true;
             StartAmbience(room + 1);
+            roomStations = roomSpawns[room].parent.GetComponentsInChildren<Station>(true);
+            RoomEnteredAt = Time.unscaledTime;
+            trackedProgress = 0;
             Feedback = "intro" + room;
             Subtitle = null;
             HoldFraction = 0;
@@ -228,7 +251,76 @@ namespace FirstResponse
             foreach (var audioSource in ambience) audioSource.Stop();
             var source = ambience[index];
             source.clip = index == 0 ? Resources.Load<AudioClip>("HubMusic") : SoundBank.Get(6);
+            ambienceGain = 0;
+            source.volume = 0;
             source.Play();
+        }
+
+        void LateUpdate()
+        {
+            if (Text == null) return;
+            // Ambience fades in after each transition and ducks while the player listens for breathing.
+            ambienceGain = Mathf.MoveTowards(ambienceGain, Mode == ScreenMode.Breathing ? .2f : 1, Time.unscaledDeltaTime * .8f);
+            for (int i = 0; i < ambience.Length; i++)
+                if (ambience[i].isPlaying) ambience[i].volume = ambienceBase[i] * ambienceGain;
+            if (Feedback != trackedFeedback)
+            {
+                trackedFeedback = Feedback;
+                FeedbackChangedAt = Time.unscaledTime;
+                if (FeedbackTone(Feedback) < 0) uiCue.PlayOneShot(SoundBank.Get(8));
+            }
+            int progress = InRoom ? Attempt.Progress : 0;
+            if (InRoom && progress > trackedProgress)
+            {
+                ObjectiveDoneAt = Time.unscaledTime;
+                uiCue.PlayOneShot(SoundBank.Get(7));
+            }
+            trackedProgress = progress;
+        }
+
+        // 1 confirms an action, -1 asks for a correction or a missing step, 0 is neutral guidance.
+        public static int FeedbackTone(string key) =>
+            key == null ? 0 : key.StartsWith("ok.", StringComparison.Ordinal) ? 1 :
+            key.StartsWith("wrong.", StringComparison.Ordinal) || key.StartsWith("need.", StringComparison.Ordinal) ||
+            key is "padRetry" or "placement.retry" or "locked" ? -1 : 0;
+
+        // The next physical object that advances the case, derived from the first open objective
+        // and the same interlocks that gate the action. Null when no single object applies.
+        public Station Hint
+        {
+            get
+            {
+                if (!InRoom)
+                {
+                    int next = Array.FindIndex(Data.finished, done => !done);
+                    return next < 0 ? report : doors[next];
+                }
+                string key = Attempt.Objective switch
+                {
+                    "oil" => "inspect", "arrest" or "resume" => "cpr", "normal" => "recovery", "shock" => "aed",
+                    "clear" => Attempt.Blows < 5 ? "blow" : "thrust", var open => open
+                };
+                if (key == "scene")
+                    return roomStations.FirstOrDefault(item => item.kind == StationKind.Hazard && Available(item));
+                for (int i = 0; i < 4; i++)
+                {
+                    string blocked = Attempt.Block(key);
+                    if (blocked == null || !blocked.StartsWith("need.", StringComparison.Ordinal)) break;
+                    string prerequisite = blocked.Substring(5) switch
+                    {
+                        "chair" => "clearChair", "table" => "clearTable", "weights" => "clearWeights", var other => other
+                    };
+                    if (prerequisite == key) break;
+                    key = prerequisite;
+                }
+                return roomStations.FirstOrDefault(item => item.key == key && Available(item));
+            }
+        }
+
+        static bool Available(Station station)
+        {
+            var contact = station.GetComponent<Collider>();
+            return station.isActiveAndEnabled && (!contact || contact.enabled);
         }
 
         void Update()
@@ -434,6 +526,7 @@ namespace FirstResponse
                 if (key != Lesson.CorrectDiagnosis)
                 {
                     DiagnosisFeedback = Attempt.Wrong(key);
+                    uiCue.PlayOneShot(SoundBank.Get(8));
                     return;
                 }
                 Act(Lesson.DiagnosisAction, Choice);
@@ -595,6 +688,7 @@ namespace FirstResponse
                 aedTrainer.transform.SetPositionAndRotation(aedBesideCasualty.position, aedBesideCasualty.rotation);
             if (Attempt.Aed == AedPhase.Analyzing && phase != AedPhase.Analyzing) analysisRemaining = 3f;
             if (key != "handover") return;
+            PreviousBest = Data.finished[Room] ? Data.best[Room] : -1;
             Data.Record(Room, Attempt);
             RefreshSigns();
             SetMode(ScreenMode.Results);
