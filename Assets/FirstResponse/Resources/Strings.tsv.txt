@@ -287,3 +287,4 @@ bestSoFar	Best score	أفضل نتيجة
 objectivesDone	Objectives	الأهداف
 corrections	Corrections	التصحيحات
 nextRoom	Next room	الغرفة التالية
+handbookShort	Handbook	الدليل

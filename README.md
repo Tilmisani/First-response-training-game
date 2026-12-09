@@ -5,7 +5,7 @@ University of Jeddah · CCAI431 Mixed Reality · Windows x86-64
 
 ## Play
 
-Extract the entire Windows archive to a folder. Run `FirstResponse.exe` with its sibling data and runtime files in place. Choose English or Arabic at first launch, then enter the training hub. Only the kitchen is initially available. In the hub, interact with a doorway and walk through it. Each room ends at the handover tablet and unlocks the next room. Use Level Selection for replay or Continue Training for the first unfinished scenario. The final report shows the best score for each room.
+Extract the entire Windows archive to a folder. Run `FirstResponse.exe` with its sibling data and runtime files in place. Choose English or Arabic at first launch, then enter the training hub. Only the kitchen is initially available. In the hub, interact with a doorway and walk through it. Each room ends at the handover tablet and unlocks the next room. Use Level Selection for replay or Continue Training for the first unfinished scenario. A first-visit hub tutorial explains movement and doors. A small teal **Next** marker frames the object that advances the current objective, or points to it from the screen edge. Each room opens with a short title card naming the first step. Completed objectives show a brief confirmation with a tone, and corrections use an amber accent with a soft caution tone. The handover report shows the score, a rating, objectives completed, corrections, best-score status, and a **Next room** button. The final report shows the best score for each room.
 
 The application runs offline on the Windows x86-64 versions supported by Unity 6000.6. Arabic shaping is bundled through Unity UI Toolkit and Noto Sans Arabic.
 

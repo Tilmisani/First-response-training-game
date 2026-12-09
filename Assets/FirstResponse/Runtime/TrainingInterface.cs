@@ -418,7 +418,7 @@ namespace FirstResponse
                     T("bestSoFar") + " " + game.Data.best[game.Room] + "%";
                 Text(Mirror(new Rect(526, 236, 428, 30)), best, 17, attempt.Score > game.PreviousBest ? Amber : Quiet);
                 Text(new Rect(326, 277, 628, 30), T("objectivesDone") + " " + attempt.Progress + "/" + attempt.Total +
-                    "   •   " + T("corrections") + " " + attempt.Mistakes + "   •   " + T("elapsed") + " " + Clock(attempt.Condition.Elapsed), 16, Quiet);
+                    "   •   " + T("corrections") + " " + attempt.Mistakes, 16, Quiet);
                 ReadingPanel(new Rect(326, 314, 628, 262), Debrief() + "\n\n" + T("book" + game.Room), 18, White);
             }
             else
@@ -438,7 +438,7 @@ namespace FirstResponse
             float width = next ? 148 : 201, step = width + 12;
             if (Button(Mirror(new Rect(326, 588, width, 44)), "hub")) game.ReturnHub();
             if (game.InRoom && Button(Mirror(new Rect(326 + step, 588, width, 44)), "replay")) game.Enter(game.Room);
-            if (Button(Mirror(new Rect(326 + step * 2, 588, width, 44)), "handbook")) game.OpenHandbook();
+            if (Button(Mirror(new Rect(326 + step * 2, 588, width, 44)), next ? "handbookShort" : "handbook")) game.OpenHandbook();
             if (next && Button(Mirror(new Rect(326 + step * 3, 588, width, 44)), "nextRoom")) game.Enter(game.Room + 1);
             buttonSize = 20;
         }
@@ -475,7 +475,7 @@ namespace FirstResponse
             Vector2 direction = new(view.x - .5f, view.y - .5f);
             if (view.z < 0) direction = -direction;
             if (direction.sqrMagnitude < .0001f) direction = Vector2.down;
-            direction /= Mathf.Max(Mathf.Abs(direction.x) / .44f, Mathf.Abs(direction.y) / .22f);
+            direction /= Mathf.Max(Mathf.Abs(direction.x) / .44f, Mathf.Abs(direction.y) / .18f);
             float ex = (.5f + direction.x) * W, ey = (.5f - direction.y) * H;
             Bar(new Rect(ex - 9, ey - 9, 18, 18), Teal);
             Bar(new Rect(ex - 5, ey - 5, 10, 10), Navy);
@@ -544,13 +544,13 @@ namespace FirstResponse
             Text(new Rect(42, 572, 1196, 74), T(game.Feedback), 19, White, true);
             string footer = game.Room >= 1 ? T("phoneKey") + "   •   " + T("controls") : T("controls");
             Text(new Rect(42, 650, 1196, 40), footer, 15, Quiet, true);
-            if (game.InRoom && Time.unscaledTime - game.ObjectiveDoneAt < 2.2f)
+            if (game.InRoom && game.Attempt.Progress > 0 && Time.unscaledTime - game.ObjectiveDoneAt < 2.2f)
             {
                 Bar(new Rect(470, 196, 340, 44), Navy);
                 Bar(new Rect(470, 236, 340 * Mathf.Clamp01((Time.unscaledTime - game.ObjectiveDoneAt) / 2.2f), 4), Teal);
                 Text(new Rect(480, 200, 320, 34), T("objectiveDone") + "  " + game.Attempt.Progress + "/" + game.Attempt.Total, 18, Teal, false, true);
             }
-            if (game.InRoom && game.Attempt.Progress == 0 && Time.unscaledTime - game.RoomEnteredAt < 4.5f)
+            if (game.InRoom && game.Attempt.Progress == 0 && !game.CloseView && !target && Time.unscaledTime - game.RoomEnteredAt < 4.5f)
             {
                 Bar(new Rect(340, 214, 600, 128), new Color(.047f, .09f, .14f, .92f));
                 Bar(new Rect(340, 214, 600, 4), Teal);

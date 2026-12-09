@@ -6,4 +6,4 @@
 
 **Game creator:** MOSTAFA AL-TILMISANI.
 
-The continuous faucet, folding slip-warning pictogram, handsaw and credits wardrobe were modeled for this game. The original instrumental hub music and synthesized breathing, gasp, cough, tap and hinge recordings were created for this release and are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+The continuous faucet, folding slip-warning pictogram, handsaw and credits wardrobe were modeled for this game. The original instrumental hub music and synthesized breathing, gasp, cough, tap and hinge recordings were created for this release and are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The objective-confirmation and caution tones are synthesized at runtime in `SoundBank.cs` and fall under the same CC0 dedication. No third-party assets were added in the December 2026 revision.

@@ -239,6 +239,7 @@ namespace FirstResponse
             StartAmbience(room + 1);
             roomStations = roomSpawns[room].parent.GetComponentsInChildren<Station>(true);
             RoomEnteredAt = Time.unscaledTime;
+            ObjectiveDoneAt = -10;
             trackedProgress = 0;
             Feedback = "intro" + room;
             Subtitle = null;
