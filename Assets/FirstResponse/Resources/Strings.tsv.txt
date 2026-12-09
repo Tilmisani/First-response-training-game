@@ -63,7 +63,7 @@ flame	Flame thermal burn	حرق حراري باللهب
 chemical	Chemical burn	حرق كيميائي
 electrical	Electrical injury	إصابة كهربائية
 faucet	Turn on the cool tap	افتح صنبور الماء البارد
-jewelry	Remove loose wrist jewelry	أزل السوار غير الملتصق
+jewelry	Remove the bracelet and ring	أزل السوار والخاتم
 cool	Cool the forearm under running water	برّد الساعد تحت ماء جارٍ
 cover	Apply a loose non-adherent cover	ضع غطاءً غير لاصق دون شد
 coverpack	Non-adherent covering	غطاء غير لاصق

@@ -148,7 +148,15 @@ namespace FirstResponse
             yield return Snapshot("05-cooling-ar.png");
             game.TickHold(cool, true, 8.2f);
             Check(game.Attempt.Has("cool") && !game.faucet.water.isPlaying, "cooling ends at the physical timer");
+            Check(actor.jewelry != null && actor.jewelry.Length == 2 && Array.TrueForAll(actor.jewelry, item => item.activeInHierarchy) &&
+                !actor.removedJewelry.activeSelf, "bracelet and ring visible on the casualty before removal");
+            yield return CloseCapture(actor.wrist.position, new Vector3(.32f, .22f, -.32f), "05b-jewelry-worn-a.png");
+            yield return CloseCapture(actor.wrist.position, new Vector3(-.32f, .22f, .32f), "05b-jewelry-worn-b.png");
             At("jewelry");
+            yield return null;
+            Check(Array.TrueForAll(actor.jewelry, item => !item.activeSelf) && actor.removedJewelry.activeInHierarchy,
+                "removed jewelry leaves the wrist and appears in the dish");
+            yield return CloseCapture(actor.removedJewelry.transform.position, new Vector3(.22f, .30f, -.22f), "05c-jewelry-dish.png");
             CheckHint("coverpack");
             var covering = At("coverpack");
             Check(covering.pickup.isKinematic && !covering.pickup.detectCollisions, "rigidbody equipment pickup");
@@ -364,6 +372,17 @@ namespace FirstResponse
             eye.LookAt(feet + Vector3.up*.68f);
             yield return Snapshot(name);
             eye.SetPositionAndRotation(position,rotation);
+        }
+
+        IEnumerator CloseCapture(Vector3 target, Vector3 offset, string name)
+        {
+            Transform eye = game.player.eyes.transform;
+            var position = eye.position;
+            var rotation = eye.rotation;
+            eye.position = target + offset;
+            eye.LookAt(target);
+            yield return Snapshot(name);
+            eye.SetPositionAndRotation(position, rotation);
         }
 
         IEnumerator Snapshot(string name)

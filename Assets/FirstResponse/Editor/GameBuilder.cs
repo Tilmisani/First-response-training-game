@@ -43,6 +43,7 @@ namespace FirstResponse
             if (old) Object.DestroyImmediate(old);
 
             Palette();
+            BeginLibrary();
             CreatePanels();
             CreatePrefabs();
             poses = BuildAnimator();
@@ -95,10 +96,13 @@ namespace FirstResponse
                 var room = Node(root.transform, "Simulation " + (i + 1), new Vector3(28 * (i + 1), 0, 0));
                 SetRoom(room, i, game);
             }
+            Dress(root.transform, game);
+            CameraPost(camera, root.transform);
             game.signs = root.GetComponentsInChildren<LocalSign>(true);
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(.53f, .54f, .58f);
             RenderSettings.reflectionIntensity = .25f;
+            RenderingSettings();
             PlayerSettings.companyName = "University of Jeddah";
             PlayerSettings.productName = "First Response";
             PlayerSettings.defaultScreenWidth = 1280;

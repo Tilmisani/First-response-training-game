@@ -1,0 +1,879 @@
+{
+ "license": "CC0 1.0",
+ "assets": [
+  {
+   "id": "vintage_electric_kettle",
+   "name": "Vintage Electric Kettle",
+   "type": "model",
+   "authors": "SV Garip",
+   "url": "https://polyhaven.com/a/vintage_electric_kettle",
+   "dimensions": [
+    320.89072465896606,
+    248.55303764343262,
+    304.7400116920471
+   ]
+  },
+  {
+   "id": "pot_enamel_01",
+   "name": "Pot Enamel 01",
+   "type": "model",
+   "authors": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/pot_enamel_01",
+   "dimensions": [
+    262.93012499809265,
+    180.4744154214859,
+    178.26278507709503
+   ]
+  },
+  {
+   "id": "wooden_cutting_board",
+   "name": "Wooden Cutting Board",
+   "type": "model",
+   "authors": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/wooden_cutting_board",
+   "dimensions": [
+    449.8896151781082,
+    246.6525286436081,
+    41.25304119224893
+   ]
+  },
+  {
+   "id": "wooden_bowl_01",
+   "name": "Wooden Bowl 01",
+   "type": "model",
+   "authors": "Oliver Harries",
+   "url": "https://polyhaven.com/a/wooden_bowl_01",
+   "dimensions": [
+    313.08163702487946,
+    309.1423809528351,
+    93.69255532510579
+   ]
+  },
+  {
+   "id": "lemon",
+   "name": "Lemon",
+   "type": "model",
+   "authors": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/lemon",
+   "dimensions": [
+    68.68193298578262,
+    68.2600848376751,
+    95.36931291222572
+   ]
+  },
+  {
+   "id": "food_apple_01",
+   "name": "Food Apple 01",
+   "type": "model",
+   "authors": "Oliver Harries",
+   "url": "https://polyhaven.com/a/food_apple_01",
+   "dimensions": [
+    97.56118059158325,
+    95.90170904994011,
+    85.38994403897959
+   ]
+  },
+  {
+   "id": "vintage_microwave",
+   "name": "Vintage Microwave",
+   "type": "model",
+   "authors": "Adam Nekola",
+   "url": "https://polyhaven.com/a/vintage_microwave",
+   "dimensions": [
+    1073.7111568450928,
+    745.5552816390991,
+    525.8261561393738
+   ]
+  },
+  {
+   "id": "jug_01",
+   "name": "Jug 01",
+   "type": "model",
+   "authors": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/jug_01",
+   "dimensions": [
+    275.3216624259949,
+    167.5262302160263,
+    211.31345149478875
+   ]
+  },
+  {
+   "id": "multi_cleaner_bottle",
+   "name": "Multi Cleaner Bottle",
+   "type": "model",
+   "authors": "James Ray Cock",
+   "url": "https://polyhaven.com/a/multi_cleaner_bottle",
+   "dimensions": [
+    88.47218751907349,
+    89.751485735178,
+    228.56293622158105
+   ]
+  },
+  {
+   "id": "potted_plant_04",
+   "name": "Potted Plant 04",
+   "type": "model",
+   "authors": "James Ray Cock",
+   "url": "https://polyhaven.com/a/potted_plant_04",
+   "dimensions": [
+    170.27407884597778,
+    185.9453096985817,
+    267.5964875961654
+   ]
+  },
+  {
+   "id": "wall_clock",
+   "name": "Wall Clock",
+   "type": "model",
+   "authors": "PierreB3D",
+   "url": "https://polyhaven.com/a/wall_clock",
+   "dimensions": [
+    320.4909861087799,
+    47.2230945505423,
+    320.4909861087799
+   ]
+  },
+  {
+   "id": "korean_fire_extinguisher_01",
+   "name": "Korean Fire Extinguisher 01",
+   "type": "model",
+   "authors": "UM JOORIN",
+   "url": "https://polyhaven.com/a/korean_fire_extinguisher_01",
+   "dimensions": [
+    279.957577586174,
+    367.44324862957,
+    659.2507164176169
+   ]
+  },
+  {
+   "id": "metal_tool_chest",
+   "name": "Metal Tool Chest",
+   "type": "model",
+   "authors": "Yann Kervran, John Hutcheson",
+   "url": "https://polyhaven.com/a/metal_tool_chest",
+   "dimensions": [
+    685.3884160518646,
+    407.15324878692627,
+    651.8355906009674
+   ]
+  },
+  {
+   "id": "metal_toolbox",
+   "name": "Metal Toolbox",
+   "type": "model",
+   "authors": "Mateusz Sadek",
+   "url": "https://polyhaven.com/a/metal_toolbox",
+   "dimensions": [
+    400.0099003314972,
+    292.32875257730484,
+    347.10586071014404
+   ]
+  },
+  {
+   "id": "old_drill_press",
+   "name": "Old Drill Press",
+   "type": "model",
+   "authors": "Harsh Vardhan Singh",
+   "url": "https://polyhaven.com/a/old_drill_press",
+   "dimensions": [
+    527.1955132484436,
+    609.5176190137863,
+    1049.9999523162842
+   ]
+  },
+  {
+   "id": "bench_vice_01",
+   "name": "Bench Vice 01",
+   "type": "model",
+   "authors": "Yann Kervran, Antanas Kep",
+   "url": "https://polyhaven.com/a/bench_vice_01",
+   "dimensions": [
+    200.48236846923828,
+    395.7868218421936,
+    271.6780751943588
+   ]
+  },
+  {
+   "id": "steel_frame_shelves_02",
+   "name": "Steel Frame Shelves 02",
+   "type": "model",
+   "authors": "James Ray Cock",
+   "url": "https://polyhaven.com/a/steel_frame_shelves_02",
+   "dimensions": [
+    593.3027565479279,
+    502.37810611724854,
+    2141.6114285821095
+   ]
+  },
+  {
+   "id": "cardboard_box_01",
+   "name": "Cardboard Box 01",
+   "type": "model",
+   "authors": "Rahul Chaudhary",
+   "url": "https://polyhaven.com/a/cardboard_box_01",
+   "dimensions": [
+    387.02359795570374,
+    515.8704221248627,
+    341.7995423078537
+   ]
+  },
+  {
+   "id": "plastic_crate_02",
+   "name": "Plastic Crate 02",
+   "type": "model",
+   "authors": "Fabi_G",
+   "url": "https://polyhaven.com/a/plastic_crate_02",
+   "dimensions": [
+    505.501389503479,
+    405.5013954639435,
+    254.08916175365448
+   ]
+  },
+  {
+   "id": "cross_pein_hammer",
+   "name": "Cross Pein Hammer",
+   "type": "model",
+   "authors": "Tics",
+   "url": "https://polyhaven.com/a/cross_pein_hammer",
+   "dimensions": [
+    99.07165542244911,
+    24.275743402540684,
+    300.2498894929886
+   ]
+  },
+  {
+   "id": "pliers",
+   "name": "Pliers",
+   "type": "model",
+   "authors": "PierreB3D",
+   "url": "https://polyhaven.com/a/pliers",
+   "dimensions": [
+    55.28969317674637,
+    17.9854528978467,
+    179.78323251008987
+   ]
+  },
+  {
+   "id": "adjustable_wrench",
+   "name": "Adjustable Wrench",
+   "type": "model",
+   "authors": "Mateusz Sadek",
+   "url": "https://polyhaven.com/a/adjustable_wrench",
+   "dimensions": [
+    68.34418512880802,
+    30.590344220399857,
+    254.1303038597107
+   ]
+  },
+  {
+   "id": "Drill_01",
+   "name": "Drill 01",
+   "type": "model",
+   "authors": "Fernando Quinn",
+   "url": "https://polyhaven.com/a/Drill_01",
+   "dimensions": [
+    182.8799918293953,
+    52.41549015045166,
+    185.06235629320145
+   ]
+  },
+  {
+   "id": "measuring_tape_01",
+   "name": "Measuring Tape 01",
+   "type": "model",
+   "authors": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/measuring_tape_01",
+   "dimensions": [
+    40.56626558303833,
+    169.41863298416138,
+    73.41387253836729
+   ]
+  },
+  {
+   "id": "hanging_industrial_lamp",
+   "name": "Hanging Industrial Lamp",
+   "type": "model",
+   "authors": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/hanging_industrial_lamp",
+   "dimensions": [
+    549.6065020561218,
+    549.606442451477,
+    1355.3501134738326
+   ]
+  },
+  {
+   "id": "WetFloorSign_01",
+   "name": "Wet Floor Sign 01",
+   "type": "model",
+   "authors": "Fran Calvente",
+   "url": "https://polyhaven.com/a/WetFloorSign_01",
+   "dimensions": [
+    300.0548481941223,
+    358.5093021392822,
+    629.5440040994436
+   ]
+  },
+  {
+   "id": "spray_paint_bottles",
+   "name": "Spray Paint Bottles",
+   "type": "model",
+   "authors": "James Ray Cock",
+   "url": "https://polyhaven.com/a/spray_paint_bottles",
+   "dimensions": [
+    158.16618502140045,
+    65.64361602067947,
+    228.63975167274475
+   ]
+  },
+  {
+   "id": "industrial_wall_lamp",
+   "name": "Industrial Wall Lamp",
+   "type": "model",
+   "authors": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/industrial_wall_lamp",
+   "dimensions": [
+    273.4608203172684,
+    140.37844325849136,
+    429.90660667419434
+   ]
+  },
+  {
+   "id": "dining_chair_02",
+   "name": "Dining Chair 02",
+   "type": "model",
+   "authors": "James Ray Cock",
+   "url": "https://polyhaven.com/a/dining_chair_02",
+   "dimensions": [
+    433.5707724094391,
+    576.4201134443283,
+    973.3776897192001
+   ]
+  },
+  {
+   "id": "CashRegister_01",
+   "name": "Cash Register 01",
+   "type": "model",
+   "authors": "Joe Seabuhr",
+   "url": "https://polyhaven.com/a/CashRegister_01",
+   "dimensions": [
+    600.4907041788101,
+    624.2051124572754,
+    621.3557496666908
+   ]
+  },
+  {
+   "id": "wine_bottles_01",
+   "name": "Wine Bottles 01",
+   "type": "model",
+   "authors": "Rico Cilliers, Jurita Burger",
+   "url": "https://polyhaven.com/a/wine_bottles_01",
+   "dimensions": [
+    676.3246953487396,
+    80.56290075182915,
+    331.367195234634
+   ]
+  },
+  {
+   "id": "carved_wooden_plate",
+   "name": "Carved Wooden Plate",
+   "type": "model",
+   "authors": "Jan Martens",
+   "url": "https://polyhaven.com/a/carved_wooden_plate",
+   "dimensions": [
+    271.8309164047241,
+    268.7795162200928,
+    38.11051766388118
+   ]
+  },
+  {
+   "id": "croissant",
+   "name": "Croissant",
+   "type": "model",
+   "authors": "Greg Zaal, Dario Barresi",
+   "url": "https://polyhaven.com/a/croissant",
+   "dimensions": [
+    200.00000298023224,
+    75.51151886582375,
+    61.99566961731762
+   ]
+  },
+  {
+   "id": "hamburger_buns",
+   "name": "Hamburger Buns",
+   "type": "model",
+   "authors": "Alexander Shulha",
+   "url": "https://polyhaven.com/a/hamburger_buns",
+   "dimensions": [
+    397.2240388393402,
+    113.79648745059967,
+    63.38873411732493
+   ]
+  },
+  {
+   "id": "potted_plant_02",
+   "name": "Potted Plant 02",
+   "type": "model",
+   "authors": "Rico Cilliers",
+   "url": "https://polyhaven.com/a/potted_plant_02",
+   "dimensions": [
+    701.1570334434509,
+    657.3865860700607,
+    841.1787391305552
+   ]
+  },
+  {
+   "id": "modern_ceiling_lamp_01",
+   "name": "Modern Ceiling Lamp 01",
+   "type": "model",
+   "authors": "James Ray Cock",
+   "url": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+   "dimensions": [
+    431.6493272781372,
+    431.6607564687729,
+    951.5514969825745
+   ]
+  },
+  {
+   "id": "bar_chair_round_01",
+   "name": "Bar Chair Round 01",
+   "type": "model",
+   "authors": "Dairon Sanchez",
+   "url": "https://polyhaven.com/a/bar_chair_round_01",
+   "dimensions": [
+    483.1501990556717,
+    485.99570989608765,
+    750.5484623070515
+   ]
+  },
+  {
+   "id": "hanging_picture_frame_02",
+   "name": "Hanging Picture Frame 02",
+   "type": "model",
+   "authors": "James Ray Cock",
+   "url": "https://polyhaven.com/a/hanging_picture_frame_02",
+   "dimensions": [
+    751.8134415149689,
+    33.07514381594956,
+    499.9999701976776
+   ]
+  },
+  {
+   "id": "sofa_02",
+   "name": "Sofa 02",
+   "type": "model",
+   "authors": "Kirill Sannikov",
+   "url": "https://polyhaven.com/a/sofa_02",
+   "dimensions": [
+    1807.1673512458801,
+    817.7513778209686,
+    709.4888985157013
+   ]
+  },
+  {
+   "id": "modern_arm_chair_01",
+   "name": "Modern Arm Chair 01",
+   "type": "model",
+   "authors": "Vibrant Nordic",
+   "url": "https://polyhaven.com/a/modern_arm_chair_01",
+   "dimensions": [
+    820.3444182872772,
+    986.5616858005524,
+    1022.8520567470696
+   ]
+  },
+  {
+   "id": "modern_coffee_table_01",
+   "name": "Modern Coffee Table 01",
+   "type": "model",
+   "authors": "Amin",
+   "url": "https://polyhaven.com/a/modern_coffee_table_01",
+   "dimensions": [
+    1201.8300294876099,
+    600.0000834465027,
+    389.99998569488525
+   ]
+  },
+  {
+   "id": "potted_plant_01",
+   "name": "Potted Plant 01",
+   "type": "model",
+   "authors": "Rico Cilliers",
+   "url": "https://polyhaven.com/a/potted_plant_01",
+   "dimensions": [
+    588.9185070991516,
+    636.6117596626282,
+    1350.7787585258484
+   ]
+  },
+  {
+   "id": "throw_pillows_01",
+   "name": "Throw Pillows 01",
+   "type": "model",
+   "authors": "Serhii Khromov",
+   "url": "https://polyhaven.com/a/throw_pillows_01",
+   "dimensions": [
+    1021.5678811073303,
+    627.4925470352173,
+    450.1592831220478
+   ]
+  },
+  {
+   "id": "wooden_display_shelves_01",
+   "name": "Wooden Display Shelves 01",
+   "type": "model",
+   "authors": "James Ray Cock",
+   "url": "https://polyhaven.com/a/wooden_display_shelves_01",
+   "dimensions": [
+    1077.760934829712,
+    371.50970101356506,
+    1556.1838150024414
+   ]
+  },
+  {
+   "id": "hanging_picture_frame_01",
+   "name": "Hanging Picture Frame 01",
+   "type": "model",
+   "authors": "James Ray Cock",
+   "url": "https://polyhaven.com/a/hanging_picture_frame_01",
+   "dimensions": [
+    593.999981880188,
+    15.749315607536118,
+    840.999960899353
+   ]
+  },
+  {
+   "id": "ceiling_fan",
+   "name": "Ceiling Fan",
+   "type": "model",
+   "authors": "Ulan Cabanilla",
+   "url": "https://polyhaven.com/a/ceiling_fan",
+   "dimensions": [
+    1462.9170894622803,
+    1462.9170894622803,
+    516.343355178833
+   ]
+  },
+  {
+   "id": "side_table_tall_01",
+   "name": "Side Table Tall 01",
+   "type": "model",
+   "authors": "James Ray Cock",
+   "url": "https://polyhaven.com/a/side_table_tall_01",
+   "dimensions": [
+    383.98271799087524,
+    383.98271799087524,
+    761.1514969321433
+   ]
+  },
+  {
+   "id": "book_encyclopedia_set_01",
+   "name": "Book Encyclopedia Set 01",
+   "type": "model",
+   "authors": "John Malcolm",
+   "url": "https://polyhaven.com/a/book_encyclopedia_set_01",
+   "dimensions": [
+    551.2974057346582,
+    163.06233406066895,
+    237.41818653931634
+   ]
+  },
+  {
+   "id": "ceramic_vase_01",
+   "name": "Ceramic Vase 01",
+   "type": "model",
+   "authors": "James Ray Cock",
+   "url": "https://polyhaven.com/a/ceramic_vase_01",
+   "dimensions": [
+    204.87193763256073,
+    206.37669414281845,
+    401.379804010503
+   ]
+  },
+  {
+   "id": "painted_wooden_bench",
+   "name": "Painted Wooden Bench",
+   "type": "model",
+   "authors": "Kirill Sannikov",
+   "url": "https://polyhaven.com/a/painted_wooden_bench",
+   "dimensions": [
+    1164.9435758590698,
+    496.5430945158005,
+    889.2914750613272
+   ]
+  },
+  {
+   "id": "football",
+   "name": "Football",
+   "type": "model",
+   "authors": "Amal Kumar",
+   "url": "https://polyhaven.com/a/football",
+   "dimensions": [
+    508.87757539749146,
+    222.1573293209076,
+    221.88469767570496
+   ]
+  },
+  {
+   "id": "plastic_crate_01",
+   "name": "Plastic Crate 01",
+   "type": "model",
+   "authors": "PierreB3D",
+   "url": "https://polyhaven.com/a/plastic_crate_01",
+   "dimensions": [
+    298.00063371658325,
+    408.00413489341736,
+    264.1694247722626
+   ]
+  },
+  {
+   "id": "medical_box",
+   "name": "Medical Box",
+   "type": "model",
+   "authors": "Ulan Cabanilla",
+   "url": "https://polyhaven.com/a/medical_box",
+   "dimensions": [
+    525.4814624786377,
+    350.16927123069763,
+    97.5121483206749
+   ]
+  },
+  {
+   "id": "mounted_fluorescent_lights",
+   "name": "Mounted Fluorescent Lights",
+   "type": "model",
+   "authors": "Ulan Cabanilla",
+   "url": "https://polyhaven.com/a/mounted_fluorescent_lights",
+   "dimensions": [
+    912.1809005737305,
+    645.4365849494934,
+    35.35318718786584
+   ]
+  },
+  {
+   "id": "metal_stool_02",
+   "name": "Metal Stool 02",
+   "type": "model",
+   "authors": "Ulan Cabanilla",
+   "url": "https://polyhaven.com/a/metal_stool_02",
+   "dimensions": [
+    448.09985160827637,
+    473.0903208255768,
+    458.12273025512695
+   ]
+  },
+  {
+   "id": "classic_laptop",
+   "name": "Classic Laptop",
+   "type": "model",
+   "authors": "Arrangemonk",
+   "url": "https://polyhaven.com/a/classic_laptop",
+   "dimensions": [
+    651.9346237182617,
+    485.9423041343689,
+    542.8108091000468
+   ]
+  },
+  {
+   "id": "wheelchair_01",
+   "name": "Wheelchair 01",
+   "type": "model",
+   "authors": "Garreth Dean",
+   "url": "https://polyhaven.com/a/wheelchair_01",
+   "dimensions": [
+    824.0909576416016,
+    1090.866893529892,
+    1103.5015587694943
+   ]
+  },
+  {
+   "id": "fire_alarm",
+   "name": "Fire Alarm",
+   "type": "model",
+   "authors": "Slinc",
+   "url": "https://polyhaven.com/a/fire_alarm",
+   "dimensions": [
+    99.44874793291092,
+    26.374715380370617,
+    143.64254474639893
+   ]
+  },
+  {
+   "id": "standing_chalkboard_01",
+   "name": "Standing Chalkboard 01",
+   "type": "model",
+   "authors": "ParzivalCG",
+   "url": "https://polyhaven.com/a/standing_chalkboard_01",
+   "dimensions": [
+    919.5267558097839,
+    758.704662322998,
+    1509.0324000189241
+   ]
+  },
+  {
+   "id": "binder_notebook",
+   "name": "Binder Notebook",
+   "type": "model",
+   "authors": "DaDrood",
+   "url": "https://polyhaven.com/a/binder_notebook",
+   "dimensions": [
+    584.0288400650024,
+    199.95832443237305,
+    25.289426557719707
+   ]
+  },
+  {
+   "id": "large_grey_tiles",
+   "name": "Large Grey Tiles",
+   "type": "texture",
+   "authors": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/large_grey_tiles",
+   "dimensions": [
+    3000.0,
+    3000.0
+   ]
+  },
+  {
+   "id": "floor_tiles_06",
+   "name": "Floor Tiles 06",
+   "type": "texture",
+   "authors": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/floor_tiles_06",
+   "dimensions": [
+    3000.0,
+    3000.0
+   ]
+  },
+  {
+   "id": "interior_tiles",
+   "name": "Interior Tiles",
+   "type": "texture",
+   "authors": "Charlotte Baglioni",
+   "url": "https://polyhaven.com/a/interior_tiles",
+   "dimensions": [
+    1899.9998569488525,
+    1899.9998569488525
+   ]
+  },
+  {
+   "id": "granite_tile",
+   "name": "Granite Tile",
+   "type": "texture",
+   "authors": "Charlotte Baglioni",
+   "url": "https://polyhaven.com/a/granite_tile",
+   "dimensions": [
+    2299.999952316284,
+    2299.999952316284
+   ]
+  },
+  {
+   "id": "garage_floor",
+   "name": "Garage Floor",
+   "type": "texture",
+   "authors": "Jenelle van Heerden",
+   "url": "https://polyhaven.com/a/garage_floor",
+   "dimensions": [
+    1886.4402770996094,
+    1886.4402770996094
+   ]
+  },
+  {
+   "id": "concrete_block_wall",
+   "name": "Concrete Block Wall",
+   "type": "texture",
+   "authors": "Charlotte Baglioni",
+   "url": "https://polyhaven.com/a/concrete_block_wall",
+   "dimensions": [
+    2000.0,
+    2000.0
+   ]
+  },
+  {
+   "id": "herringbone_parquet",
+   "name": "Herringbone Parquet",
+   "type": "texture",
+   "authors": "Jenelle van Heerden, Sergej Majboroda",
+   "url": "https://polyhaven.com/a/herringbone_parquet",
+   "dimensions": [
+    3400.0000953674316,
+    3400.0000953674316
+   ]
+  },
+  {
+   "id": "painted_brick",
+   "name": "Painted Brick",
+   "type": "texture",
+   "authors": "Amal Kumar",
+   "url": "https://polyhaven.com/a/painted_brick",
+   "dimensions": [
+    1800.0000715255737,
+    1800.0000715255737
+   ]
+  },
+  {
+   "id": "laminate_floor_02",
+   "name": "Laminate Floor 02",
+   "type": "texture",
+   "authors": "Dario Barresi, Charlotte Baglioni",
+   "url": "https://polyhaven.com/a/laminate_floor_02",
+   "dimensions": [
+    1699.9999284744263,
+    1700.0000476837158
+   ]
+  },
+  {
+   "id": "fabric_pattern_05",
+   "name": "Fabric Pattern 05",
+   "type": "texture",
+   "authors": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/fabric_pattern_05",
+   "dimensions": [
+    500.0,
+    499.9999403953552
+   ]
+  },
+  {
+   "id": "rubber_tiles",
+   "name": "Rubber Tiles",
+   "type": "texture",
+   "authors": "Amal Kumar",
+   "url": "https://polyhaven.com/a/rubber_tiles",
+   "dimensions": [
+    1999.9996423721313,
+    1999.9996423721313
+   ]
+  },
+  {
+   "id": "plastered_wall",
+   "name": "Plastered Wall",
+   "type": "texture",
+   "authors": "Amal Kumar",
+   "url": "https://polyhaven.com/a/plastered_wall",
+   "dimensions": [
+    1999.9996423721313,
+    1999.9996423721313
+   ]
+  },
+  {
+   "id": "painted_plaster_wall",
+   "name": "Painted Plaster Wall",
+   "type": "texture",
+   "authors": "Amal Kumar",
+   "url": "https://polyhaven.com/a/painted_plaster_wall",
+   "dimensions": [
+    2000.0,
+    2000.0
+   ]
+  },
+  {
+   "id": "oak_veneer_01",
+   "name": "Oak Veneer 01",
+   "type": "texture",
+   "authors": "Jenelle van Heerden",
+   "url": "https://polyhaven.com/a/oak_veneer_01",
+   "dimensions": [
+    1830.0000429153442,
+    1830.0000429153442
+   ]
+  }
+ ]
+}

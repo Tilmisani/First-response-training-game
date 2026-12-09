@@ -98,7 +98,7 @@ namespace FirstResponse
             Box(hub, "Wall dashboard", 6.3f, 2.1f, 1.65f, 3.65f, 1.33f, .11f, navy);
             var dashboard = StationAt(hub, "results", Spot(6.3f, 2.07f, 1.51f), StationKind.Report, Size(3.56f, 1.27f, .18f));
             Sign(hub, "results", Spot(6.3f, 2.12f, 1.43f), .035f).showCount = true;
-            for (int i = 0; i < 3; i++) Seat(hub, new Vector3(5.6f + i * .68f, 0, .32f), navy);
+            for (int i = 0; i < 3; i++) Seat(Node(hub, "Waiting seat", new Vector3(5.6f + i * .68f, 0, .32f)), Vector3.zero, navy);
             var cabinet = StationAt(hub, "creditsCabinet", Spot(-9.60f,0,1.4f), StationKind.Cabinet, Size(1.30f,1.86f,.60f));
             cabinet.transform.localEulerAngles = Spot(0,-90,0);
             cabinet.GetComponent<BoxCollider>().center = Spot(0,.93f,0);
@@ -265,6 +265,7 @@ namespace FirstResponse
             Tube(toothpaste.transform);
             var bracelet = StationAt(r, "jewelry", ChairCasualty + Spot(.27f, 1.13f, -.33f), StationKind.Action, Size(.125f, .125f, .125f));
             bracelet.contact = kitchenCasualty.wrist;
+            JewelryDish(r, kitchenCasualty, Spot(-1.18f, 1.112f, .55f));
             var cover = StationAt(r, "cover", ChairCasualty + Spot(.35f, 1.16f, -.26f), StationKind.Action, Size(.17f, .17f, .18f));
             cover.contact = kitchenCasualty.injuryContact;
             var assessment = StationAt(r, "assessment", Spot(3.24f, 1.35f, .62f), StationKind.Action, Size(.40f, .46f, .26f));
@@ -310,7 +311,7 @@ namespace FirstResponse
                 float x = i % 2 == 0 ? -3.72f : 3.74f;
                 float z = i < 2 ? .68f : 2.95f;
                 Table(r, Spot(x, 0, z), 1.40f, .94f, warmWood);
-                Seat(r, Spot(x, 0, z + .76f), ruby);
+                Seat(Node(r, "Chair at table", Spot(x, 0, z + .76f)), Vector3.zero, ruby);
                 var opposite = Node(r, "Chair facing table", Spot(x, 0, z - .76f));
                 opposite.localEulerAngles = Spot(0, 180, 0);
                 Seat(opposite, Vector3.zero, navy);

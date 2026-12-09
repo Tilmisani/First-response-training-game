@@ -203,6 +203,7 @@ namespace FirstResponse
                 Vector3 mark = Vector3.Lerp(actor.forearm.position, actor.wrist.position, .46f) - rig.forward * .044f;
                 actor.injuryContact.SetParent(actor.forearm, true);
                 actor.injuryContact.SetPositionAndRotation(mark, rig.rotation * Quaternion.Euler(0, 0, 90));
+                if (actor.room == 0) WearJewelry(actor, body, Skin("ring_01" + boneSide), Skin("ring_02" + boneSide));
             }
             follower.joints = joints.ToArray();
             Require(body && outfit, "skinned casualty materials " + index);

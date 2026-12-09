@@ -15,6 +15,8 @@ namespace FirstResponse
         public Transform coolingTarget, coolingFeet, waterImpact;
         public ParticleSystem splashes, bleeding;
         public GameObject consequenceProp;
+        public GameObject[] jewelry;
+        public GameObject removedJewelry;
         public SkinSurface bodySurface;
         public Transform breathingContact, shoulderContact, hipContact, backContact, thrustContact, woundView, pressureHands;
         public SkinnedMeshRenderer removableShirt, shoes;
@@ -71,6 +73,13 @@ namespace FirstResponse
             bool woundCovered = attempt.Has("cover") || attempt.Has("pressure");
             var next = cooling || pressure ? CasualtyPose.Treatment : attempt.Pose;
             if (dressing) dressing.gameObject.SetActive(!Preview && (woundCovered || pressure));
+            if (jewelry != null && jewelry.Length > 0)
+            {
+                // Worn on the wrist until the player removes it, then shown in the dish on the island.
+                bool removed = attempt.Has("jewelry");
+                foreach (var item in jewelry) if (item) item.SetActive(!removed);
+                if (removedJewelry) removedJewelry.SetActive(removed);
+            }
             if (bleeding)
             {
                 var emission = bleeding.emission;
