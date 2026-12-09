@@ -18,6 +18,8 @@ namespace FirstResponse
         [Serializable] class LibraryCredits { public LibraryAsset[] assets; }
 
         static Dictionary<string, LibraryAsset> library;
+        // Every Poly Haven model and texture the builder places; written to Resources for the in-game credits.
+        static readonly SortedSet<string> usedAssets = new(StringComparer.Ordinal);
         static readonly Dictionary<string, Material> pbrCache = new();
         static readonly HashSet<Material> worldTiled = new();
         static Mesh worldBoxContainer;
@@ -29,6 +31,7 @@ namespace FirstResponse
             Directory.CreateDirectory(Library + "/Masks");
             pbrCache.Clear();
             worldTiled.Clear();
+            usedAssets.Clear();
             worldBoxes.Clear();
             library = new Dictionary<string, LibraryAsset>();
             string json = Library + "/credits.json";
@@ -97,7 +100,30 @@ namespace FirstResponse
         }
 
         static Material Surfacing(string texture, float metres, Color? tint = null, float smoothness = 1, string variant = "")
-            => Pbr("Surface " + texture + variant, Library + "/Textures/" + texture, texture, metres, tint, smoothness);
+            => Used(texture) ? Pbr("Surface " + texture + variant, Library + "/Textures/" + texture, texture, metres, tint, smoothness) : null;
+
+        static bool Used(string id)
+        {
+            if (library == null || !library.ContainsKey(id))
+                throw new InvalidOperationException("Poly Haven asset without a credit entry: " + id);
+            usedAssets.Add(id);
+            return true;
+        }
+
+        // Resources/AssetCredits.txt: type, name, authors and source for each asset in the build.
+        static void WriteAssetCredits()
+        {
+            var lines = usedAssets.Select(id => library[id])
+                .OrderBy(a => a.type == "model" ? 0 : 1).ThenBy(a => a.name, StringComparer.OrdinalIgnoreCase)
+                .Select(a => a.type + "\t" + a.name + "\t" + a.authors + "\t" + a.url.Replace("https://", ""));
+            string path = "Assets/FirstResponse/Resources/AssetCredits.txt";
+            string text = string.Join("\n", lines) + "\n";
+            if (!File.Exists(path) || File.ReadAllText(path) != text)
+            {
+                File.WriteAllText(path, text);
+                AssetDatabase.ImportAsset(path);
+            }
+        }
 
         static string Find(string folder, string prefix, string kind)
         {
@@ -141,7 +167,8 @@ namespace FirstResponse
 
         static Transform Prop(Transform parent, string id, Vector3 at, float yaw = 0, float height = 0, bool lay = false, string label = null)
         {
-            if (!Has(id)) { Debug.LogWarning("Poly Haven model missing: " + id); return null; }
+            if (!Has(id)) throw new InvalidOperationException("Poly Haven model missing: " + id);
+            Used(id);
             string folder = Library + "/Models/" + id;
             var source = AssetDatabase.LoadAssetAtPath<GameObject>(folder + "/" + id + ".fbx");
             var holder = Node(parent, label ?? id.Replace('_', ' '), at);
@@ -203,6 +230,8 @@ namespace FirstResponse
             bool glass = slotName.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0;
             string name = "Model " + prefix + (glass && !prefix.Contains("glass") ? " glass" : "");
             var material = Pbr(name, folder, prefix);
+            // Picture glazing is left out: at this distance it only mirrors the room and hides the print.
+            if (glass && id.Contains("picture_frame")) { Invisible(material); return material; }
             // Glass slots (picture glazing, bottles, gauges) are see-through; bottles keep more colour.
             if (glass && material.GetFloat("_Mode") != 3) Transparent(material, id.Contains("bottle") ? .72f : prefix.Contains("glass") ? .28f : .10f);
             return material;
@@ -222,6 +251,20 @@ namespace FirstResponse
             var c = material.color; c.a = alpha; material.color = c;
             material.SetFloat("_Glossiness", .92f);
             material.SetFloat("_GlossMapScale", .92f);
+            EditorUtility.SetDirty(material);
+        }
+
+        static void Invisible(Material material)
+        {
+            material.SetFloat("_Mode", 2);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetInt("_ZWrite", 0);
+            material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            material.EnableKeyword("_ALPHABLEND_ON");
+            material.renderQueue = 3000;
+            var c = material.color; c.a = 0; material.color = c;
             EditorUtility.SetDirty(material);
         }
 

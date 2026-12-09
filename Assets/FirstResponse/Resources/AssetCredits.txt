@@ -1,0 +1,65 @@
+model	Adjustable Wrench	Mateusz Sadek	polyhaven.com/a/adjustable_wrench
+model	Bar Chair Round 01	Dairon Sanchez	polyhaven.com/a/bar_chair_round_01
+model	Bench Vice 01	Yann Kervran, Antanas Kep	polyhaven.com/a/bench_vice_01
+model	Binder Notebook	DaDrood	polyhaven.com/a/binder_notebook
+model	Book Encyclopedia Set 01	John Malcolm	polyhaven.com/a/book_encyclopedia_set_01
+model	Cardboard Box 01	Rahul Chaudhary	polyhaven.com/a/cardboard_box_01
+model	Carved Wooden Plate	Jan Martens	polyhaven.com/a/carved_wooden_plate
+model	Cash Register 01	Joe Seabuhr	polyhaven.com/a/CashRegister_01
+model	Ceiling Fan	Ulan Cabanilla	polyhaven.com/a/ceiling_fan
+model	Ceramic Vase 01	James Ray Cock	polyhaven.com/a/ceramic_vase_01
+model	Classic Laptop	Arrangemonk	polyhaven.com/a/classic_laptop
+model	Croissant	Greg Zaal, Dario Barresi	polyhaven.com/a/croissant
+model	Cross Pein Hammer	Tics	polyhaven.com/a/cross_pein_hammer
+model	Drill 01	Fernando Quinn	polyhaven.com/a/Drill_01
+model	Fancy Picture Frame 01	Rob Tuytel, Rico Cilliers	polyhaven.com/a/fancy_picture_frame_01
+model	Fire Alarm	Slinc	polyhaven.com/a/fire_alarm
+model	Food Apple 01	Oliver Harries	polyhaven.com/a/food_apple_01
+model	Hamburger Buns	Alexander Shulha	polyhaven.com/a/hamburger_buns
+model	Hanging Industrial Lamp	Kuutti Siitonen	polyhaven.com/a/hanging_industrial_lamp
+model	Hanging Picture Frame 02	James Ray Cock	polyhaven.com/a/hanging_picture_frame_02
+model	Industrial Wall Lamp	Kuutti Siitonen	polyhaven.com/a/industrial_wall_lamp
+model	Jug 01	Kuutti Siitonen	polyhaven.com/a/jug_01
+model	Korean Fire Extinguisher 01	UM JOORIN	polyhaven.com/a/korean_fire_extinguisher_01
+model	Lemon	Kuutti Siitonen	polyhaven.com/a/lemon
+model	Measuring Tape 01	Kuutti Siitonen	polyhaven.com/a/measuring_tape_01
+model	Medical Box	Ulan Cabanilla	polyhaven.com/a/medical_box
+model	Metal Tool Chest	Yann Kervran, John Hutcheson	polyhaven.com/a/metal_tool_chest
+model	Metal Toolbox	Mateusz Sadek	polyhaven.com/a/metal_toolbox
+model	Modern Arm Chair 01	Vibrant Nordic	polyhaven.com/a/modern_arm_chair_01
+model	Modern Ceiling Lamp 01	James Ray Cock	polyhaven.com/a/modern_ceiling_lamp_01
+model	Modern Coffee Table 01	Amin	polyhaven.com/a/modern_coffee_table_01
+model	Multi Cleaner Bottle	James Ray Cock	polyhaven.com/a/multi_cleaner_bottle
+model	Old Drill Press	Harsh Vardhan Singh	polyhaven.com/a/old_drill_press
+model	Painted Wooden Bench	Kirill Sannikov	polyhaven.com/a/painted_wooden_bench
+model	Painted Wooden Chair 01	Kuutti Siitonen	polyhaven.com/a/painted_wooden_chair_01
+model	Plastic Crate 02	Fabi_G	polyhaven.com/a/plastic_crate_02
+model	Pliers	PierreB3D	polyhaven.com/a/pliers
+model	Pot Enamel 01	Kuutti Siitonen	polyhaven.com/a/pot_enamel_01
+model	Potted Plant 01	Rico Cilliers	polyhaven.com/a/potted_plant_01
+model	Potted Plant 02	Rico Cilliers	polyhaven.com/a/potted_plant_02
+model	Potted Plant 04	James Ray Cock	polyhaven.com/a/potted_plant_04
+model	Side Table Tall 01	James Ray Cock	polyhaven.com/a/side_table_tall_01
+model	Sofa 02	Kirill Sannikov	polyhaven.com/a/sofa_02
+model	Spray Paint Bottles	James Ray Cock	polyhaven.com/a/spray_paint_bottles
+model	Steel Frame Shelves 02	James Ray Cock	polyhaven.com/a/steel_frame_shelves_02
+model	Tea Set 01	James Ray Cock, Rico Cilliers, Jurita Burger	polyhaven.com/a/tea_set_01
+model	Throw Pillows 01	Serhii Khromov	polyhaven.com/a/throw_pillows_01
+model	Vintage Electric Kettle	SV Garip	polyhaven.com/a/vintage_electric_kettle
+model	Vintage Microwave	Adam Nekola	polyhaven.com/a/vintage_microwave
+model	Wall Clock	PierreB3D	polyhaven.com/a/wall_clock
+model	Wheelchair 01	Garreth Dean	polyhaven.com/a/wheelchair_01
+model	Wooden Bowl 01	Oliver Harries	polyhaven.com/a/wooden_bowl_01
+model	Wooden Cutting Board	Kuutti Siitonen	polyhaven.com/a/wooden_cutting_board
+model	Wooden Display Shelves 01	James Ray Cock	polyhaven.com/a/wooden_display_shelves_01
+texture	Granite Tile	Charlotte Baglioni	polyhaven.com/a/granite_tile
+texture	Herringbone Parquet	Jenelle van Heerden, Sergej Majboroda	polyhaven.com/a/herringbone_parquet
+texture	Laminate Floor 02	Dario Barresi, Charlotte Baglioni	polyhaven.com/a/laminate_floor_02
+texture	Long White Tiles	Jenelle van Heerden, Sergej Majboroda	polyhaven.com/a/long_white_tiles
+texture	Marble 01	Rob Tuytel	polyhaven.com/a/marble_01
+texture	Oak Veneer 01	Jenelle van Heerden	polyhaven.com/a/oak_veneer_01
+texture	Painted Brick	Amal Kumar	polyhaven.com/a/painted_brick
+texture	Painted Concrete 02	Rob Tuytel	polyhaven.com/a/painted_concrete_02
+texture	Painted Plaster Wall	Amal Kumar	polyhaven.com/a/painted_plaster_wall
+texture	Plastered Wall	Amal Kumar	polyhaven.com/a/plastered_wall
+texture	Rubber Tiles	Amal Kumar	polyhaven.com/a/rubber_tiles

@@ -3,6 +3,7 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace FirstResponse
 {
@@ -69,6 +70,21 @@ namespace FirstResponse
             game.Back();
             Check(TrainingProgress.Load().language == "ar" && Mathf.Approximately(TrainingProgress.Load().volume, .67f), "settings round trip");
             yield return Snapshot("03-menu-ar.png");
+            game.SetMode(ScreenMode.Credits);
+            Check((Resources.Load<TextAsset>("AssetCredits")?.text ?? "").Split('\n').Length > 20, "asset credits list");
+            yield return Snapshot("credits-ar.png");
+            game.Language(false);
+            yield return Snapshot("credits-en.png");
+            var creditsPage = game.GetComponent<TrainingInterface>().document.rootVisualElement.Q<ScrollView>();
+            Check(creditsPage != null, "scrollable credits page");
+            creditsPage.scrollOffset = new Vector2(0, creditsPage.contentContainer.layout.height * .45f);
+            yield return Snapshot("credits-models-en.png");
+            creditsPage.scrollOffset = new Vector2(0, creditsPage.contentContainer.layout.height);
+            yield return Snapshot("credits-textures-en.png");
+            creditsPage.scrollOffset = Vector2.zero;
+            game.Language(true);
+            game.Back();
+            Check(game.Mode == ScreenMode.Menu, "credits back to menu");
             game.ReturnHub();
             Check(game.Hint == game.doors[0] && game.Feedback == "hubTutorial", "hub tutorial and next-room hint");
             yield return ArrivalCapture("hub");
@@ -103,6 +119,7 @@ namespace FirstResponse
             }
             Check(game.Room == 0, "player entered door trigger");
             CheckHint("stove");
+            yield return ArrivalCapture("room0");
             Check(game.ActiveCasualty.model, "rigged adult mesh");
             Check(game.GetComponent<TrainingInterface>().document.rootVisualElement != null, "UI Toolkit root initialized");
             Vector3 start = game.player.transform.position;
@@ -320,6 +337,40 @@ namespace FirstResponse
             game.Language(true);
             yield return Snapshot("arrival-" + name + "-ar.png");
             game.Language(arabic);
+            yield return ReviewViews(name);
+        }
+
+        // Art review stills without the interface: the arrival view, two wide views and the main work area.
+        IEnumerator ReviewViews(string name)
+        {
+            var ui = game.GetComponent<TrainingInterface>().document.rootVisualElement;
+            Transform eye = game.player.eyes.transform;
+            ui.style.display = DisplayStyle.None;
+            yield return ReviewShot("review-" + name + "-arrival.png", eye.position, eye.position + eye.forward);
+            if (name == "hub")
+            {
+                yield return ReviewShot("review-hub-reception.png", new Vector3(-1.5f, 1.65f, -4.2f), new Vector3(-7, .9f, -.6f));
+                yield return ReviewShot("review-hub-waiting.png", new Vector3(1.5f, 1.65f, -4.2f), new Vector3(7.5f, .9f, .5f));
+            }
+            else
+            {
+                Vector3 origin = game.roomSpawns[game.Room].parent.position;
+                Vector3 casualty = game.ActiveCasualty.transform.position;
+                yield return ReviewShot("review-" + name + "-left.png", origin + new Vector3(4.6f, 1.65f, -4.6f), origin + new Vector3(-3, 1, 3.5f));
+                yield return ReviewShot("review-" + name + "-right.png", origin + new Vector3(-4.6f, 1.65f, -4.6f), origin + new Vector3(3.5f, 1, 3));
+                yield return ReviewShot("review-" + name + "-main.png", casualty + new Vector3(-1.3f, 1.45f, -1.6f), casualty + new Vector3(0, .75f, 0));
+            }
+            ui.style.display = DisplayStyle.Flex;
+        }
+
+        IEnumerator ReviewShot(string name, Vector3 from, Vector3 at)
+        {
+            Transform eye = game.player.eyes.transform;
+            var position = eye.position;
+            var rotation = eye.rotation;
+            eye.SetPositionAndRotation(from, Quaternion.LookRotation(at - from));
+            yield return Snapshot(name);
+            eye.SetPositionAndRotation(position, rotation);
         }
 
         void AedPoint(string key)

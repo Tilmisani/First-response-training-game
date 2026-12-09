@@ -24,7 +24,7 @@ namespace FirstResponse
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(.80f, .80f, .82f);
             RenderSettings.ambientEquatorColor = new Color(.64f, .62f, .60f);
-            RenderSettings.ambientGroundColor = new Color(.38f, .36f, .34f);
+            RenderSettings.ambientGroundColor = new Color(.50f, .50f, .50f);
             RenderSettings.ambientIntensity = 1;
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
             RenderSettings.reflectionIntensity = .85f;
@@ -68,15 +68,15 @@ namespace FirstResponse
             var grading = Add<ColorGrading>();
             grading.gradingMode.Override(GradingMode.HighDefinitionRange);
             grading.tonemapper.Override(Tonemapper.ACES);
-            grading.postExposure.Override(.6f);
+            grading.postExposure.Override(.25f);
             grading.temperature.Override(4);
-            grading.saturation.Override(6);
-            grading.contrast.Override(8);
+            grading.saturation.Override(4);
+            grading.contrast.Override(5);
             var bloom = Add<Bloom>();
-            bloom.intensity.Override(1.1f);
-            bloom.threshold.Override(1.1f);
-            bloom.softKnee.Override(.55f);
-            bloom.diffusion.Override(7);
+            bloom.intensity.Override(.35f);
+            bloom.threshold.Override(1.6f);
+            bloom.softKnee.Override(.4f);
+            bloom.diffusion.Override(6);
             var occlusion = Add<AmbientOcclusion>();
             occlusion.mode.Override(AmbientOcclusionMode.MultiScaleVolumetricObscurance);
             occlusion.intensity.Override(.6f);
@@ -123,7 +123,7 @@ namespace FirstResponse
         // One soft-shadowed key per area, everything else unshadowed; diffusers glow above the bloom threshold.
         static void Relight(Transform area, bool hub, Color tint, Vector3 key)
         {
-            var diffuser = Emissive("Luminaire emissive", new Color(1, .97f, .92f), 2.4f);
+            var diffuser = Emissive("Luminaire emissive", new Color(1, .98f, .95f), 1.9f);
             Retexture(area, "Diffuser", diffuser);
             foreach (var light in area.GetComponentsInChildren<Light>(true).Where(l => l.name == "Ceiling light"))
             {
@@ -131,7 +131,7 @@ namespace FirstResponse
                 light.color = tint;
                 // Just below the luminaire rather than touching the ceiling, which would hot-spot it.
                 light.transform.localPosition = new Vector3(light.transform.localPosition.x, 2.85f, light.transform.localPosition.z);
-                light.intensity = hub ? 1.7f : 1.8f;
+                light.intensity = hub ? 1.45f : 1.5f;
                 light.range = hub ? 11 : 9;
             }
             float width = hub ? 20 : 12.2f, depth = hub ? 14 : 11.4f;
@@ -141,7 +141,7 @@ namespace FirstResponse
                 var at = new Vector3(side * width * .27f, 3.14f, depth * .3f);
                 Box(area, "Recessed light well", at.x, at.y + .11f, at.z, 1.5f, .11f, .46f, metal);
                 Box(area, "Diffuser", at.x, at.y + .04f, at.z, 1.36f, .055f, .34f, diffuser);
-                Fill(area, "Ceiling light", new Vector3(at.x, 2.85f, at.z), tint, hub ? 1.7f : 1.7f, hub ? 11 : 9);
+                Fill(area, "Ceiling light", new Vector3(at.x, 2.85f, at.z), tint, hub ? 1.45f : 1.45f, hub ? 11 : 9);
             }
             if (hub)
                 foreach (float x in new[] { 0f })
@@ -149,12 +149,27 @@ namespace FirstResponse
                     {
                         Box(area, "Recessed light well", x, 3.25f, z, 1.5f, .11f, .46f, metal);
                         Box(area, "Diffuser", x, 3.18f, z, 1.36f, .055f, .34f, diffuser);
-                        Fill(area, "Ceiling light", new Vector3(x, 2.85f, z), tint, 1.6f, 10);
+                        Fill(area, "Ceiling light", new Vector3(x, 2.85f, z), tint, 1.4f, 10);
                     }
-            var main = Node(area, "Key light", key).gameObject.AddComponent<Light>();
-            main.type = LightType.Point;
+            // Luminaires are downlights: the floor and work surfaces get the light, the ceiling stays
+            // darker than the diffusers as it does under real recessed fittings.
+            foreach (var light in area.GetComponentsInChildren<Light>(true).Where(l => l.name == "Ceiling light"))
+            {
+                light.type = LightType.Spot;
+                light.transform.localRotation = Quaternion.Euler(90, 0, 0);
+                light.spotAngle = 150;
+                light.innerSpotAngle = 60;
+                var p = light.transform.localPosition;
+                light.transform.localPosition = new Vector3(p.x, 3.1f, p.z);
+                light.intensity *= 1.15f;
+            }
+            var main = Node(area, "Key light", new Vector3(key.x, 3.0f, key.z)).gameObject.AddComponent<Light>();
+            main.type = LightType.Spot;
+            main.transform.localRotation = Quaternion.Euler(90, 0, 0);
+            main.spotAngle = 140;
+            main.innerSpotAngle = 50;
             main.color = tint;
-            main.intensity = hub ? 1.9f : 2.1f;
+            main.intensity = hub ? 1.6f : 1.75f;
             main.range = hub ? 13 : 10;
             main.shadows = LightShadows.Soft;
             main.shadowStrength = .78f;

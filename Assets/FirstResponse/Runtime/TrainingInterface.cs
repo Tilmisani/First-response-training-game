@@ -76,7 +76,7 @@ namespace FirstResponse
                 case ScreenMode.Results: Results(); break;
                 case ScreenMode.Credits:
                     Frame("credits");
-                    Text(new Rect(326, 237, 628, 244), T("creditbody"), 24, White, true);
+                    ReadingPanel(new Rect(326, 200, 628, 372), Credits(), 17, White);
                     BackButton();
                     break;
             }
@@ -85,6 +85,29 @@ namespace FirstResponse
         }
 
         string T(string key) => game.Text.Get(key, Ar);
+
+        // Scrollable credits: people and licences, then every Poly Haven model and texture in the build
+        // (Resources/AssetCredits.txt is written by the scene builder from what it actually places).
+        string creditsText;
+        bool creditsArabic;
+        string Credits()
+        {
+            if (creditsText != null && creditsArabic == Ar) return creditsText;
+            var text = new System.Text.StringBuilder();
+            foreach (string key in new[] { "creditbody", "creditsCharacters", "creditsFont", "creditsEngine", "creditsOriginal", "creditsProcedural" })
+                text.Append(T(key)).Append("\n\n");
+            var rows = (Resources.Load<UnityEngine.TextAsset>("AssetCredits")?.text ?? "").Split('\n')
+                .Select(row => row.TrimEnd('\r').Split('\t')).Where(cells => cells.Length >= 3).ToList();
+            foreach (var (type, heading) in new[] { ("model", "creditsModels"), ("texture", "creditsTextures") })
+            {
+                text.Append(T(heading)).Append('\n');
+                foreach (var cells in rows.Where(cells => cells[0] == type))
+                    text.Append(cells[1]).Append("  ·  ").Append(cells[2]).Append('\n');
+                text.Append('\n');
+            }
+            creditsArabic = Ar;
+            return creditsText = text.ToString().TrimEnd();
+        }
         Rect Mirror(Rect r) => Ar ? new Rect(W - r.xMax, r.y, r.width, r.height) : r;
 
         TElement Element<TElement>(Rect r) where TElement : VisualElement, new()

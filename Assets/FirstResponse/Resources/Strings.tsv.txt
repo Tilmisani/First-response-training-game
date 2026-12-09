@@ -39,7 +39,14 @@ hold	Hold click to treat	اضغط باستمرار للعلاج
 phoneKey	C · Simulated emergency call	C · اتصال طوارئ محاكى
 remote	A dispatcher and a nearby bystander are simulated.	يحاكي التدريب موظف الطوارئ وشخصًا قريبًا للمساعدة.
 disclaimer	This simulation provides introductory first-aid education. It does not replace certified practical training, professional medical advice, or instructions from emergency services.	تقدم هذه المحاكاة تدريبًا تمهيديًا على الإسعافات الأولية. وهي لا تغني عن التدريب العملي المعتمد، أو المشورة الطبية المتخصصة، أو تعليمات خدمات الطوارئ.
-creditbody	CCAI431 Mixed Reality · University of Jeddah. Procedural environments, character rigs and audio. Noto Sans Arabic is used under the SIL Open Font License.	مقرر الواقع المختلط CCAI431 · جامعة جدة. البيئات وهياكل الشخصيات والصوت مولدة برمجيًا. يُستخدم خط Noto Sans Arabic بموجب ترخيص الخط المفتوح SIL.
+creditbody	CCAI431 Mixed Reality · University of Jeddah. Created by MOSTAFA AL-TILMISANI.	مقرر الواقع المختلط CCAI431 · جامعة جدة. من تصميم MOSTAFA AL-TILMISANI.
+creditsCharacters	Casualty characters: MakeHuman community, exported with MPFB 2 under CC0 1.0 (makehumancommunity.org).	شخصيات المصابين: مجتمع MakeHuman، صُدّرت باستخدام MPFB 2 بموجب ترخيص CC0 1.0 (makehumancommunity.org).
+creditsFont	Font: Noto Sans Arabic by the Noto project, SIL Open Font License 1.1.	الخط: Noto Sans Arabic من مشروع Noto، بموجب ترخيص الخط المفتوح SIL 1.1.
+creditsEngine	Rendering effects: Unity Post Processing package, Unity Companion License.	مؤثرات العرض: حزمة Unity Post Processing، بموجب ترخيص Unity Companion.
+creditsOriginal	Room layouts, training equipment, injury and water effects, animation, music and sounds were made for this project and are dedicated to the public domain under CC0 1.0.	صُمّمت مخططات الغرف ومعدات التدريب ومؤثرات الإصابات والماء والحركة والموسيقى والأصوات خصيصًا لهذا المشروع، وهي مُهداة إلى الملك العام بموجب CC0 1.0.
+creditsProcedural	The clinic vinyl floor, ceiling tiles, painted blockwork, rug and safety signs were generated in code for this project.	أُنشئت أرضية الفينيل في العيادة والبلاطات السقفية والجدران المطلية والسجادة ولافتات السلامة برمجيًا لهذا المشروع.
+creditsModels	3D models · Poly Haven · CC0 1.0 (polyhaven.com)	النماذج ثلاثية الأبعاد · Poly Haven · CC0 1.0 (polyhaven.com)
+creditsTextures	Surface textures · Poly Haven · CC0 1.0 (polyhaven.com)	خامات الأسطح · Poly Haven · CC0 1.0 (polyhaven.com)
 room0	01  Kitchen · Thermal burn	01  المطبخ · حرق حراري
 room1	02  Workshop · Severe bleeding	02  الورشة · نزيف شديد
 room2	03  Restaurant · Choking	03  المطعم · اختناق
@@ -271,7 +278,7 @@ chokingCount	Back blows {0}/5 · Thrusts {1}	ضربات الظهر {0}/5 · ال
 creditsCabinet	Open or close the credits cabinet	افتح خزانة فريق العمل أو أغلقها
 createdBy	Created by	من تصميم
 creatorName	MOSTAFA AL-TILMISANI	MOSTAFA AL-TILMISANI
-cabinetCredits	Characters · MakeHuman   |   Font · Noto	الشخصيات · MakeHuman   |   الخط · Noto
+cabinetCredits	Characters · MakeHuman   |   Models · Poly Haven   |   Font · Noto	الشخصيات · MakeHuman   |   النماذج · Poly Haven   |   الخط · Noto
 tapOff	Water turned off.	تم إغلاق الصنبور.
 need.dressing	Pick up the workshop dressing to apply pressure.	التقط ضمادة الورشة لتضغط على الجرح.
 hubTutorial	Welcome to the training centre. Move with WASD and look with the mouse. Follow the teal marker to the Kitchen entrance, press E to open it, then walk through. Each room ends at its handover tablet.	مرحبًا بك في مركز التدريب. تحرّك بمفاتيح WASD وانظر بالفأرة. اتبع العلامة الفيروزية إلى مدخل المطبخ، واضغط E لفتحه ثم ادخل. تنتهي كل غرفة عند جهاز تسليم المصاب.

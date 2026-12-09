@@ -302,18 +302,6 @@
    ]
   },
   {
-   "id": "WetFloorSign_01",
-   "name": "Wet Floor Sign 01",
-   "type": "model",
-   "authors": "Fran Calvente",
-   "url": "https://polyhaven.com/a/WetFloorSign_01",
-   "dimensions": [
-    300.0548481941223,
-    358.5093021392822,
-    629.5440040994436
-   ]
-  },
-  {
    "id": "spray_paint_bottles",
    "name": "Spray Paint Bottles",
    "type": "model",
@@ -338,15 +326,15 @@
    ]
   },
   {
-   "id": "dining_chair_02",
-   "name": "Dining Chair 02",
+   "id": "painted_wooden_chair_01",
+   "name": "Painted Wooden Chair 01",
    "type": "model",
-   "authors": "James Ray Cock",
-   "url": "https://polyhaven.com/a/dining_chair_02",
+   "authors": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/painted_wooden_chair_01",
    "dimensions": [
-    433.5707724094391,
-    576.4201134443283,
-    973.3776897192001
+    431.75144493579865,
+    539.8241728544235,
+    956.4821355743334
    ]
   },
   {
@@ -362,15 +350,15 @@
    ]
   },
   {
-   "id": "wine_bottles_01",
-   "name": "Wine Bottles 01",
+   "id": "tea_set_01",
+   "name": "Tea Set 01",
    "type": "model",
-   "authors": "Rico Cilliers, Jurita Burger",
-   "url": "https://polyhaven.com/a/wine_bottles_01",
+   "authors": "James Ray Cock, Rico Cilliers, Jurita Burger",
+   "url": "https://polyhaven.com/a/tea_set_01",
    "dimensions": [
-    676.3246953487396,
-    80.56290075182915,
-    331.367195234634
+    918.4822738170624,
+    483.876571059227,
+    164.99304870376363
    ]
   },
   {
@@ -530,15 +518,15 @@
    ]
   },
   {
-   "id": "hanging_picture_frame_01",
-   "name": "Hanging Picture Frame 01",
+   "id": "fancy_picture_frame_01",
+   "name": "Fancy Picture Frame 01",
    "type": "model",
-   "authors": "James Ray Cock",
-   "url": "https://polyhaven.com/a/hanging_picture_frame_01",
+   "authors": "Rob Tuytel, Rico Cilliers",
+   "url": "https://polyhaven.com/a/fancy_picture_frame_01",
    "dimensions": [
-    593.999981880188,
-    15.749315607536118,
-    840.999960899353
+    603.030264377594,
+    19.993074471130967,
+    464.12645280361176
    ]
   },
   {
@@ -602,30 +590,6 @@
    ]
   },
   {
-   "id": "football",
-   "name": "Football",
-   "type": "model",
-   "authors": "Amal Kumar",
-   "url": "https://polyhaven.com/a/football",
-   "dimensions": [
-    508.87757539749146,
-    222.1573293209076,
-    221.88469767570496
-   ]
-  },
-  {
-   "id": "plastic_crate_01",
-   "name": "Plastic Crate 01",
-   "type": "model",
-   "authors": "PierreB3D",
-   "url": "https://polyhaven.com/a/plastic_crate_01",
-   "dimensions": [
-    298.00063371658325,
-    408.00413489341736,
-    264.1694247722626
-   ]
-  },
-  {
    "id": "medical_box",
    "name": "Medical Box",
    "type": "model",
@@ -635,30 +599,6 @@
     525.4814624786377,
     350.16927123069763,
     97.5121483206749
-   ]
-  },
-  {
-   "id": "mounted_fluorescent_lights",
-   "name": "Mounted Fluorescent Lights",
-   "type": "model",
-   "authors": "Ulan Cabanilla",
-   "url": "https://polyhaven.com/a/mounted_fluorescent_lights",
-   "dimensions": [
-    912.1809005737305,
-    645.4365849494934,
-    35.35318718786584
-   ]
-  },
-  {
-   "id": "metal_stool_02",
-   "name": "Metal Stool 02",
-   "type": "model",
-   "authors": "Ulan Cabanilla",
-   "url": "https://polyhaven.com/a/metal_stool_02",
-   "dimensions": [
-    448.09985160827637,
-    473.0903208255768,
-    458.12273025512695
    ]
   },
   {
@@ -698,18 +638,6 @@
    ]
   },
   {
-   "id": "standing_chalkboard_01",
-   "name": "Standing Chalkboard 01",
-   "type": "model",
-   "authors": "ParzivalCG",
-   "url": "https://polyhaven.com/a/standing_chalkboard_01",
-   "dimensions": [
-    919.5267558097839,
-    758.704662322998,
-    1509.0324000189241
-   ]
-  },
-  {
    "id": "binder_notebook",
    "name": "Binder Notebook",
    "type": "model",
@@ -722,36 +650,25 @@
    ]
   },
   {
-   "id": "large_grey_tiles",
-   "name": "Large Grey Tiles",
+   "id": "marble_01",
+   "name": "Marble 01",
    "type": "texture",
    "authors": "Rob Tuytel",
-   "url": "https://polyhaven.com/a/large_grey_tiles",
+   "url": "https://polyhaven.com/a/marble_01",
    "dimensions": [
-    3000.0,
-    3000.0
+    1500.0,
+    1500.0
    ]
   },
   {
-   "id": "floor_tiles_06",
-   "name": "Floor Tiles 06",
+   "id": "long_white_tiles",
+   "name": "Long White Tiles",
    "type": "texture",
-   "authors": "Rob Tuytel",
-   "url": "https://polyhaven.com/a/floor_tiles_06",
+   "authors": "Jenelle van Heerden, Sergej Majboroda",
+   "url": "https://polyhaven.com/a/long_white_tiles",
    "dimensions": [
-    3000.0,
-    3000.0
-   ]
-  },
-  {
-   "id": "interior_tiles",
-   "name": "Interior Tiles",
-   "type": "texture",
-   "authors": "Charlotte Baglioni",
-   "url": "https://polyhaven.com/a/interior_tiles",
-   "dimensions": [
-    1899.9998569488525,
-    1899.9998569488525
+    1269.9999809265137,
+    1269.9999809265137
    ]
   },
   {
@@ -766,25 +683,14 @@
    ]
   },
   {
-   "id": "garage_floor",
-   "name": "Garage Floor",
+   "id": "painted_concrete_02",
+   "name": "Painted Concrete 02",
    "type": "texture",
-   "authors": "Jenelle van Heerden",
-   "url": "https://polyhaven.com/a/garage_floor",
+   "authors": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/painted_concrete_02",
    "dimensions": [
-    1886.4402770996094,
-    1886.4402770996094
-   ]
-  },
-  {
-   "id": "concrete_block_wall",
-   "name": "Concrete Block Wall",
-   "type": "texture",
-   "authors": "Charlotte Baglioni",
-   "url": "https://polyhaven.com/a/concrete_block_wall",
-   "dimensions": [
-    2000.0,
-    2000.0
+    4000.0,
+    4000.0
    ]
   },
   {
@@ -818,17 +724,6 @@
    "dimensions": [
     1699.9999284744263,
     1700.0000476837158
-   ]
-  },
-  {
-   "id": "fabric_pattern_05",
-   "name": "Fabric Pattern 05",
-   "type": "texture",
-   "authors": "Rob Tuytel",
-   "url": "https://polyhaven.com/a/fabric_pattern_05",
-   "dimensions": [
-    500.0,
-    499.9999403953552
    ]
   },
   {
