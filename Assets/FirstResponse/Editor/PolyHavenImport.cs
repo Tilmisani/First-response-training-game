@@ -16,10 +16,23 @@ namespace FirstResponse
         };
 
         // Bump when the rules change so Unity reimports the library.
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         void OnPreprocessModel()
         {
+            if (assetPath.StartsWith("Assets/FirstResponse/Art/ResponderHands/"))
+            {
+                // Static posed hands from Tools/responder_hands.py; materials are assigned in ResponderHands.cs.
+                var hand = (ModelImporter)assetImporter;
+                hand.importCameras = hand.importLights = hand.addCollider = hand.importAnimation = false;
+                hand.animationType = ModelImporterAnimationType.None;
+                hand.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+                hand.materialLocation = ModelImporterMaterialLocation.InPrefab;
+                hand.importBlendShapes = false;
+                hand.meshCompression = ModelImporterMeshCompression.Off;
+                hand.isReadable = true;
+                return;
+            }
             if (!assetPath.StartsWith(Folder)) return;
             var model = (ModelImporter)assetImporter;
             model.importCameras = false;

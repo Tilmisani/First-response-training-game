@@ -75,15 +75,12 @@ namespace FirstResponse
             eye.gameObject.AddComponent<AudioListener>();
             game.player = player.gameObject.AddComponent<TrainingPlayer>();
             game.player.eyes = camera;
-            var nitrile = Mat("Responder nitrile", 0x408eaa, .25f);
+            HandMaterials();
+            CheckHandFrame();
             game.player.gloveView = Node(eye, "Put on nitrile gloves", Spot(0, -.25f, .47f));
             for (int side = -1; side <= 1; side += 2)
-            {
-                var hand = Node(game.player.gloveView, "Responder glove", Spot(side * .108f, 0, 0));
-                hand.localEulerAngles = Spot(-56, side * -9, side * -8);
-                if (side < 0) hand.localScale = Spot(-1, 1, 1);
-                MakeGlove(hand, nitrile);
-            }
+                ResponderHand(game.player.gloveView, "Responder glove", "Relaxed", side < 0, Spot(side * .108f, 0, 0),
+                    Quaternion.Euler(-56, side * -9, side * -8), true);
             game.player.gloveView.gameObject.SetActive(false);
             const int rooms = TrainingProgress.RoomCount;
             game.roomSpawns = new Transform[rooms];

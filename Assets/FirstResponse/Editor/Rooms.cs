@@ -301,9 +301,12 @@ namespace FirstResponse
             var gloves = StationAt(r, "gloves", Spot(-2.99f, 1.18f, .55f), StationKind.Gloves, Size(.32f, .14f, .23f));
             Box(gloves.transform, "Nitrile glove dispenser", 0, 0, 0, .30f, .108f, .20f, glass);
             Box(gloves.transform, "Dispenser aperture", 0, .056f, 0, .115f, .006f, .06f, dark);
+            // The next glove's cuff pulled up through the aperture.
+            if (!nitrileHand) HandMaterials();
             var dispensed = Node(gloves.transform, "Visible nitrile glove", Spot(0, .066f, 0));
-            dispensed.localScale = Vector3.one * .75f;
-            MakeGlove(dispensed, Mat("Responder nitrile", 0x408eaa, .25f));
+            Shape(dispensed, "Glove cuff", Spot(0, .012f, 0), Size(.07f, .03f, .012f), nitrileHand, PrimitiveType.Sphere);
+            var fold = Shape(dispensed, "Glove fold", Spot(.012f, .028f, .004f), Size(.05f, .028f, .01f), nitrileHand, PrimitiveType.Sphere);
+            fold.localEulerAngles = Spot(0, 0, 24);
             StationAt(r, "inspect", ChairCasualty + Spot(0, 1.55f, -.26f), StationKind.Choice, Size(.44f, .33f, .25f));
             var pressure = StationAt(r, "pressure", ChairCasualty + Spot(.20f, 1.16f, -.34f), StationKind.Hold, Size(.44f, .24f, .29f));
             pressure.seconds = 8;

@@ -268,6 +268,7 @@ namespace FirstResponse
                 device.leads[i] = lead;
             }
             device.cursorPad = Electrode(actor.transform.parent, "Held electrode preview", Vector3.zero);
+            PadHand(device.cursorPad);
             device.cursorPad.gameObject.SetActive(false);
             device.prep = StationAt(actor.transform.parent, "bareChest", actor.breathingContact.position - actor.transform.parent.position,
                 StationKind.PrepareChest, Size(.29f, .25f, .18f));
@@ -315,26 +316,6 @@ namespace FirstResponse
             EditorUtility.SetDirty(mesh);
             dressing.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             dressing.gameObject.AddComponent<MeshRenderer>().sharedMaterial = cloth;
-        }
-
-        static void MakeGlove(Transform hand, Material nitrile, bool extendedSleeve = false)
-        {
-            Ellipsoid(hand, "Palm", Spot(0, .005f, .012f), Size(.087f, .032f, .102f), nitrile);
-            for (int i = 0; i < 4; i++)
-            {
-                float x = -.034f + .023f * i;
-                float length = new[] { .047f, .061f, .057f, .041f }[i];
-                var finger = Shape(hand, "Nitrile finger " + i, Spot(x, .003f, .046f + length * .28f),
-                    Size(.020f, .022f, length), nitrile, PrimitiveType.Sphere);
-                finger.localEulerAngles = Spot(0, (i - 1.5f) * -5, 0);
-            }
-            var thumb = Shape(hand, "Nitrile thumb", Spot(.046f, -.005f, .021f), Size(.020f, .025f, .053f), nitrile, PrimitiveType.Sphere);
-            thumb.localEulerAngles = Spot(0, 44, 0);
-            Ellipsoid(hand, "Wrist inside cuff", Spot(0, .010f, -.049f), Size(.067f, .029f, .071f), nitrile);
-            Ellipsoid(hand, "Rolled glove cuff", Spot(0, .012f, -.077f), Size(.070f, .036f, .017f), nitrile);
-            var sleeve = Shape(hand, "Sleeved forearm", Spot(0, extendedSleeve ? .065f : .024f, extendedSleeve ? -.299f : -.124f),
-                Size(.072f, extendedSleeve ? .086f : .054f, extendedSleeve ? .453f : .138f), navy, PrimitiveType.Sphere);
-            if (extendedSleeve) sleeve.localEulerAngles = Spot(12, 0, 0);
         }
 
         static Transform Electrode(Transform parent, string label, Vector3 position)

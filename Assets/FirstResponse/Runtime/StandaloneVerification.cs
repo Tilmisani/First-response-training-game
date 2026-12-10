@@ -224,7 +224,16 @@ namespace FirstResponse
             At("thrust");
             Check(game.Attempt.Thrusts == 0 && game.Feedback == "need.blow", "invalid early thrust blocked");
             for (int i = 0; i < 5; i++) At("blow");
-            for (int i = 0; i < 3; i++) At("thrust");
+            var choking = game.ActiveCasualty;
+            yield return null;
+            Check(choking.backBlowHand.activeSelf, "back blow shows the heel of the responder's hand");
+            Vector3 behind = choking.rig.forward, flank = Vector3.Cross(Vector3.up, behind).normalized;
+            yield return CloseCapture(choking.backContact.position, behind * .55f + flank * .28f + Vector3.up * .12f, "07a-back-blow.png");
+            At("thrust");
+            yield return null;
+            Check(choking.thrustHands.activeSelf, "abdominal thrust shows fist and covering hand");
+            yield return CloseCapture(choking.thrustHands.transform.position, -behind * .75f + flank * .85f + Vector3.up * .25f, "07b-abdominal-thrust.png");
+            for (int i = 0; i < 2; i++) At("thrust");
             At("blow");
             Check(game.Attempt.Has("clear") && game.Attempt.Blows == 5 && game.Feedback == "need.stop", "choking treatment stops after clearance");
             At("monitor");
@@ -263,6 +272,10 @@ namespace FirstResponse
             Check(game.Mode == ScreenMode.Placement && game.CloseView, "CPR available before AED pickup and diagnosis choice");
             yield return Snapshot("09a-placement.png");
             VerifyPlacement();
+            yield return null;
+            var gymCasualty = game.ActiveCasualty;
+            Check(gymCasualty.rescuerHands.gameObject.activeSelf, "hands placed for compressions");
+            yield return CloseCapture(gymCasualty.sternum.position, gymCasualty.sternum.right * .42f + Vector3.up * .30f, "09a2-cpr-hands.png");
             Vector3 kneelingPosition = game.player.eyes.transform.position;
             game.ApplyCompression(0);
             game.ApplyCompression(.83f);
@@ -284,6 +297,10 @@ namespace FirstResponse
             var eye = game.player.eyes.transform;
             Check(!game.UseAedPointer(new Ray(eye.position, Vector3.up)) && game.HasPadInHand, "missed pad placement retains the pad");
             yield return Snapshot("09b-pad-outlines.png");
+            var trainer = game.aedTrainer.GetComponent<AedTrainer>();
+            trainer.AimPad(new Ray(eye.position, trainer.sites[0].position - eye.position), game.Attempt);
+            Check(trainer.cursorPad.gameObject.activeSelf, "electrode held over the chest");
+            yield return CloseCapture(trainer.sites[0].position, trainer.sites[0].up * .42f + Vector3.up * .15f + trainer.transform.right * .2f, "09b2-pad-in-hand.png");
             for (int i = 0; i < 2; i++)
             {
                 if (i > 0) { yield return null; AedPoint("pickPad"); }

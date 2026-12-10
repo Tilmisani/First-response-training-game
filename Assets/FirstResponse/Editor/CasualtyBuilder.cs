@@ -85,9 +85,9 @@ namespace FirstResponse
                     actor.dressing.gameObject.SetActive(false);
                     if (index == 1)
                     {
-                        var hands = Node(actor.injuryContact, "Direct pressure responder", Spot(0, .018f, -.025f));
+                        var hands = Node(actor.injuryContact, "Direct pressure responder", Spot(0, 0, -.02f));
                         actor.pressureHands = hands;
-                        MakeGlove(hands, Mat("Responder nitrile", 0x408eaa, .25f), true);
+                        PressureHands(hands);
                         hands.gameObject.SetActive(false);
                     }
                 }
@@ -225,6 +225,7 @@ namespace FirstResponse
             }
             Require(body && outfit, "skinned casualty materials " + index);
             BindAnatomy(actor, body, leftShoulder, Skin("upperarm_r"), outfit);
+            if (index == 2) ChokingHands(actor);
         }
 
         static Vector3 HandCentre(CasualtyActor actor) =>
@@ -243,14 +244,7 @@ namespace FirstResponse
             }
             outline.gameObject.SetActive(false);
             var hands = actor.rescuerHands = Node(actor.sternum, "Stacked responder hands", Spot(0, .023f, 0));
-            var gloves = Mat("Responder nitrile", 0x408eaa, .25f);
-            for (int i = 0; i < 2; i++)
-            {
-                var hand = Node(hands, i == 0 ? "Lower responder hand" : "Upper responder hand",
-                    Spot(i * .008f, .023f * i, -.008f * i));
-                hand.localEulerAngles = Spot(i * -5, i * 19, 0);
-                MakeGlove(hand, gloves, true);
-            }
+            CompressionHands(hands, .023f);
             hands.gameObject.SetActive(false);
         }
 

@@ -26,6 +26,12 @@ namespace FirstResponse
         // Anaphylaxis room: the outer mid-thigh injection site and the pen shown there and after use.
         public Transform thighContact;
         public GameObject injectorAtThigh, usedInjector;
+        // Choking: the responder's hand shown briefly at each back blow and abdominal thrust.
+        public GameObject backBlowHand, thrustHands;
+        HandSkin[] handSkins;
+        int seenBlows, seenThrusts;
+        float strikeUntil;
+        bool strikeIsThrust;
         float nextCough;
         bool activeCase;
         bool restingOnFloor;
@@ -52,6 +58,9 @@ namespace FirstResponse
             airwaySound.volume = .42f;
             standingRotation = transform.localRotation;
             if (rescuerHands) handsRest = rescuerHands.localPosition;
+            var skins = new System.Collections.Generic.List<HandSkin>(GetComponentsInChildren<HandSkin>(true));
+            if (pourJug) skins.AddRange(pourJug.GetComponentsInChildren<HandSkin>(true));
+            handSkins = skins.ToArray();
         }
 
         public void Prepare(Attempt attempt)
@@ -65,6 +74,8 @@ namespace FirstResponse
             nextGasp = Time.time + 2.5f;
             nextCough = Time.time + 3f;
             pose = (CasualtyPose)(-1);
+            seenBlows = seenThrusts = 0;
+            strikeUntil = 0;
             Sync(attempt, null);
             animator.Play(attempt.Pose.ToString(), 0, 0);
             animator.Update(0);
@@ -86,7 +97,18 @@ namespace FirstResponse
                 sound.PlayOneShot(SoundBank.Get(5), .22f);
                 nextCough = Time.time + Random.Range(6f, 9f);
             }
-            if (pressureHands) pressureHands.gameObject.SetActive(pressure && attempt.GlovesWorn);
+            if (pressureHands) pressureHands.gameObject.SetActive(pressure);
+            if (handSkins != null) foreach (var hand in handSkins) hand.Wear(attempt.GlovesWorn);
+            if (attempt.Blows != seenBlows || attempt.Thrusts != seenThrusts)
+            {
+                strikeIsThrust = attempt.Thrusts != seenThrusts;
+                if (attempt.Blows > seenBlows || attempt.Thrusts > seenThrusts) strikeUntil = Time.time + .8f;
+                seenBlows = attempt.Blows;
+                seenThrusts = attempt.Thrusts;
+            }
+            bool striking = activeCase && Time.time < strikeUntil;
+            if (backBlowHand) backBlowHand.SetActive(striking && !strikeIsThrust);
+            if (thrustHands) thrustHands.SetActive(striking && strikeIsThrust);
             bool woundCovered = attempt.Has("cover") || attempt.Has("pressure");
             var next = cooling || pressure ? CasualtyPose.Treatment : attempt.Pose;
             if (dressing) dressing.gameObject.SetActive(!Preview && (woundCovered || pressure));

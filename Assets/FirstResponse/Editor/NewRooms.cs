@@ -125,6 +125,7 @@ namespace FirstResponse
             Shape(jug, "Jug water", Spot(0, .06f, 0), Size(.10f, .055f, .10f), water, PrimitiveType.Cylinder);
             Box(jug, "Jug spout", 0, .165f, .055f, .04f, .02f, .03f, clear);
             Box(jug, "Jug handle", 0, .10f, -.07f, .016f, .11f, .02f, clear);
+            JugHand(jug, Spot(0, .10f, -.072f));
             var stream = Node(jug, "Poured water", Vector3.zero).gameObject.AddComponent<LineRenderer>();
             stream.useWorldSpace = true;
             stream.positionCount = 3;
@@ -201,6 +202,7 @@ namespace FirstResponse
             // The rig bones carry import scale: keep the pen at real size.
             pressed.localScale = Vector3.one / actor.thighContact.lossyScale.x;
             AutoInjector(pressed, false, false, Quaternion.identity);
+            PenGripHand(pressed, .085f);
             actor.injectorAtThigh = pressed.gameObject;
             pressed.gameObject.SetActive(false);
             var used = Node(r, "Used auto-injector", ChairCasualty + Spot(-.42f, .02f, -.55f));
