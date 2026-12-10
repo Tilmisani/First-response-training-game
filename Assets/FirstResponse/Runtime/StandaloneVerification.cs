@@ -446,6 +446,13 @@ namespace FirstResponse
             yield return ReviewCapture(hives.position, hives.up * .25f + Vector3.up * .04f, "r4-11-hives-neck");
             var armHives = allergic.hives[1].transform.parent;
             yield return ReviewCapture(armHives.position, armHives.up * .25f + Vector3.up * .08f, "r4-12-hives-forearm");
+            Check(allergic.face && allergic.swellingShape >= 0 && allergic.face.GetBlendShapeWeight(allergic.swellingShape) > 80 && allergic.flush,
+                "lips and eyelids swollen, face flushed before adrenaline");
+            var faceBone = allergic.flush.transform.parent;
+            Vector3 faceFront = -allergic.rig.forward;
+            Vector3 faceCentre = faceBone.position + faceBone.up * .05f + faceFront * .08f;
+            yield return ReviewCapture(faceCentre, faceFront * .42f + Vector3.up * .03f, "r4-13-face-swelling");
+            yield return ReviewCapture(faceCentre, faceFront * .30f + allergic.rig.right * .28f, "r4-14-face-swelling-side");
             CheckHint("injector");
             At("autoCap");
             Check(game.Feedback == "need.injector" && !game.Attempt.Has("autoCap"), "cap step needs the casualty's own pen");
@@ -462,6 +469,11 @@ namespace FirstResponse
             Check(game.Attempt.Has("autoHold") && game.Attempt.Condition.Controlled, "pen held for the stated time");
             yield return null;
             Check(!allergic.Wheezing, "wheeze stops once adrenaline is given");
+            float swollen = allergic.face.GetBlendShapeWeight(allergic.swellingShape);
+            yield return new WaitForSeconds(9f);
+            Check(allergic.face.GetBlendShapeWeight(allergic.swellingShape) < swollen - 25, "swelling settles after adrenaline (" +
+                swollen.ToString("F0") + " -> " + allergic.face.GetBlendShapeWeight(allergic.swellingShape).ToString("F0") + ")");
+            yield return ReviewCapture(faceCentre, faceFront * .42f + Vector3.up * .03f, "r4-15-face-after-adrenaline");
             At("autoTime");
             yield return null;
             Check(game.Attempt.Has("autoTime") && allergic.usedInjector.activeSelf && !allergic.injectorAtThigh.activeSelf, "pen removed and time noted");

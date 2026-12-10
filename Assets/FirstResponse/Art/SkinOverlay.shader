@@ -3,7 +3,7 @@
 // with coverage alpha, relief, moist smoothness and an optional height map for visible depth.
 // Vertex colour alpha shapes the coverage (patchy hives, soft region edges); _Amount fades the
 // whole overlay (hives and flushing settle after adrenaline); _Clip keeps a single decal inside
-// its 0..1 rectangle; _Flow slides a wet sheen along the texture's U axis (running blood).
+// its 0..1 rectangle; _Flow slides a wet sheen along the texture V axis (running blood).
 Shader "FirstResponse/Skin Overlay"
 {
     Properties
@@ -49,8 +49,8 @@ Shader "FirstResponse/Skin Overlay"
             half sheen = 0;
             if (_Flow != 0)
             {
-                // Bands of fresh blood running along the trail catch the light as they move.
-                half wave = frac(uv.x * 3 - _Time.y * _Flow);
+                // Bands of fresh blood running down the trails (texture V) catch the light as they move.
+                half wave = frac(uv.y * 4 - _Time.y * _Flow);
                 sheen = smoothstep(0, .25, wave) * (1 - smoothstep(.25, .6, wave));
             }
             o.Albedo = c.rgb * input.color.rgb * (1 - _Wet * .12) * (1 + sheen * .25);

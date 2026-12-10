@@ -609,6 +609,120 @@ namespace FirstResponse
             return renderers.ToArray();
         }
 
+
+        // Anaphylaxis: angioedema of the lips and eyelids as a blend shape on a copy of this casualty's
+        // body mesh (the vertices of the lips and lids pushed out along their normals), and facial
+        // flushing as a skinned overlay of the face and neck that carries the same blend shape.
+        // CasualtyActor drives both from the casualty's condition and settles them after adrenaline.
+        static void Angioedema(CasualtyActor actor, SkinnedMeshRenderer body, SkinData skin, Transform rig, Vector3 front)
+        {
+            Transform Bone(string bone) => skin.body.bones.FirstOrDefault(b => b && b.name == bone);
+            var head = Bone("head");
+            var neck = Bone("neck_01");
+            var eyes = body.transform.parent.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                .FirstOrDefault(r => r.name.ToLowerInvariant().Contains("low-poly"));
+            Require(head && neck && eyes, "head, neck and eye meshes for the anaphylaxis face");
+            var baked = new Mesh();
+            eyes.BakeMesh(baked);
+            var eyePoints = baked.vertices.Select(p => eyes.transform.position + eyes.transform.rotation * p).ToArray();
+            Object.DestroyImmediate(baked);
+            Vector3 side = rig.right;
+            var leftEye = eyePoints.Where(p => Vector3.Dot(p - head.position, side) < 0).ToArray();
+            var rightEye = eyePoints.Where(p => Vector3.Dot(p - head.position, side) >= 0).ToArray();
+            Require(leftEye.Length > 8 && rightEye.Length > 8, "two eyes");
+            Vector3 eyeL = leftEye.Aggregate(Vector3.zero, (a, b) => a + b) / leftEye.Length;
+            Vector3 eyeR = rightEye.Aggregate(Vector3.zero, (a, b) => a + b) / rightEye.Length;
+            float ipd = Vector3.Distance(eyeL, eyeR);
+            Vector3 lateral = (eyeR - eyeL).normalized;
+            Vector3 forward = Vector3.ProjectOnPlane(front, lateral).normalized;
+            Vector3 up = Vector3.Cross(forward, lateral).normalized;
+            if (Vector3.Dot(up, rig.up) < 0) up = -up;
+            Vector3 mid = (eyeL + eyeR) / 2;
+            var faceBones = skin.Bones(false, head);
+            int count = skin.bind.Length;
+            // The mouth: the most forward skin on the midline about one eye-spacing below the eyes.
+            Vector3 target = mid - up * .92f * ipd;
+            int mouth = -1;
+            float best = float.NegativeInfinity;
+            for (int v = 0; v < count; v++)
+            {
+                if (skin.Share(v, faceBones) < .5f) continue;
+                Vector3 rel = skin.world[v] - target;
+                if (Mathf.Abs(Vector3.Dot(rel, lateral)) > .006f || Mathf.Abs(Vector3.Dot(rel, up)) > .25f * ipd) continue;
+                float ahead = Vector3.Dot(rel, forward);
+                if (ahead > best) { best = ahead; mouth = v; }
+            }
+            Require(mouth >= 0, "mouth found on the face");
+            Vector3 lips = skin.world[mouth] - up * .004f;
+            float lipFront = Vector3.Dot(skin.world[mouth] - mid, forward);
+            var lipWeight = new float[count];
+            var lift = new float[count];
+            for (int v = 0; v < count; v++)
+            {
+                if (skin.Share(v, faceBones) < .5f) continue;
+                Vector3 p = skin.world[v];
+                // Lips: an ellipse round the mouth, front surface only (not the inside of the mouth).
+                Vector3 rel = p - lips;
+                float x = Vector3.Dot(rel, lateral) / (.43f * ipd), y = Vector3.Dot(rel, up) / (.24f * ipd);
+                float depth = lipFront - Vector3.Dot(p - mid, forward);
+                float lip = (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.5f, 1, x * x + y * y))) * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.010f, .02f, depth)));
+                lipWeight[v] = lip;
+                float swell = lip * .0065f;
+                // Eyelids: the skin in front of each eyeball, upper lid most, puffing out round the eye.
+                foreach (var eye in new[] { eyeL, eyeR })
+                {
+                    Vector3 e = p - eye;
+                    float a = Vector3.Dot(e, lateral), b = Vector3.Dot(e, up), c = Vector3.Dot(e, forward);
+                    if (c < .003f) continue;
+                    float r = Mathf.Sqrt(a * a + b * b * .8f), reach = .34f * ipd;
+                    float lid = (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.55f * reach, reach, r))) * (b > 0 ? 1 : .7f);
+                    swell = Mathf.Max(swell, lid * .0038f);
+                }
+                lift[v] = swell;
+            }
+            int moved = lift.Count(l => l > .0005f);
+            Require(moved > 40, "lip and eyelid vertices for the swelling (" + moved + ")");
+            var copy = Object.Instantiate(skin.mesh);
+            copy.name = "Casualty 7 with angioedema";
+            var deltas = new Vector3[count];
+            for (int v = 0; v < count; v++) deltas[v] = skin.bindNormal[v] * lift[v] * skin.toMesh;
+            copy.AddBlendShapeFrame("Angioedema", 100, deltas, null, null);
+            string path = Generated + "/Casualty 7 with angioedema.asset";
+            var stored = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (stored)
+            {
+                EditorUtility.CopySerialized(copy, stored);
+                Object.DestroyImmediate(copy);
+                copy = stored;
+            }
+            else AssetDatabase.CreateAsset(copy, path);
+            body.sharedMesh = copy;
+            skin.mesh = copy;
+            actor.face = body;
+            actor.swellingShape = copy.GetBlendShapeIndex("Angioedema");
+            body.SetBlendShapeWeight(actor.swellingShape, 85);
+
+            // Flushing: red, strongest over the cheeks and nose, lighter on the forehead, ears and neck.
+            var flushBones = skin.Bones(false, head, neck);
+            float Flush(int v)
+            {
+                Vector3 p = skin.world[v];
+                float facing = Mathf.Clamp01(Vector3.Dot(skin.worldNormal[v], forward) + .25f);
+                if (skin.Share(v, faceBones) < .5f) return .32f * facing;
+                Vector3 rel = p - mid;
+                float a = Vector3.Dot(rel, lateral) / ipd, b = Vector3.Dot(rel, up) / ipd;
+                float cheek = Mathf.Max(Mathf.Exp(-((a - .62f) * (a - .62f) + (b + .45f) * (b + .45f)) / .18f),
+                                        Mathf.Exp(-((a + .62f) * (a + .62f) + (b + .45f) * (b + .45f)) / .18f));
+                float nose = Mathf.Exp(-(a * a + (b + .32f) * (b + .32f)) / .06f);
+                float alpha = (.28f + .42f * cheek + .18f * nose) * facing * (1 - lipWeight[v] * .7f);
+                return b > .9f ? alpha * Mathf.Clamp01((1.5f - b) / .6f) : alpha;
+            }
+            actor.flush = SkinPatch(skin, head, "Facial flushing", v => skin.Share(v, flushBones) >= .5f && Flush(v) > .02f,
+                v => new Vector2(Vector3.Dot(skin.world[v] - mid, lateral) / .06f, Vector3.Dot(skin.world[v] - mid, up) / .06f), 0,
+                v => new Color(1, 1, 1, Flush(v)), .0004f, OverlayMaterial("FlushTile", false), true);
+            actor.flush.SetBlendShapeWeight(0, 85);
+        }
+
         // Thickness of a dressing pad under the bandage: full over the wound, tapering at its edges.
         static float Pad(float along, float angle, float halfLength, float halfAngle, float depth)
         {

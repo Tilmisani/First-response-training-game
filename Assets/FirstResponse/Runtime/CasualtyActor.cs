@@ -15,8 +15,14 @@ namespace FirstResponse
         public Transform coolingTarget, coolingFeet, waterImpact;
         public ParticleSystem splashes, bleeding;
         public Renderer woundDecal;
-        // Anaphylaxis: skinned wheal overlays on the neck and forearms.
+        // Anaphylaxis: skinned wheal overlays on the neck and forearms, the face whose lips and
+        // eyelids swell (a blend shape) and the flushing overlay that swells with it.
         public Renderer[] hives;
+        public SkinnedMeshRenderer face, flush;
+        public int swellingShape = -1;
+        float allergy = .85f;
+        MaterialPropertyBlock allergyBlock;
+        public float Allergy => allergy;
         public Transform bloodPool;
         float wet, poolSize;
         public float Wetness => wet;
@@ -106,6 +112,7 @@ namespace FirstResponse
             pose = (CasualtyPose)(-1);
             seenBlows = seenThrusts = 0;
             wet = poolSize = 0;
+            allergy = .85f;
             if (bloodPool) bloodPool.gameObject.SetActive(false);
             strikeUntil = 0;
             Sync(attempt, null);
@@ -171,6 +178,30 @@ namespace FirstResponse
                 if (flowing) poolSize = Mathf.Min(1, poolSize + Time.deltaTime / 75f);
                 bloodPool.gameObject.SetActive(poolSize > 0);
                 bloodPool.localScale = Vector3.one * Mathf.Lerp(.05f, .46f, Mathf.Sqrt(poolSize));
+            }
+            if (face && swellingShape >= 0)
+            {
+                // Swelling, hives and flushing worsen while adrenaline is delayed and settle after it.
+                bool given = attempt.Has("autoHold");
+                float target = given ? .3f : Mathf.Lerp(.85f, 1f, Mathf.Clamp01(attempt.Condition.Stage / 2f));
+                allergy = Mathf.MoveTowards(allergy, target, Time.deltaTime * (given ? .045f : .1f));
+                face.SetBlendShapeWeight(swellingShape, allergy * 100);
+                if (flush) flush.SetBlendShapeWeight(0, allergy * 100);
+                allergyBlock ??= new MaterialPropertyBlock();
+                if (hives != null)
+                    foreach (var patch in hives)
+                    {
+                        if (!patch) continue;
+                        patch.GetPropertyBlock(allergyBlock);
+                        allergyBlock.SetFloat("_Amount", Mathf.Lerp(.25f, 1, allergy));
+                        patch.SetPropertyBlock(allergyBlock);
+                    }
+                if (flush)
+                {
+                    flush.GetPropertyBlock(allergyBlock);
+                    allergyBlock.SetFloat("_Amount", Mathf.Lerp(.15f, 1, allergy));
+                    flush.SetPropertyBlock(allergyBlock);
+                }
             }
             if (woundDecal && room == 0)
             {

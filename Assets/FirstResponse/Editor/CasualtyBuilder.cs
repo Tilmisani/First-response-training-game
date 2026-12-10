@@ -66,11 +66,8 @@ namespace FirstResponse
                     actor.injuryContact = Node(elbow, "Injury contact", Spot(0, -.116f, -.05f));
                     if (index == 0)
                     {
+                        // The skinned toothpaste smear is added with the wounds (AnatomyBuilder).
                         actor.consequenceProp = Node(actor.injuryContact, "Toothpaste on skin preview", Vector3.zero).gameObject;
-                        var toothpaste = Mat("Toothpaste on skin", 0xe0eadb, .27f);
-                        for (int stripe = 0; stripe < 3; stripe++)
-                            Shape(actor.consequenceProp.transform, "Toothpaste smear", Spot(stripe * .007f - .007f, .003f, stripe * .017f - .014f),
-                                Size(.023f, .006f, .037f), toothpaste, PrimitiveType.Sphere).localEulerAngles = Spot(0, stripe * 24 - 20, 0);
                         actor.consequenceProp.SetActive(false);
                     }
                     else if (index == 1)

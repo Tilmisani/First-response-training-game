@@ -123,26 +123,37 @@ namespace FirstResponse
                 var forearmBones = skin.Bones(false, actor.forearm, actor.wrist);
                 var arm = new LimbFrame(actor.forearm.position, actor.wrist.position, rig.up);
                 if (actor.room == 0)
-                    actor.woundDecal = LimbDecal(skin, actor.injuryContact, "Scald", forearmBones, arm, actor.injuryContact.position, .11f, .085f, .0007f,
+                {
+                    // Hot-oil splash with drips and its erythema: 13 x 10 cm of skin round the forearm.
+                    actor.woundDecal = LimbDecal(skin, actor.injuryContact, "Scald", forearmBones, arm, actor.injuryContact.position, .13f, .10f, .0007f,
                         OverlayMaterial("WoundOilBurn", true));
+                    // The wrong treatment, shown in the consequence preview: toothpaste smeared over the burn.
+                    if (actor.consequenceProp)
+                        LimbDecal(skin, actor.consequenceProp.transform, "Toothpaste smear", forearmBones, arm, actor.injuryContact.position, .10f, .075f, .0018f,
+                            OverlayMaterial("ToothpasteSmear", true));
+                }
                 if (actor.room == 1)
-                    actor.woundDecal = LimbDecal(skin, actor.injuryContact, "Laceration", forearmBones, arm, actor.injuryContact.position, .085f, .05f, .0007f,
-                        OverlayMaterial("WoundLaceration", true, .03f));
+                    actor.woundDecal = LimbDecal(skin, actor.injuryContact, "Laceration", forearmBones, arm, actor.injuryContact.position, .10f, .075f, .0007f,
+                        OverlayMaterial("WoundLaceration", true, .035f, -.5f));
                 if (actor.room == 5)
                 {
                     var handBones = skin.Bones(false, actor.wrist);
-                    actor.woundDecal = FlatDecal(skin, actor.injuryContact, "Electrical entry burn", handBones, actor.injuryContact, .03f, .03f, .0006f,
+                    actor.woundDecal = FlatDecal(skin, actor.injuryContact, "Electrical entry burn", handBones, actor.injuryContact, .026f, .026f, .0006f,
                         OverlayMaterial("WoundElectricalEntry", true, .02f));
                     var exit = Node(rig, "Electrical exit wound", Vector3.zero);
                     if (Bind(exit, HandCentre(actor) - rig.up * .01f, -front, .003f, out _))
-                        FlatDecal(skin, exit, "Electrical exit wound", handBones, exit, .036f, .03f, .0006f, OverlayMaterial("WoundElectricalExit", true, .02f));
+                        FlatDecal(skin, exit, "Electrical exit wound", handBones, exit, .036f, .032f, .0006f, OverlayMaterial("WoundElectricalExit", true, .02f));
                 }
                 WrapDressing(actor, skin, rig);
                 actor.woundView = Node(actor.transform.parent, "Wound assessment viewpoint",
                     actor.transform.localPosition + Spot(.63f, 1.54f, -.78f));
             }
 
-            if (actor.room == 6) actor.hives = Hives(actor, skin, rig);
+            if (actor.room == 6)
+            {
+                actor.hives = Hives(actor, skin, rig);
+                Angioedema(actor, body, skin, rig, front);
+            }
 
             if (actor.room == 4)
             {
