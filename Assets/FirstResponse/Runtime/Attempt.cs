@@ -63,7 +63,8 @@ namespace FirstResponse
                 case "cover":
                     if (Room == 5) return !Has("rinse") ? "need.rinse" : Equipment != "coverpack" ? "need.coverpack" : null;
                     return !Has("cool") ? "need.cool" : Equipment != "coverpack" ? "need.coverpack" : null;
-                case "rinse": return !Has("electrical") ? "need.inspect" : null;
+                // The water is for the electrical burn only, after breathing is checked and 997 is called.
+                case "rinse": return !Has("breathing") ? "need.breathing" : !Has("call") ? "need.call5" : !Has("electrical") ? "need.inspect" : null;
                 case "position": return !Has("anaphylaxis") ? "need.inspect" : null;
                 case "autoCap": return !Has("anaphylaxis") ? "need.inspect" : Equipment != "injector" ? "need.injector" : null;
                 case "autoThigh": return !Has("autoCap") ? "need.autoCap" : null;

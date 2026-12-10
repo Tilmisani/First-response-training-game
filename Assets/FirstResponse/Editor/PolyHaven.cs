@@ -114,9 +114,10 @@ namespace FirstResponse
         static readonly string[] SoundCredits =
         {
             "Kitchen Faucet / Water Tap / Running Water Sound\tolehenriksen\tfreesound.org/s/771248",
-            "Pouring a glass of water\tgiddster\tfreesound.org/s/336526",
+            "tap water (hand washing)\tmiacx\tfreesound.org/s/614487",
             "Breathing, calm, mouth exhale\tgiddster\tfreesound.org/s/336532",
-            "Gasping for breath sound effects (free to use)\tDontCallMeTwinky\tfreesound.org/s/877938",
+            "death rattle - sound samples\tMoss___6\tfreesound.org/s/830016",
+            "The Last gasp before death\trandbsoundbites\tfreesound.org/s/798649",
             "Heavy Breath Wheezing\tBorgory\tfreesound.org/s/353663",
             "Man Coughing\tckvoiceover\tfreesound.org/s/401334",
             "60Hz electrical mains hum\tchungus43A\tfreesound.org/s/733737",

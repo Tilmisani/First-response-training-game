@@ -383,6 +383,9 @@ namespace FirstResponse
             Check(game.Mode == ScreenMode.Breathing && game.CloseView, "shock casualty breathing check");
             game.FinishBreathing();
             Check(game.Mode == ScreenMode.Play && !game.CloseView && game.Attempt.Has("breathing"), "normal breathing recorded");
+            var order = new Attempt(5);
+            foreach (var done in new[] { "isolate", "response", "breathing", "electrical" }) order.Actions.Add(done);
+            Check(order.Act("rinse") == "need.call5", "the electrical burn is cooled only after 997 is called");
             At("call");
             CheckHint("inspect");
             At("inspect");
@@ -398,8 +401,8 @@ namespace FirstResponse
             var rinse = Find("rinse");
             game.TickHold(rinse, true, .4f);
             yield return new WaitForSeconds(.4f);
-            Check(shock.pourJug.gameObject.activeSelf && game.CloseView, "clean water poured over the hand burn");
-            Check(shock.pourJug.GetComponent<AudioSource>().isPlaying && shock.pourJug.GetComponent<AudioSource>().clip.name == "PourWater", "recorded pour plays with the jug");
+            Check(shock.pourJug.gameObject.activeSelf && game.CloseView, "clean water poured slowly over the electrical burn");
+            Check(shock.pourJug.GetComponent<AudioSource>().isPlaying && shock.pourJug.GetComponent<AudioSource>().clip.name == "RinseWater", "soft recorded rinse plays at the hand");
             yield return Snapshot("12b-shock-rinse.png");
             game.TickHold(rinse, true, rinse.seconds);
             Check(game.Attempt.Has("rinse") && game.Attempt.Condition.Controlled, "hand burn cooled");

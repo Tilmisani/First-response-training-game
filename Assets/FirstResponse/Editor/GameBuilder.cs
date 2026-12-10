@@ -153,7 +153,7 @@ namespace FirstResponse
                     Require(PrefabUtility.IsPartOfPrefabInstance(door) && door.movingDoor && door.GetComponents<Collider>().Any(c => c.isTrigger), "door prefab");
                 foreach (var casualty in game.casualties)
                     Require(casualty.animator && casualty.animator.runtimeAnimatorController && casualty.sound.spatialBlend == 1, "casualty setup");
-                foreach (var clip in new[] { "TapWater", "PourWater", "RegularAirway", "AgonalAirway", "Wheeze", "Cough", "MainsHum", "ElectricCrackle" })
+                foreach (var clip in new[] { "TapWater", "RinseWater", "RegularAirway", "AgonalAirway", "Wheeze", "Cough", "MainsHum", "ElectricCrackle" })
                 {
                     var recorded = Resources.Load<AudioClip>(clip);
                     var importer = (AudioImporter)AssetImporter.GetAtPath("Assets/FirstResponse/Resources/" + clip + ".wav");

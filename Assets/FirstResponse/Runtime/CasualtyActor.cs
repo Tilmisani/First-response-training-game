@@ -33,7 +33,7 @@ namespace FirstResponse
         public SkinSurface bodySurface;
         public Transform breathingContact, shoulderContact, hipContact, backContact, thrustContact, woundView, pressureHands;
         public SkinnedMeshRenderer removableShirt, shoes;
-        // Electric shock room: a jug of clean water poured over the hand burn.
+        // Electric shock room: after the power is off, clean cool water poured slowly over the electrical burn.
         public Transform pourJug;
         public LineRenderer pourStream;
         // Anaphylaxis room: the outer mid-thigh injection site and the pen shown there and after use.
@@ -63,6 +63,7 @@ namespace FirstResponse
         float compressionTime = -10;
         Vector3 handsRest;
         float nextGasp;
+        bool gasping;
 
         void Awake()
         {
@@ -86,11 +87,16 @@ namespace FirstResponse
             if (pourJug)
             {
                 var pour = pourJug.gameObject.AddComponent<AudioSource>();
-                pour.clip = SoundBank.Load("PourWater");
+                pour.clip = SoundBank.Load("RinseWater");
                 pour.loop = true;
-                pour.playOnAwake = true;   // plays whenever the jug is shown pouring
-                pour.spatialBlend = .7f;
-                pour.volume = .6f;
+                pour.playOnAwake = true;   // plays whenever the water is shown running over the hand
+                // A soft stream on skin, placed at the hand and a few dB under the kitchen tap.
+                pour.spatialBlend = 1;
+                pour.rolloffMode = AudioRolloffMode.Linear;
+                pour.minDistance = .6f;
+                pour.maxDistance = 6;
+                pour.dopplerLevel = 0;
+                pour.volume = .45f;
             }
             standingRotation = transform.localRotation;
             if (rescuerHands) handsRest = rescuerHands.localPosition;
@@ -227,11 +233,16 @@ namespace FirstResponse
             }
             animator.SetFloat("Distress", attempt.Condition.Stage);
             // Occasional audible agonal gasps keep the arrest cue present until compressions begin.
+            // The clip holds two different slow gasps 7.2 s apart; the next pair follows 8.8 to 10.3 s later.
             if (room == 4 && activeCase && !attempt.Has("cpr") && Time.time >= nextGasp && !airwaySound.isPlaying)
             {
-                sound.PlayOneShot(SoundBank.Breathing(false), .5f);
-                nextGasp = Time.time + Random.Range(6.5f, 8.5f);
+                var gasps = SoundBank.Breathing(false);
+                sound.PlayOneShot(gasps, .5f);
+                gasping = true;
+                nextGasp = Time.time + gasps.length + Random.Range(0f, 1.5f);
             }
+            // Gasping stops once compressions start.
+            if (gasping && (attempt.Has("cpr") || !activeCase)) StopGasps();
             if (next == pose) return;
             pose = next;
             animator.SetInteger("Pose", (int)pose);
@@ -364,8 +375,16 @@ namespace FirstResponse
             SetPreview(false);
         }
 
+        void StopGasps()
+        {
+            if (gasping) sound.Stop();
+            gasping = false;
+        }
+
         public void PlayBreathing(bool normal, bool wheeze = false)
         {
+            // The breathing check plays its own loop: no background gasp on top of it.
+            StopGasps();
             if (wheezeSound) wheezeSound.Stop();
             airwaySound.clip = wheeze ? SoundBank.Load("Wheeze") : SoundBank.Breathing(normal);
             airwaySound.loop = true;
@@ -375,6 +394,7 @@ namespace FirstResponse
         public void StopBreathing()
         {
             if (airwaySound) airwaySound.Stop();
+            if (room == 4) nextGasp = Time.time + Random.Range(2.5f, 4.5f);
         }
     }
 }

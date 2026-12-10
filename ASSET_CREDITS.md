@@ -24,9 +24,10 @@ Real recordings from [Freesound](https://freesound.org), each released by its au
 | Game clip | Used for | Title | Author | Source |
 | --- | --- | --- | --- | --- |
 | TapWater | Kitchen tap (burn cooling) | Kitchen Faucet / Water Tap / Running Water Sound | olehenriksen | https://freesound.org/s/771248/ |
-| PourWater | Jug rinse in the laundry | Pouring a glass of water | giddster | https://freesound.org/s/336526/ |
+| RinseWater | Water running over the electrical burn in the laundry (low-passed so it sounds like water on skin, and quieter than the kitchen tap) | tap water (hand washing) | miacx | https://freesound.org/s/614487/ |
 | RegularAirway | Normal breathing check | Breathing, calm, mouth exhale | giddster | https://freesound.org/s/336532/ |
-| AgonalAirway | Agonal gasps in cardiac arrest | Gasping for breath sound effects (free to use) | DontCallMeTwinky | https://freesound.org/s/877938/ |
+| AgonalAirway | Agonal gasps in cardiac arrest: two slow, deep snoring inhalations, pitched down and spaced irregularly (7–10 s apart) | death rattle - sound samples | Moss___6 | https://freesound.org/s/830016/ |
+| AgonalAirway | Faint passive breath out after each gasp | The Last gasp before death | randbsoundbites | https://freesound.org/s/798649/ |
 | Wheeze | Anaphylaxis wheeze | Heavy Breath Wheezing | Borgory | https://freesound.org/s/353663/ |
 | Cough | Choking and anaphylaxis cough | Man Coughing | ckvoiceover | https://freesound.org/s/401334/ |
 | MainsHum | Faulty washer hum | 60Hz electrical mains hum | chungus43A | https://freesound.org/s/733737/ |

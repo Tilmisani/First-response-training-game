@@ -563,7 +563,7 @@ namespace FirstResponse
                 if (game.HoldFraction > 0)
                 {
                     Meter(new Rect(395, 456, 490, 5), game.HoldFraction);
-                    Text(new Rect(370, 470, 540, 46), T(target.key == "cool" ? "coolInfo" : "pressureInfo") + " · " + Clock(target.seconds * (1 - game.HoldFraction)), 16, White, true, true);
+                    Text(new Rect(370, 470, 540, 46), T(target.key == "cool" ? "coolInfo" : target.key == "rinse" ? "rinseInfo" : "pressureInfo") + " · " + Clock(target.seconds * (1 - game.HoldFraction)), 16, White, true, true);
                 }
             }
             if (SpeechShown)

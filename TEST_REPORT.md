@@ -1,5 +1,18 @@
 # Validation and testing
 
+## 10 December 2026 round 5 (agonal gasp, electric shock clarity, laundry water sound, Arabic restored)
+
+| Area | Result |
+| --- | --- |
+| Unity | Batch `GenerateValidateBuild` generated 45 signs and 71 stations. Scene validation passed. The Windows x86-64 build succeeded (342,374,155 bytes). |
+| Runs | `FIRST RESPONSE SMOKE PASSED` (exit 0) in an English run and in an Arabic playthrough (`-fr-arabic-playthrough`), all seven rooms, no failed checks. |
+| Agonal breathing | The old clip was a run of short bursts that sounded like laughter. It is now two different slow, deep snoring inhalations (about 1.8 s each, pitched down) with a faint breath out, 7.2 s and 8.8 to 10.3 s apart, and nothing in between. Analysis of the envelope shows no 3 to 8 Hz rhythm (the rate of laughter). Gasping stops when compressions start and during the breathing check. |
+| Laundry care | The order is: switch off the power, check response and breathing (CPR if not breathing normally), call 997, and only then cool the electrical burn. A new check confirms that cooling is refused until 997 has been called. The prompts, feedback and handbook say "cool the electrical burn", say that the water does not treat the shock, and say that every electric shock casualty needs hospital assessment. The drowsy casualty stays lying still while clean, cool water is poured slowly over the hand in a thinner stream. |
+| Laundry sound | `RinseWater` (a tap running over a hand, low-passed) replaces the jug pour. It is fully spatial at the hand, with linear roll-off, and about 6 dB under the kitchen tap. A check confirms that it plays during cooling. |
+| Arabic | All Arabic wording is restored to the version from before round 4 (commit ae80f2b). New and changed laundry strings are written in the same style. `ARABIC_GLOSSARY.md` was removed. The speech-panel layout fix is kept. The laundry screens were reviewed in both languages. |
+
+Captures and logs are in `Builds/QA/r5-smoke-en` and `Builds/QA/r5-smoke-ar`. The build log is `Builds/QA/r5-build.log`.
+
 ## 10 December 2026 round 4 (alignment, modelled props, injuries, Saudi Arabic)
 
 | Area | Result |
@@ -9,7 +22,7 @@
 | Alignment | Wounds, hives, flushing, the toothpaste smear and the gauze wraps are skinned overlays built from the casualty's own skin triangles. Checks confirm the gauze wrap is skinned, the pressure bandage is shown, the exit burn is on the back of the hand and the three hive patches are skinned and active. The drain swirl sits on the plughole. |
 | Injuries | Close-ups of the scald, toothpaste, laceration, pressure bandage, entry and exit burns, hives, facial swelling (front and side) and the face after adrenaline were captured in room light and under an examination lamp (`r4-01` to `r4-15`). A check confirms that the lip and eyelid swelling is present and drops after adrenaline. |
 | Props | Each modelled prop is checked as shown in its room and captured (`r4-16` to `r4-25`): range cooker (hot-hob lamp lit on arrival), pan with hot oil, gauze pack, toothpaste tube, table saw, emergency stop, washing machine, damaged lead, extension socket and biscuit packet. |
-| Arabic | 153 strings rewritten in common Saudi terms (see `ARABIC_GLOSSARY.md`). Handbook, credits, results and in-room screens were reviewed in the Arabic run with no clipping. The casualty's speech has its own panel and the timer has a backing, which fixes the break-room overlap. |
+| Arabic | 153 strings rewritten in common Saudi terms (withdrawn in round 5). Handbook, credits, results and in-room screens were reviewed in the Arabic run with no clipping. The casualty's speech has its own panel and the timer has a backing, which fixes the break-room overlap. |
 
 Captures and logs are in `Builds/QA/round4-review` (`english/`, `arabic/`, both player logs and the build log). The stage reviews are in `Builds/QA/round4-stage1-review` to `round4-stage4-review`.
 

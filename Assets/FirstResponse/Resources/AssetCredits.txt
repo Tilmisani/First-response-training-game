@@ -64,9 +64,10 @@ texture	Painted Plaster Wall	Amal Kumar	polyhaven.com/a/painted_plaster_wall
 texture	Plastered Wall	Amal Kumar	polyhaven.com/a/plastered_wall
 texture	Rubber Tiles	Amal Kumar	polyhaven.com/a/rubber_tiles
 sound	Kitchen Faucet / Water Tap / Running Water Sound	olehenriksen	freesound.org/s/771248
-sound	Pouring a glass of water	giddster	freesound.org/s/336526
+sound	tap water (hand washing)	miacx	freesound.org/s/614487
 sound	Breathing, calm, mouth exhale	giddster	freesound.org/s/336532
-sound	Gasping for breath sound effects (free to use)	DontCallMeTwinky	freesound.org/s/877938
+sound	death rattle - sound samples	Moss___6	freesound.org/s/830016
+sound	The Last gasp before death	randbsoundbites	freesound.org/s/798649
 sound	Heavy Breath Wheezing	Borgory	freesound.org/s/353663
 sound	Man Coughing	ckvoiceover	freesound.org/s/401334
 sound	60Hz electrical mains hum	chungus43A	freesound.org/s/733737

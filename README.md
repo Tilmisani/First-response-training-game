@@ -50,4 +50,4 @@ Use Unity Hub to open the extracted project folder in Unity **6000.6.10f1** with
 - **First Response → Validate Game** checks the generated scene, material, script, and reference setup.
 - **First Response → Build Windows** validates and builds to `Builds/Windows/FirstResponse.exe`.
 
-See [medical sources](MEDICAL_SOURCES.md), [testing](TEST_REPORT.md), the [team guide](TEAM_TECHNICAL_GUIDE.md) and the [Arabic glossary](ARABIC_GLOSSARY.md).
+See [medical sources](MEDICAL_SOURCES.md), [testing](TEST_REPORT.md) and the [team guide](TEAM_TECHNICAL_GUIDE.md).

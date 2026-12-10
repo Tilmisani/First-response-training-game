@@ -117,7 +117,8 @@ namespace FirstResponse
             var pack = StationAt(r, "coverpack", Spot(-2.15f, .87f, .30f), StationKind.Supply, Size(.32f, .11f, .22f));
             Equipment(pack);
 
-            // A jug of clean, cool water is poured over the hand while the rinse is held.
+            // After the power is off, breathing is checked and 997 is called, clean cool water is poured slowly
+            // over the electrical burn while the casualty stays lying still (they were thrown and are drowsy).
             var jug = actor.pourJug = Node(r, "Water jug pour", Vector3.zero);
             var clear = Paint("Jug clear plastic", new Color(.86f, .92f, .95f), .92f);
             Transparent(clear, .38f);
@@ -128,7 +129,7 @@ namespace FirstResponse
             var stream = Node(jug, "Poured water", Vector3.zero).gameObject.AddComponent<LineRenderer>();
             stream.useWorldSpace = true;
             stream.positionCount = 3;
-            TaperStream(stream, .014f, .0085f);
+            TaperStream(stream, .009f, .0055f);   // a gentle, steady trickle
             actor.pourStream = stream;
             jug.gameObject.SetActive(false);
         }
