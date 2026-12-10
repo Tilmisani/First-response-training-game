@@ -115,12 +115,13 @@ def laceration(folder):
 def electrical(folder, name, size):
     """Electrical burn: charred depressed centre, pale grey-yellow coagulated ring, red margin."""
     n1, n2 = noise(4, seed=5 + int(size * 10)), noise(12, seed=6)
-    r = np.sqrt(xx ** 2 + yy ** 2) / size + (n1 - .5) * .25
-    char = 1 - smooth(.30, .40, r)
-    ring = (1 - smooth(.58, .68, r)) * (1 - char)
+    n3 = noise(7, seed=21)
+    r = np.sqrt(xx ** 2 + (yy * 1.15) ** 2) / size + (n1 - .5) * .45 + (n3 - .5) * .15
+    char = 1 - smooth(.22, .40, r)
+    ring = (1 - smooth(.48, .66, r)) * (1 - char) * (.6 + .4 * n3)
     margin = (1 - smooth(.70, 1.0, r)) * (1 - char) * (1 - ring)
     colour = mix(np.broadcast_to(np.array([.76, .34, .28]), (N, N, 3)), [.84, .46, .38], n2)
-    colour = mix(colour, [.80, .74, .60], ring)
+    colour = mix(colour, [.70, .64, .54], ring)
     colour = mix(colour, mix(np.broadcast_to(np.array([.10, .08, .07]), (N, N, 3)), [.26, .19, .15], n2), char)
     height = -char * .6 + ring * .25
     gloss = ring * .25 + char * .15 + margin * .2

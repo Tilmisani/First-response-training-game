@@ -1,5 +1,19 @@
 # Validation and testing
 
+## 10 December 2026 realism release
+
+| Area | Result |
+| --- | --- |
+| Unity | Batch `GenerateValidateBuild` generated 45 signs and 71 stations across the hub and seven rooms. Scene validation passed. The Windows x86-64 build succeeded (314,284,415 bytes). Validation also confirms that each of the eight recorded clips loads and has import normalisation off. |
+| Runs | `FIRST RESPONSE SMOKE PASSED` (exit 0) in an English run and in an Arabic playthrough (`-fr-arabic-playthrough`). All seven rooms passed in both, with no failed checks. |
+| Hands | The first-person hands are shown for gloved pressure, CPR, back blows, abdominal thrusts, the AED pad and the auto-injector. Close-ups for each were captured and reviewed. Gloves switch the hands to nitrile. |
+| Sound | Checks confirm the recorded tap loop, the jug pour during the laundry rinse, the anaphylaxis wheeze before adrenaline and its stopping afterwards. Levels were set by measurement (RMS and peak). The smoke run cannot listen to the mix. |
+| Water | Checks confirm the drain swirl and the foam while the tap runs, and that the cooled skin is wet during and after cooling. |
+| Wounds | Checks confirm the scald decal and the hives on the skin, and the exit burn on the other side of the hand. They also confirm that the floor blood pool grows while bleeding is uncontrolled and stops growing under pressure. |
+| Laundry and break room | Checks cover supply isolation before contact, the live-contact error, the breathing check, the rejection of wrong diagnoses and treatments (faint, ice, asthma, inhaler), cooling and covering the burns, seating the casualty, and the pen's cap, thigh placement, hold and time. |
+
+Captures and logs are in `Builds/QA/final-review` (`english/`, `arabic/`, both player logs and the build log). The stage reviews are in `Builds/QA/stage3-review` (hands) and `stage4-review` (sounds, water and wounds).
+
 ## 9 December 2026 revision
 
 | Area | Result |
