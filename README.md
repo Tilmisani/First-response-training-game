@@ -1,4 +1,8 @@
-# First Response — Emergency Training Simulator
+# First Response training game
+
+A game that teaches people basic first aid.
+
+## First Response — Emergency Training Simulator
 
 **المستجيب الأول — محاكي التدريب على الإسعافات الأولية**  
 University of Jeddah · CCAI431 Mixed Reality · Windows x86-64
