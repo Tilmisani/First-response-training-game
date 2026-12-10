@@ -25,8 +25,8 @@ namespace FirstResponse
             var washer = Appliance(r, "Faulty washing machine", Spot(.15f, 0, 5.26f), enamel, trim, rim, porthole);
             var indicators = new List<Renderer>
             {
-                Box(washer, "Power indicator", -.20f, .80f, -.305f, .014f, .014f, .006f, led).GetComponent<Renderer>(),
-                Box(washer, "Fault indicator", -.17f, .80f, -.305f, .014f, .014f, .006f, warning).GetComponent<Renderer>()
+                Box(washer, "Power indicator", -.03f, .7925f, -.307f, .012f, .012f, .004f, led).GetComponent<Renderer>(),
+                Box(washer, "Fault indicator", -.005f, .7925f, -.307f, .012f, .012f, .004f, warning).GetComponent<Renderer>()
             };
             Appliance(r, "Tumble dryer", Spot(.80f, 0, 5.26f), enamel, trim, rim, porthole);
             var spill = Paint("Leaked water", new Color(.18f, .20f, .22f), 1f);
@@ -45,23 +45,23 @@ namespace FirstResponse
             var block = new Vector3(hand.x + side * .30f, .025f, hand.z + .05f);
             Box(r, "Socket plate", -1.05f, .32f, 5.585f, .15f, .09f, .015f, enamel);
             Box(r, "Socket plug", -1.05f, .32f, 5.56f, .05f, .06f, .04f, enamel);
+            // The lead is split part-way along its last run, where the modelled damaged section sits.
+            Vector3 runStart = Spot(block.x + side * .02f, .012f, block.z + .55f), runEnd = block + Spot(0, -.01f, .09f);
+            Vector3 damage = Vector3.Lerp(runStart, runEnd, .25f / .46f), along = (runEnd - runStart).normalized;
             TubeMesh(r, "Laundry extension lead", new[]
             {
                 Spot(-1.05f, .32f, 5.53f), Spot(-1.05f, .02f, 5.45f), Spot(-.8f, .012f, 4.9f), Spot(block.x - side * .05f, .012f, 4.1f),
-                Spot(block.x + side * .02f, .012f, block.z + .55f), block + Spot(0, -.01f, .09f)
+                runStart, damage - along * .058f
             }, .0045f, cable);
+            TubeMesh(r, "Laundry extension lead to block", new[] { damage + along * .058f, runEnd }, .0045f, cable);
+            DamagedLead(r, damage, along, cable, copper, scorch);
             TubeMesh(r, "Laundry appliance lead", new[]
             {
                 block + Spot(-side * .02f, -.01f, .09f), Spot(block.x - side * .2f, .012f, block.z + .7f), Spot(.45f, .012f, 4.75f),
                 Spot(.45f, .02f, 5.5f), Spot(.30f, .35f, 5.58f)
             }, .0045f, cable);
-            Box(r, "Extension socket block", block.x, block.y, block.z, .26f, .04f, .08f, enamel);
-            for (int i = 0; i < 3; i++) Box(r, "Socket outlet", block.x - .08f + i * .08f, block.y + .021f, block.z, .045f, .004f, .045f, trim);
-            // Where the outer sheath is split the conductors show, with a scorch mark on the floor.
-            Vector3 damage = new(block.x + side * .02f, .014f, block.z + .30f);
-            Shape(r, "Split cable sheath", damage, Size(.03f, .012f, .05f), scorch, PrimitiveType.Sphere);
-            for (int i = -1; i <= 1; i += 2)
-                Box(r, "Exposed conductor", damage.x + i * .006f, .02f, damage.z, .004f, .004f, .045f, copper);
+            ExtensionBlock(r, Spot(block.x, .002f, block.z), enamel);
+            // A scorch mark on the floor under the bared conductors.
             Shape(r, "Floor scorch", Spot(damage.x, .002f, damage.z), Size(.16f, .002f, .12f), scorch, PrimitiveType.Sphere);
 
             // Consumer unit on the side wall, by the entrance: the main switch isolates the supply.
@@ -115,7 +115,7 @@ namespace FirstResponse
             // First-aid table with the non-adherent covering.
             Table(r, Spot(-2.05f, 0, .35f), .9f, .55f, warmWood, .78f);
             var pack = StationAt(r, "coverpack", Spot(-2.15f, .87f, .30f), StationKind.Supply, Size(.32f, .11f, .22f));
-            Equipment(pack, paper, teal);
+            Equipment(pack);
 
             // A jug of clean, cool water is poured over the hand while the rinse is held.
             var jug = actor.pourJug = Node(r, "Water jug pour", Vector3.zero);
@@ -137,20 +137,10 @@ namespace FirstResponse
         static Transform Appliance(Transform r, string name, Vector3 at, Material enamel, Material trim, Material rim, Material glass)
         {
             var unit = Node(r, name, at);
-            Box(unit, "Appliance cabinet", 0, .425f, 0, .60f, .85f, .60f, enamel, true);
-            Box(unit, "Appliance worktop", 0, .855f, 0, .60f, .012f, .60f, trim);
-            Box(unit, "Control fascia", 0, .79f, -.303f, .58f, .10f, .008f, enamel);
-            Box(unit, "Detergent drawer", -.19f, .79f, -.31f, .17f, .07f, .01f, enamel);
-            var dial = Shape(unit, "Programme dial", Spot(.14f, .79f, -.312f), Size(.06f, .012f, .06f), trim, PrimitiveType.Cylinder);
-            dial.localEulerAngles = Spot(90, 0, 0);
-            var ring = Shape(unit, "Door rim", Spot(0, .42f, -.31f), Size(.44f, .018f, .44f), rim, PrimitiveType.Cylinder);
-            ring.localEulerAngles = Spot(90, 0, 0);
-            var pane = Shape(unit, "Door glass", Spot(0, .42f, -.322f), Size(.32f, .01f, .32f), glass, PrimitiveType.Cylinder);
-            pane.localEulerAngles = Spot(90, 0, 0);
-            var drum = Shape(unit, "Drum interior", Spot(0, .42f, -.27f), Size(.34f, .01f, .34f), trim, PrimitiveType.Cylinder);
-            drum.localEulerAngles = Spot(90, 0, 0);
-            Box(unit, "Door handle", .20f, .42f, -.325f, .03f, .09f, .02f, trim);
-            Box(unit, "Kick plate", 0, .04f, -.302f, .58f, .07f, .006f, trim);
+            var solid = unit.gameObject.AddComponent<BoxCollider>();
+            solid.center = Spot(0, .425f, 0);
+            solid.size = Size(.60f, .85f, .60f);
+            FrontLoader(unit, enamel, trim, rim, glass);
             return unit;
         }
 
@@ -329,9 +319,7 @@ namespace FirstResponse
             const float table = .81f;
             var packet = Node(r, "Opened biscuit packet", new Vector3(.75f, table, 2.15f));
             packet.localEulerAngles = Spot(0, 25, 0);
-            Box(packet, "Packet wrapper", 0, .012f, 0, .20f, .024f, .07f, Paint("Biscuit wrapper", new Color(.78f, .22f, .16f), .55f));
-            Box(packet, "Packet label", 0, .025f, 0, .09f, .002f, .05f, Paint("Wrapper label", new Color(.96f, .86f, .40f), .4f));
-            Box(packet, "Torn end", .11f, .012f, 0, .02f, .02f, .068f, Paint("Wrapper inside", new Color(.85f, .82f, .78f), .6f));
+            SnackPacket(packet);
             var biscuit = Paint("Biscuit", new Color(.78f, .58f, .34f), .2f);
             foreach (var (x, z) in new[] { (.94f, 2.18f), (.99f, 2.10f) })
                 Shape(r, "Peanut biscuit", Spot(x, table + .006f, z), Size(.055f, .006f, .055f), biscuit, PrimitiveType.Cylinder);

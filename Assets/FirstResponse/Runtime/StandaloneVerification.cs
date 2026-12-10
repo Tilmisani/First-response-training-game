@@ -126,6 +126,11 @@ namespace FirstResponse
             for (int i = 0; i < 35; i++) game.player.Move(Vector3.back, .02f);
             Check(game.player.transform.position.z < start.z - .7f && game.player.transform.position.z > game.roomSpawns[0].position.z - 1.5f, "player movement and back-wall collision");
             yield return Snapshot("04-kitchen-ar.png");
+            Check(game.stoveLight.enabled, "hot-hob lamp lit on arrival");
+            yield return PropCapture("Range body", new Vector3(.35f, .55f, -1.55f), "r4-16-range-cooker");
+            yield return PropCapture("Hot oil", new Vector3(.22f, .32f, -.30f), "r4-17-pan-hot-oil");
+            yield return PropCapture("Gauze swab pouches", new Vector3(.10f, .26f, -.22f), "r4-18-gauze-pack");
+            yield return PropCapture("Toothpaste tube", new Vector3(.08f, .17f, -.17f), "r4-19-toothpaste-tube");
             At("stove");
             CheckHint("spillBarrier");
             At("spillBarrier");
@@ -207,6 +212,8 @@ namespace FirstResponse
             game.Enter(1);
             CheckHint("machineStop");
             yield return ArrivalCapture("room1");
+            yield return PropCapture("Saw cabinet and table", new Vector3(.75f, .75f, -1.45f), "r4-20-table-saw");
+            yield return PropCapture("Switch box with emergency stop", new Vector3(.12f, .10f, -.38f), "r4-21-emergency-stop");
             Check(game.ActiveCasualty.bleeding, "workshop wound VFX configured");
             yield return new WaitForSeconds(.35f);
             Check(game.ActiveCasualty.bleeding.isPlaying, "workshop blood droplets active");
@@ -356,6 +363,9 @@ namespace FirstResponse
             game.Enter(5);
             CheckHint("isolate");
             yield return ArrivalCapture("room5");
+            yield return PropCapture("Appliance model", new Vector3(.35f, .45f, -1.35f), "r4-22-washing-machine");
+            yield return PropCapture("Damaged lead with exposed conductors", new Vector3(.07f, .20f, -.14f), "r4-23-damaged-lead");
+            yield return PropCapture("Extension socket block", new Vector3(.10f, .30f, -.26f), "r4-24-extension-block");
             var supply = game.roomSpawns[5].parent.GetComponentInChildren<PowerIsolation>();
             var shock = game.ActiveCasualty;
             Check(supply && supply.Live && supply.hum.isPlaying, "faulty appliance is live on arrival");
@@ -420,6 +430,7 @@ namespace FirstResponse
             game.Enter(6);
             CheckHint("inspect");
             yield return ArrivalCapture("room6");
+            yield return PropCapture("Biscuit packet", new Vector3(.12f, .28f, -.24f), "r4-25-snack-packet");
             var allergic = game.ActiveCasualty;
             At("inspect");
             yield return null;
@@ -625,6 +636,15 @@ namespace FirstResponse
             Destroy(lamp.gameObject);
             eye.SetPositionAndRotation(position, rotation);
             root.style.display = display;
+        }
+
+        // Review close-up of a modelled prop in the current room, found by its part name.
+        IEnumerator PropCapture(string part, Vector3 offset, string name)
+        {
+            var room = game.roomSpawns[game.Room].parent;
+            var renderer = room.GetComponentsInChildren<Renderer>(true).FirstOrDefault(r => r.name == part);
+            Check(renderer && renderer.enabled && renderer.gameObject.activeInHierarchy, "modelled " + part + " shown in room " + game.Room);
+            yield return ReviewCapture(renderer.bounds.center, offset, name);
         }
 
         IEnumerator CloseCapture(Vector3 target, Vector3 offset, string name)

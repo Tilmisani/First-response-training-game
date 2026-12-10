@@ -29,7 +29,7 @@ namespace FirstResponse
             doorPrefab = SavePrefab(door, "TrainingDoor");
 
             var dressing = StationAt(null, "dressing", Vector3.zero, StationKind.Supply, new Vector3(.32f, .11f, .22f));
-            Equipment(dressing, paper, teal);
+            Equipment(dressing);
             dressingPrefab = SavePrefab(dressing.transform, "SterileDressing");
 
             var aed = StationAt(null, "aed", Vector3.zero, StationKind.Aed, Size(.49f,.164f,.38f));
@@ -70,16 +70,16 @@ namespace FirstResponse
             return obj.GetComponent<Station>();
         }
 
-        static void Equipment(Station station, Material finish, Material accent)
+        // A dressing supply the player picks up: sterile gauze swabs and a gauze roll, resting on the
+        // bottom of the station's collider.
+        static void Equipment(Station station)
         {
             station.pickup = station.gameObject.AddComponent<Rigidbody>();
             station.pickup.mass = .14f;
             station.pickup.interpolation = RigidbodyInterpolation.Interpolate;
             station.pickup.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             station.pickup.isKinematic = false;
-            Box(station.transform, "Equipment pack", 0, 0, 0, .30f, .087f, .19f, finish);
-            Box(station.transform, "Label band", 0, .046f, 0, .11f, .007f, .19f, accent);
-            Cross(station.transform, new Vector3(0, .015f, -.1f), .061f, accent);
+            GauzePack(station.transform, Spot(0, -.055f, 0));
         }
 
         static void Hub(Transform root, TrainingGame game)
@@ -193,14 +193,14 @@ namespace FirstResponse
         {
             var cabinets = Mat("Kitchen ivory", 0xe3d8c1);
             var stove = StationAt(r, "stove", Spot(-3.93f, 1.29f, 2.19f), StationKind.Action, Size(1.32f, .29f, .47f));
-            Box(r, "Range oven", -3.93f, .57f, 2.71f, 1.32f, 1.14f, .92f, metal, true);
-            Box(r, "Oven window", -3.93f, .6f, 2.23f, 1.11f, .47f, .065f, dark);
-            game.stoveLight = Box(stove.transform, "Hot burner indicator", .48f, .067f, -.077f, .079f, .031f, .021f, ruby).GetComponent<Renderer>();
-            Box(stove.transform, "Range controls", 0, -.05f, .12f, 1.26f, .19f, .15f, dark);
-            for (int i = 0; i < 4; i++)
-                Shape(stove.transform, "Control dial", Spot(-.42f + i * .28f, -.035f, -.02f), Size(.1f, .1f, .08f), metal, PrimitiveType.Sphere);
-            Shape(r, "Cast iron frying pan", Spot(-4.04f, 1.17f, 2.53f), Size(.58f, .057f, .58f), dark, PrimitiveType.Cylinder);
-            Box(r, "Pan handle", -3.59f, 1.22f, 2.53f, .44f, .05f, .075f, dark);
+            // Modelled gas range (Tools/injury_props.py) on the same footprint and collider as before; the
+            // pan of hot oil sits on the front centre burner with its handle turned out.
+            var range = Node(r, "Range oven", Spot(-3.93f, 0, 2.71f));
+            var rangeCollider = range.gameObject.AddComponent<BoxCollider>();
+            rangeCollider.center = Spot(0, .57f, 0);
+            rangeCollider.size = Size(1.32f, 1.14f, .92f);
+            game.stoveLight = RangeCooker(range);
+            FryingPan(r, Spot(-3.93f, 1.162f, 2.54f));
             Shape(r, "Oil spill", Spot(-3.5f, .008f, 1.54f), Size(.88f, .008f, .48f), gold, PrimitiveType.Sphere);
             var cone = Node(r, "Spill marker", Spot(-3.78f, 0, .55f));
             CautionPanels(cone);
@@ -280,10 +280,10 @@ namespace FirstResponse
             Table(r, Spot(3.22f, 0, 3.65f), 1.63f, .81f, warmWood, 1.05f);
             Box(r, "Equipment tray", 3.17f, 1.109f, 3.65f, 1.12f, .016f, .53f, metal);
             var pack = StationAt(r, "coverpack", Spot(3.25f, 1.17f, 3.51f), StationKind.Supply, Size(.32f, .11f, .22f));
-            Equipment(pack, paper, teal);
+            Equipment(pack);
             kitchenCasualty.assessment = StationAt(r, "inspect", ChairCasualty + Spot(0, 1.55f, -.27f), StationKind.Choice, Size(.46f, .35f, .23f));
             var toothpaste = StationAt(r, "paste", Spot(2.74f, 1.124f, 3.45f), StationKind.TreatmentOption, Size(.15f, .105f, .19f));
-            Tube(toothpaste.transform);
+            ToothpasteTube(toothpaste.transform, Spot(0, -.007f, 0));
             var bracelet = StationAt(r, "jewelry", ChairCasualty + Spot(.27f, 1.13f, -.33f), StationKind.Action, Size(.125f, .125f, .125f));
             bracelet.contact = kitchenCasualty.wrist;
             JewelryDish(r, kitchenCasualty, Spot(-1.18f, 1.112f, .55f));

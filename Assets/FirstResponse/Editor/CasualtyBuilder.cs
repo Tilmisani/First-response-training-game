@@ -245,14 +245,6 @@ namespace FirstResponse
             hands.gameObject.SetActive(false);
         }
 
-        static void Tube(Transform parent)
-        {
-            Ellipsoid(parent, "Toothpaste tube", Vector3.zero, Size(.062f, .054f, .173f), paper);
-            Box(parent, "Tube label", 0, .018f, .005f, .057f, .023f, .070f, teal);
-            var cap = Shape(parent, "Toothpaste cap", Spot(0, 0, -.084f), Size(.036f, .017f, .036f), metal, PrimitiveType.Cylinder);
-            cap.localEulerAngles = Spot(90, 0, 0);
-        }
-
         static Material Fluid(string name, int color, float alpha, bool particle)
         {
             var material = Mat(name, color, 0, "FirstResponse/Training Fluid");

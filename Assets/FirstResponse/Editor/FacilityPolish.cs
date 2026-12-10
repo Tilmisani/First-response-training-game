@@ -107,15 +107,17 @@ namespace FirstResponse
         static void WorkshopSafety(Transform room)
         {
             var bay = Node(room, "Workshop motor controls", Spot(-4.40f, 0, 2.65f));
-            Box(bay, "Machine pedestal", 0, .49f, 0, .75f, .97f, .67f, navy, true);
-            Box(bay, "Machine worktop", 0, .99f, 0, 1.04f, .09f, .75f, metal, true);
-            Box(bay, "Machine motor housing", 0, 1.25f, .22f, .65f, .48f, .34f, concrete);
-            Shape(bay, "Guarded wheel", Spot(0, 1.21f, -.12f), Size(.35f, .10f, .35f), metal, PrimitiveType.Cylinder).localEulerAngles = Spot(90, 0, 0);
-            var stop = HazardAt(room, "machineStop", Spot(-3.98f, 1.11f, 2.21f), Size(.19f,.21f,.16f));
-            Box(stop.transform, "Emergency stop yellow mount", 0, 0, .026f, .18f, .17f, .06f, gold);
-            Shape(stop.transform, "Red emergency stop", Vector3.zero, Size(.112f,.108f,.063f), ruby, PrimitiveType.Sphere);
-            stop.warning = Box(bay, "Running indicator", -.21f, 1.35f, .034f, .065f, .055f, .017f,
-                Mat("Machine running light", 0xff9735, 0, "Unlit/Color")).gameObject;
+            // The cabinet table saw that caused the laceration (Tools/injury_props.py). Its emergency stop is
+            // on the switch box under the front rail; the amber running lamp goes out once it is pressed.
+            foreach (var (centre, size) in new[] { (Spot(0, .49f, 0), Size(.64f, .98f, .60f)), (Spot(0, 1.015f, 0), Size(1.04f, .04f, .75f)) })
+            {
+                var solid = bay.gameObject.AddComponent<BoxCollider>();
+                solid.center = centre;
+                solid.size = size;
+            }
+            var saw = TableSaw(bay);
+            var stop = HazardAt(room, "machineStop", room.InverseTransformPoint(bay.TransformPoint(.40f, .945f, -.52f)), Size(.16f, .16f, .12f));
+            stop.warning = PartOf(saw, "Running indicator").gameObject;
             Sign(bay, "machineStop", Spot(0, 1.60f, -.19f), .009f);
         }
 
