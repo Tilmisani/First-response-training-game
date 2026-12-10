@@ -138,6 +138,8 @@ namespace FirstResponse
         static readonly Vector3 ChairCasualty = new(.86f, 0, 1.05f);
         static readonly Vector3 FloorCasualty = new(.65f, .15f, 2.15f);
         static Vector3 Spot(float x, float y, float z) => new(x, y, z);
+        // Centre of the kitchen sink drain on the floor of the recessed bowl (room-local).
+        static readonly Vector3 SinkDrain = new(-.255f, .906f, .83f);
         static Vector3 Size(float x = .37f, float y = .30f, float z = .26f) => new(x, y, z);
 
         static void SetRoom(Transform room, int index, TrainingGame game)
@@ -259,11 +261,12 @@ namespace FirstResponse
             kitchenCasualty.splashes.Play();
             Swirl(kitchenCasualty.waterImpact, "Foam where the stream lands", Spot(0, .004f, 0), "FoamRing", new Color(1, 1, 1, .75f), .045f, 220, 26);
             // Plughole with water swirling into it while the tap runs (a child of the emitter, so it starts and stops with it).
-            Vector3 plug = Spot(-.26f, 1.1366f, .74f);
-            Shape(r, "Plughole", plug, Size(.046f, .001f, .046f), chrome, PrimitiveType.Cylinder);
-            Shape(r, "Plughole grate", plug + Spot(0, .0006f, 0), Size(.030f, .001f, .030f), dark, PrimitiveType.Cylinder);
-            var drain = Swirl(water, "Water swirling into the drain", water.InverseTransformPoint(r.TransformPoint(plug + Spot(0, .0012f, 0))),
-                "DrainSwirl", new Color(.85f, .95f, 1, .55f), .16f, -260, 4);
+            // One drain position shared with the recessed bowl (Dressing.KitchenIsland), so the swirl is centred on it.
+            Vector3 plug = SinkDrain;
+            Shape(r, "Plughole", plug + Spot(0, .0012f, 0), Size(.046f, .001f, .046f), chrome, PrimitiveType.Cylinder);
+            Shape(r, "Plughole grate", plug + Spot(0, .0018f, 0), Size(.030f, .001f, .030f), dark, PrimitiveType.Cylinder);
+            var drain = Swirl(water, "Water swirling into the drain", water.InverseTransformPoint(r.TransformPoint(plug + Spot(0, .0035f, 0))),
+                "DrainSwirl", new Color(.85f, .95f, 1, .55f), .11f, -260, 4);
             var drainMain = drain.main;
             drainMain.playOnAwake = false;
             drainMain.startLifetime = 1.4f;

@@ -24,6 +24,7 @@ namespace FirstResponse
             var points = baked.vertices.Select(point => body.transform.position + body.transform.rotation * point).ToArray();
             var indices = baked.triangles;
             var textureCoords = baked.uv;
+            var skin = SkinOf(body);
 
             bool Bind(Transform target, Vector3 estimate, Vector3 outward, float offset, out Vector2 uv)
             {
@@ -94,71 +95,6 @@ namespace FirstResponse
                 return true;
             }
 
-            // A decal mesh shrink-wrapped onto the skin around a bound landmark: a grid in the landmark's
-            // tangent plane (texture u along its forward axis) projected onto the baked body surface.
-            Renderer Decal(Transform contact, string name, string texture, float length, float width, bool optional = false)
-            {
-                const int grid = 16;
-                string path = Generated + "/Decal " + name + " " + actor.room + ".asset";
-                var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-                if (!mesh)
-                {
-                    mesh = new Mesh { name = name };
-                    AssetDatabase.CreateAsset(mesh, path);
-                }
-                var vertices = new Vector3[(grid + 1) * (grid + 1)];
-                var uvs = new Vector2[vertices.Length];
-                var faces = new List<int>();
-                int missed = 0;
-                for (int i = 0; i <= grid; i++)
-                    for (int j = 0; j <= grid; j++)
-                    {
-                        float u = i / (float)grid, v = j / (float)grid;
-                        // World-space offsets: landmarks can sit under scaled bones.
-                        Vector3 flat = contact.position + contact.right * ((v - .5f) * width) + contact.forward * ((u - .5f) * length) - contact.up * .003f;
-                        Vector3 point = flat;
-                        if (Cast(flat + contact.up * .04f, -contact.up, .09f, out Vector3 hit)) point = hit + contact.up * .0009f;
-                        else
-                        {
-                            // Past the limb's silhouette: wrap round it by casting in towards the limb's axis.
-                            Vector3 axis = contact.position - contact.up * .03f + contact.forward * ((u - .5f) * length);
-                            Vector3 inward = (axis - flat).normalized;
-                            Vector3 start = axis - inward * .08f;
-                            if (Cast(start, inward, .08f, out hit)) point = hit - inward * .0009f;
-                            else missed++;
-                        }
-                        vertices[i * (grid + 1) + j] = contact.InverseTransformPoint(point);
-                        uvs[i * (grid + 1) + j] = new Vector2(u, v);
-                        if (i < grid && j < grid)
-                        {
-                            int a = i * (grid + 1) + j, b = a + grid + 1;
-                            faces.AddRange(new[] { a, a + 1, b, a + 1, b + 1, b });
-                        }
-                    }
-                if (optional && missed >= vertices.Length / 4)
-                {
-                    Debug.Log("Optional decal " + name + " skipped: " + missed + " of " + vertices.Length + " vertices missed the skin");
-                    return null;
-                }
-                Require(missed < vertices.Length / 4, "decal " + name + " wraps the skin (" + missed + " of " + vertices.Length + " missed, scale " + contact.lossyScale.x.ToString("F3") + ")");
-                mesh.Clear();
-                mesh.vertices = vertices;
-                mesh.uv = uvs;
-                mesh.triangles = faces.ToArray();
-                mesh.RecalculateNormals();
-                if (Vector3.Dot(mesh.normals[vertices.Length / 2], Vector3.up) < 0) mesh.triangles = faces.AsEnumerable().Reverse().ToArray();
-                mesh.RecalculateNormals();
-                mesh.RecalculateTangents();
-                mesh.RecalculateBounds();
-                EditorUtility.SetDirty(mesh);
-                var node = Node(contact, name + " decal", Vector3.zero);
-                node.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var renderer = node.gameObject.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial = DecalMaterial(texture);
-                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                return renderer;
-            }
-
             var shoulderCenter = (left.position + right.position) * .5f;
             Vector3 front = -rig.forward;
             Vector3 upperChest = shoulderCenter - rig.up * .10f;
@@ -178,42 +114,35 @@ namespace FirstResponse
             if (actor.injuryContact && actor.forearm && actor.wrist)
             {
                 var center = actor.room == 5 ? HandCentre(actor) : Vector3.Lerp(actor.forearm.position, actor.wrist.position, .57f);
-                if (Bind(actor.injuryContact, center, front, .003f, out Vector2 uv))
+                if (Bind(actor.injuryContact, center, front, .003f, out _))
                 {
                     marks[^1].axisStart = actor.forearm;
                     marks[^1].axisEnd = actor.wrist;
-                    PaintWound(body, actor.room, uv);
                 }
-                if (actor.room == 0) actor.woundDecal = Decal(actor.injuryContact, "Scald", "WoundOilBurn", .085f, .062f);
-                if (actor.room == 1) actor.woundDecal = Decal(actor.injuryContact, "Laceration", "WoundLaceration", .072f, .046f);
+                // Wounds are skinned patches of the casualty's own skin (SkinOverlays.cs), not quads on a landmark.
+                var forearmBones = skin.Bones(false, actor.forearm, actor.wrist);
+                var arm = new LimbFrame(actor.forearm.position, actor.wrist.position, rig.up);
+                if (actor.room == 0)
+                    actor.woundDecal = LimbDecal(skin, actor.injuryContact, "Scald", forearmBones, arm, actor.injuryContact.position, .11f, .085f, .0007f,
+                        OverlayMaterial("WoundOilBurn", true));
+                if (actor.room == 1)
+                    actor.woundDecal = LimbDecal(skin, actor.injuryContact, "Laceration", forearmBones, arm, actor.injuryContact.position, .085f, .05f, .0007f,
+                        OverlayMaterial("WoundLaceration", true, .03f));
                 if (actor.room == 5)
                 {
-                    actor.woundDecal = Decal(actor.injuryContact, "Electrical entry burn", "WoundElectricalEntry", .032f, .032f);
+                    var handBones = skin.Bones(false, actor.wrist);
+                    actor.woundDecal = FlatDecal(skin, actor.injuryContact, "Electrical entry burn", handBones, actor.injuryContact, .03f, .03f, .0006f,
+                        OverlayMaterial("WoundElectricalEntry", true, .02f));
                     var exit = Node(rig, "Electrical exit wound", Vector3.zero);
                     if (Bind(exit, HandCentre(actor) - rig.up * .01f, -front, .003f, out _))
-                        Decal(exit, "Electrical exit wound", "WoundElectricalExit", .021f, .021f);
+                        FlatDecal(skin, exit, "Electrical exit wound", handBones, exit, .036f, .03f, .0006f, OverlayMaterial("WoundElectricalExit", true, .02f));
                 }
+                WrapDressing(actor, skin, rig);
                 actor.woundView = Node(actor.transform.parent, "Wound assessment viewpoint",
                     actor.transform.localPosition + Spot(.63f, 1.54f, -.78f));
             }
 
-            if (actor.room == 6)
-            {
-                // Urticaria on the forearm and the front of the neck.
-                Transform Bone(string bone) => body.bones.First(b => b && b.name == bone);
-                var arm = Node(rig, "Hives on forearm", Vector3.zero);
-                if (Bind(arm, Vector3.Lerp(Bone("lowerarm_r").position, Bone("hand_r").position, .45f), front, .002f, out _))
-                    Decal(arm, "Hives forearm", "Hives", .11f, .065f);
-                var neck = Node(rig, "Hives on neck", Vector3.zero);
-                if (!Bind(neck, Vector3.Lerp(shoulderCenter, Bone("head").position, .42f), front, .002f, out _) ||
-                    !Decal(neck, "Hives neck", "Hives", .05f, .05f, true))
-                {
-                    // Neck hidden by the collar on this outfit: show the wheals on the other forearm instead.
-                    neck.name = "Hives on left forearm";
-                    if (Bind(neck, Vector3.Lerp(Bone("lowerarm_l").position, Bone("hand_l").position, .45f), front, .002f, out _))
-                        Decal(neck, "Hives left forearm", "Hives", .10f, .06f);
-                }
-            }
+            if (actor.room == 6) actor.hives = Hives(actor, skin, rig);
 
             if (actor.room == 4)
             {
@@ -296,61 +225,6 @@ namespace FirstResponse
             actor.removableShirt = child;
         }
 
-        static void PaintWound(SkinnedMeshRenderer body, int room, Vector2 woundUv)
-        {
-            var original = body.sharedMaterial;
-            if (!(original.mainTexture is Texture2D source)) return;
-            var image = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            if (!image.LoadImage(System.IO.File.ReadAllBytes(AssetDatabase.GetAssetPath(source))))
-            {
-                Object.DestroyImmediate(image);
-                return;
-            }
-
-            int cx = Mathf.RoundToInt(woundUv.x * image.width);
-            int cy = Mathf.RoundToInt(woundUv.y * image.height);
-            int rx = Mathf.Max(6, image.width / (room == 0 ? 34 : room == 5 ? 64 : 48));
-            int ry = Mathf.Max(5, image.height / (room == 0 ? 44 : room == 5 ? 64 : 76));
-            for (int y = -ry; y <= ry; y++)
-            {
-                for (int x = -rx; x <= rx; x++)
-                {
-                    int px = cx + x, py = cy + y;
-                    if (px < 0 || py < 0 || px >= image.width || py >= image.height) continue;
-                    float u = x / (float)rx, v = y / (float)ry;
-                    float colors = Mathf.PerlinNoise(px * .23f, py * .21f);
-                    float edge = Mathf.Clamp01((.90f - Mathf.Sqrt(u * u + v * v) + .19f * (colors - .4f)) * 2.7f);
-                    float cut = Mathf.Clamp01(1 - Mathf.Abs(v - u * .35f - Mathf.Sin(u * 9) * .08f) * 7);
-                    Color skin = image.GetPixel(px, py);
-                    float radius = Mathf.Sqrt(u * u + v * v);
-                    Color tint = room == 0 ? new Color(.68f, .23f + colors * .16f, .20f + colors * .12f) :
-                        room == 5 ? ElectricalBurn(radius, colors) :
-                        Color.Lerp(new Color(.60f, .15f, .12f), new Color(.24f, .037f, .039f), cut);
-                    float strength = room == 0 ? edge * .63f : room == 5 ? Mathf.Clamp01((1.05f - radius + .15f * (colors - .4f)) * 3f) * .92f :
-                        edge * (.22f + cut * .70f);
-                    image.SetPixel(px, py, Color.Lerp(skin, tint, strength));
-                }
-            }
-            image.Apply();
-            string path = Generated + "/Forearm detail " + room + ".png";
-            System.IO.File.WriteAllBytes(path, image.EncodeToPNG());
-            Object.DestroyImmediate(image);
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-            var material = Mat("Casualty forearm detail " + room, 0xffffff, .18f);
-            material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-            EditorUtility.SetDirty(material);
-            body.sharedMaterials = Enumerable.Repeat(material, body.sharedMaterials.Length).ToArray();
-        }
-
-        // Electrical entry burn: a small charred, depressed centre, a pale grey-yellow coagulated ring
-        // and a red inflamed margin (the external mark is often small compared with the internal injury).
-        static Color ElectricalBurn(float radius, float noise)
-        {
-            if (radius < .32f) return Color.Lerp(new Color(.16f, .12f, .10f), new Color(.30f, .24f, .20f), noise);
-            if (radius < .62f) return Color.Lerp(new Color(.78f, .72f, .58f), new Color(.66f, .60f, .50f), noise);
-            return Color.Lerp(new Color(.72f, .30f, .24f), new Color(.80f, .42f, .34f), noise);
-        }
-
         static void SetAedSites(CasualtyActor actor, AedTrainer device)
         {
             device.sites = new[] { actor.padRight, actor.padLeft };
@@ -393,86 +267,6 @@ namespace FirstResponse
             device.prep.contact = actor.breathingContact;
             device.prep.gameObject.SetActive(false);
             PrefabUtility.RecordPrefabInstancePropertyModifications(device);
-        }
-
-        static void FormDressing(Transform dressing, int room, Material cloth)
-        {
-            string path = Generated + "/Dressing contour " + room + ".asset";
-            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (!mesh)
-            {
-                mesh = new Mesh { name = dressing.name };
-                AssetDatabase.CreateAsset(mesh, path);
-            }
-            const int samples = 24;
-            var points = new Vector3[(samples + 1) * 2];
-            var uv = new Vector2[points.Length];
-            var faces = new List<int>();
-            float sweep = room == 0 ? 1.30f : Mathf.PI + .056f;
-            float radius = room == 0 ? .037f : .034f;
-            for (int i = 0; i <= samples; i++)
-            {
-                float along = i / (float)samples;
-                float angle = Mathf.Lerp(-sweep, sweep, along);
-                float x = Mathf.Sin(angle) * radius;
-                float y = (Mathf.Cos(angle) - 1) * radius + .007f + .0013f * Mathf.Sin(i * 1.68f);
-                float edge = .055f + Mathf.Sin(i * 1.47f) * .0018f;
-                points[i * 2] = Spot(x, y, -edge);
-                points[i * 2 + 1] = Spot(x, y, edge);
-                uv[i * 2] = new Vector2(along, 0);
-                uv[i * 2 + 1] = new Vector2(along, 1);
-                if (i == samples) continue;
-                int a = i * 2;
-                faces.AddRange(new[] { a, a + 1, a + 2, a + 1, a + 3, a + 2 });
-            }
-            mesh.Clear();
-            mesh.vertices = points;
-            mesh.uv = uv;
-            mesh.triangles = faces.ToArray();
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
-            EditorUtility.SetDirty(mesh);
-            dressing.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
-            dressing.gameObject.AddComponent<MeshRenderer>().sharedMaterial = cloth;
-            if (room != 1) return;
-            // A little blood wicking through the centre of the pressure dressing (bleeding controlled, not stopped).
-            string soakPath = Generated + "/Dressing blood soak.asset";
-            var soak = AssetDatabase.LoadAssetAtPath<Mesh>(soakPath);
-            if (!soak)
-            {
-                soak = new Mesh { name = "Blood soaking through" };
-                AssetDatabase.CreateAsset(soak, soakPath);
-            }
-            var soakPoints = new List<Vector3>();
-            var soakUv = new List<Vector2>();
-            var soakFaces = new List<int>();
-            for (int i = 0; i <= 12; i++)
-            {
-                float along = i / 12f;
-                float angle = Mathf.Lerp(-.8f, .8f, along);
-                float x = Mathf.Sin(angle) * (radius + .0012f);
-                float y = (Mathf.Cos(angle) - 1) * (radius + .0012f) + .0082f;
-                soakPoints.Add(Spot(x, y, -.034f));
-                soakPoints.Add(Spot(x, y, .034f));
-                soakUv.Add(new Vector2(0, along));
-                soakUv.Add(new Vector2(1, along));
-                if (i == 12) continue;
-                int a = i * 2;
-                soakFaces.AddRange(new[] { a, a + 1, a + 2, a + 1, a + 3, a + 2 });
-            }
-            soak.Clear();
-            soak.SetVertices(soakPoints);
-            soak.SetUVs(0, soakUv);
-            soak.SetTriangles(soakFaces, 0);
-            soak.RecalculateNormals();
-            soak.RecalculateTangents();
-            soak.RecalculateBounds();
-            EditorUtility.SetDirty(soak);
-            var stain = Node(dressing, "Blood soaking through", Vector3.zero);
-            stain.gameObject.AddComponent<MeshFilter>().sharedMesh = soak;
-            var stainRenderer = stain.gameObject.AddComponent<MeshRenderer>();
-            stainRenderer.sharedMaterial = DecalMaterial("BloodSoak");
-            stainRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         static Transform Electrode(Transform parent, string label, Vector3 position)

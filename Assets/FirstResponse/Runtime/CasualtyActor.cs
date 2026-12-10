@@ -15,6 +15,8 @@ namespace FirstResponse
         public Transform coolingTarget, coolingFeet, waterImpact;
         public ParticleSystem splashes, bleeding;
         public Renderer woundDecal;
+        // Anaphylaxis: skinned wheal overlays on the neck and forearms.
+        public Renderer[] hives;
         public Transform bloodPool;
         float wet, poolSize;
         public float Wetness => wet;

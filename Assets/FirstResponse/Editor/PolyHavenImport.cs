@@ -75,12 +75,16 @@ namespace FirstResponse
             {
                 // Wound decals and water shapes from Tools/make_effect_textures.py.
                 var effect = (TextureImporter)assetImporter;
-                bool normal = assetPath.EndsWith("_n.png"), gloss = assetPath.EndsWith("_g.png");
+                bool normal = assetPath.EndsWith("_n.png"), gloss = assetPath.EndsWith("_g.png") || assetPath.EndsWith("_h.png");
+                // Tiling maps (hives, gauze) repeat; single decals clamp to their transparent border.
+                string name = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+                bool tiling = name.StartsWith("HivesTile") || name.StartsWith("GauzeRoll");
                 effect.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
                 effect.sRGBTexture = !normal && !gloss;
                 effect.alphaIsTransparency = !normal && !gloss;
-                effect.wrapMode = UnityEngine.TextureWrapMode.Clamp;
-                effect.maxTextureSize = 512;
+                effect.wrapMode = tiling ? UnityEngine.TextureWrapMode.Repeat : UnityEngine.TextureWrapMode.Clamp;
+                effect.maxTextureSize = 1024;
+                effect.anisoLevel = 4;
                 effect.mipmapEnabled = true;
                 return;
             }

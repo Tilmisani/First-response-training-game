@@ -142,6 +142,7 @@ namespace FirstResponse
             float frozen = game.Attempt.Condition.Elapsed;
             yield return Snapshot("04c-consequence-ar.png");
             yield return CloseCapture(game.ActiveCasualty.injuryContact.position, game.ActiveCasualty.injuryContact.up * .15f + Vector3.up * .05f, "04d-scald.png");
+            yield return ReviewCapture(game.ActiveCasualty.injuryContact.position, game.ActiveCasualty.injuryContact.up * .2f + Vector3.up * .06f, "r4-01-toothpaste");
             Check(Mathf.Approximately(game.Attempt.Condition.Elapsed, frozen) && game.Attempt.Mistakes == 2 && !game.Attempt.Has("cool"),
                 "preview freezes clock and preserves live treatment");
             game.Back();
@@ -170,8 +171,10 @@ namespace FirstResponse
             Check(actor.waterImpact.gameObject.activeInHierarchy, "foam where the stream meets the skin");
             yield return CloseCapture(actor.injuryContact.position, actor.injuryContact.up * .15f + Vector3.up * .12f, "05e-stream-on-burn.png");
             Check(actor.Wetness > .5f, "skin under the stream is wet (" + actor.Wetness.ToString("F2") + ")");
+            yield return ReviewCapture(actor.injuryContact.position, actor.injuryContact.up * .2f + Vector3.up * .06f, "r4-02-burn-cooling");
             var swirl = game.faucet.water.transform.Find("Water swirling into the drain");
             yield return CloseCapture(swirl.position, new Vector3(.12f, .38f, -.10f), "05f-drain-swirl.png");
+            yield return ReviewCapture(swirl.position, new Vector3(.10f, .30f, -.12f), "r4-03-drain-vortex");
             game.TickHold(cool, true, 8.2f);
             Check(game.Attempt.Has("cool") && !game.faucet.water.isPlaying, "cooling ends at the physical timer");
             Check(actor.Wetness > .3f, "cooled skin stays wet (" + actor.Wetness.ToString("F2") + ")");
@@ -191,6 +194,10 @@ namespace FirstResponse
             yield return new WaitForFixedUpdate();
             At("cover");
             Check(!game.CloseView, "covering leaves player in first person");
+            yield return null;
+            Check(actor.dressing.gameObject.activeInHierarchy && actor.dressing.GetComponentInChildren<SkinnedMeshRenderer>(), "skinned gauze wrap on the burnt forearm");
+            yield return ReviewCapture(actor.injuryContact.position, actor.injuryContact.up * .22f + Vector3.up * .08f, "r4-04-burn-dressing");
+            yield return ReviewCapture(actor.injuryContact.position, -actor.injuryContact.up * .2f + Vector3.up * .12f, "r4-05-burn-dressing-under");
             At("assessment");
             Finish(0);
             yield return ResultsCapture(0);
@@ -211,6 +218,7 @@ namespace FirstResponse
             var workshop = game.ActiveCasualty;
             Check(workshop.bloodPool && workshop.bloodPool.gameObject.activeSelf, "blood collects on the floor while bleeding is uncontrolled");
             yield return CloseCapture(workshop.injuryContact.position, workshop.injuryContact.up * .17f + Vector3.up * .05f, "06c-laceration.png");
+            yield return ReviewCapture(workshop.injuryContact.position, workshop.injuryContact.up * .2f + Vector3.up * .06f, "r4-06-laceration");
             yield return CloseCapture(workshop.bloodPool.position, new Vector3(.35f, .55f, -.35f), "06d-blood-pool.png");
             At("gloves");
             Check(game.Attempt.GlovesWorn && game.player.FirstPersonGlovesVisible, "gloves are visibly equipped");
@@ -222,6 +230,9 @@ namespace FirstResponse
             yield return Snapshot("06b-gloved-pressure.png");
             game.TickHold(pressure, true, pressure.seconds);
             Check(game.Attempt.Has("pressure") && !game.Attempt.Has("call") && game.Attempt.Condition.Controlled, "direct pressure available immediately");
+            yield return null;
+            Check(workshop.dressing.gameObject.activeInHierarchy, "pressure bandage shown");
+            yield return ReviewCapture(workshop.injuryContact.position, workshop.injuryContact.up * .24f + Vector3.up * .1f, "r4-07-pressure-bandage");
             var poolScale = workshop.bloodPool.localScale.x;
             yield return new WaitForSeconds(.5f);
             Check(Mathf.Approximately(poolScale, workshop.bloodPool.localScale.x), "pool stops growing once pressure is applied");
@@ -383,6 +394,9 @@ namespace FirstResponse
             game.TickHold(rinse, true, rinse.seconds);
             Check(game.Attempt.Has("rinse") && game.Attempt.Condition.Controlled, "hand burn cooled");
             yield return CloseCapture(shock.injuryContact.position, shock.injuryContact.up * .13f + Vector3.up * .04f, "12d-entry-burn.png");
+            yield return ReviewCapture(shock.injuryContact.position, shock.injuryContact.up * .14f + Vector3.up * .03f, "r4-08-entry-burn");
+            var exitMark = shock.rig.Find("Electrical exit wound");
+            yield return ReviewCapture(exitMark.position, exitMark.up * .14f + Vector3.up * .03f, "r4-09-exit-burn");
             yield return null;
             At("cover");
             Check(game.Feedback == "need.coverpack" && !game.Attempt.Has("cover"), "covering needs the non-adherent dressing");
@@ -393,8 +407,9 @@ namespace FirstResponse
             yield return null;
             Check(shock.dressing.gameObject.activeSelf, "hand burn covering shown");
             var exit = shock.rig.Find("Electrical exit wound");
-            Check(exit && exit.GetComponentInChildren<MeshRenderer>(), "smaller exit burn on the other side of the hand");
+            Check(exit && exit.GetComponentInChildren<SkinnedMeshRenderer>(), "exit burn skinned to the back of the hand");
             yield return CloseCapture(exit.position, exit.up * .13f + Vector3.up * .04f, "12e-exit-burn.png");
+            yield return ReviewCapture(shock.injuryContact.position, new Vector3(.22f, .26f, -.2f), "r4-10-hand-dressing");
 
             yield return CloseCapture(shock.injuryContact.position, new Vector3(.34f, .40f, -.30f), "12c-shock-covered.png");
             At("monitor");
@@ -424,9 +439,13 @@ namespace FirstResponse
             yield return new WaitForSeconds(1.4f);
             Check(allergic.animator.GetCurrentAnimatorStateInfo(0).IsName("Seated"), "casualty helped to sit down, never left standing");
             yield return Snapshot("13a-anaphylaxis-seated.png");
-            var hives = allergic.rig.Find("Hives on neck") ?? allergic.rig.Find("Hives on left forearm");
-            Check(hives && hives.GetComponentInChildren<MeshRenderer>() && allergic.rig.Find("Hives on forearm"), "hives on the skin of both visible areas");
+            Check(allergic.hives != null && allergic.hives.Length == 3 && Array.TrueForAll(allergic.hives, h => h is SkinnedMeshRenderer && h.gameObject.activeInHierarchy),
+                "hives skinned to the neck and both forearms");
+            var hives = allergic.hives[0].transform.parent;
             yield return CloseCapture(hives.position, hives.up * .28f + Vector3.up * .05f, "13c-hives.png");
+            yield return ReviewCapture(hives.position, hives.up * .25f + Vector3.up * .04f, "r4-11-hives-neck");
+            var armHives = allergic.hives[1].transform.parent;
+            yield return ReviewCapture(armHives.position, armHives.up * .25f + Vector3.up * .08f, "r4-12-hives-forearm");
             CheckHint("injector");
             At("autoCap");
             Check(game.Feedback == "need.injector" && !game.Attempt.Has("autoCap"), "cap step needs the casualty's own pen");
@@ -568,6 +587,32 @@ namespace FirstResponse
             eye.LookAt(feet + Vector3.up*.68f);
             yield return Snapshot(name);
             eye.SetPositionAndRotation(position,rotation);
+        }
+
+        // Review close-up with the interface hidden, once in the room's own light and once under a
+        // neutral examination lamp beside the camera (the two lighting states the wounds are checked in).
+        IEnumerator ReviewCapture(Vector3 target, Vector3 offset, string name)
+        {
+            var root = game.GetComponent<TrainingInterface>().document.rootVisualElement;
+            var display = root.style.display;
+            root.style.display = DisplayStyle.None;
+            Transform eye = game.player.eyes.transform;
+            var position = eye.position;
+            var rotation = eye.rotation;
+            eye.position = target + offset;
+            eye.LookAt(target);
+            yield return Snapshot(name + "-room.png");
+            var lamp = new GameObject("Review examination lamp").AddComponent<Light>();
+            lamp.type = LightType.Spot;
+            lamp.spotAngle = 50;
+            lamp.range = 3;
+            lamp.intensity = 2.2f;
+            lamp.color = new Color(1, .98f, .95f);
+            lamp.transform.SetPositionAndRotation(eye.position + eye.right * .12f + eye.up * .1f, Quaternion.LookRotation(target - (eye.position + eye.right * .12f + eye.up * .1f)));
+            yield return Snapshot(name + "-exam.png");
+            Destroy(lamp.gameObject);
+            eye.SetPositionAndRotation(position, rotation);
+            root.style.display = display;
         }
 
         IEnumerator CloseCapture(Vector3 target, Vector3 offset, string name)

@@ -321,7 +321,7 @@ namespace FirstResponse
             Box(r, "Sink bowl wall", ox2 - .005f, bowl + depth / 2, cz, .01f, depth, d, steel);
             Box(r, "Sink bowl wall", cx, bowl + depth / 2, oz1 + .005f, w, depth, .01f, steel);
             Box(r, "Sink bowl wall", cx, bowl + depth / 2, oz2 - .005f, w, depth, .01f, steel);
-            Shape(r, "Sink drain", new Vector3(cx, bowl + .006f, cz + .08f), new Vector3(.075f, .002f, .075f), drain, PrimitiveType.Cylinder);
+            Shape(r, "Sink drain", SinkDrain, new Vector3(.075f, .002f, .075f), drain, PrimitiveType.Cylinder);
             Box(r, "Sink rim", ox1 - .012f, top + .002f, cz, .024f, .004f, d + .048f, steel);
             Box(r, "Sink rim", ox2 + .012f, top + .002f, cz, .024f, .004f, d + .048f, steel);
             Box(r, "Sink rim", cx, top + .002f, oz1 - .012f, w, .004f, .024f, steel);

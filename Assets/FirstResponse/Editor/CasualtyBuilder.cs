@@ -80,10 +80,8 @@ namespace FirstResponse
                         actor.bloodPool = FloorDecal(room, "Pooled blood on floor", Vector3.zero, Vector2.one, DecalMaterial("BloodPool", .9f));
                         actor.bloodPool.gameObject.SetActive(false);
                     }
-                    actor.dressing = Node(actor.injuryContact, index == 1 ? "Contoured sterile gauze" : "Loose burn covering", Vector3.zero);
-                    var cloth = Mat("Woven dressing", 0xf0ece1, .11f);
-                    Surface(cloth, "Textile", new Vector2(8, 8));
-                    FormDressing(actor.dressing, index, cloth);
+                    // The skinned gauze wrap is added once the skinned body exists (SkinOverlays.WrapDressing).
+                    actor.dressing = Node(actor.injuryContact, index == 1 ? "Pressure dressing and bandage" : "Burn dressing under loose gauze", Vector3.zero);
                     actor.dressing.gameObject.SetActive(false);
                     if (index == 1)
                     {

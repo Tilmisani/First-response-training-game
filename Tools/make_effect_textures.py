@@ -187,6 +187,78 @@ def water_shapes(folder):
     print('wrote water shapes')
 
 
+def periodic_noise(octaves, seed, base=2):
+    """Seamless (tiling) smooth noise in 0..1: integer-frequency waves with random phases."""
+    r = np.random.default_rng(seed)
+    u, v = (xx + 1) / 2, (yy + 1) / 2
+    out = np.zeros((N, N))
+    total = 0.0
+    for o in range(octaves):
+        f = base * 2 ** o
+        amp = .5 ** o
+        for _ in range(6):
+            fx, fy = r.integers(-f, f + 1), r.integers(-f, f + 1)
+            if fx == 0 and fy == 0:
+                continue
+            out += amp * np.cos(2 * np.pi * (fx * u + fy * v) + r.uniform(0, 2 * np.pi))
+            total += amp
+    return np.clip(out / total * 1.6 * .5 + .5, 0, 1)
+
+
+def hives_tile(folder):
+    """Seamless urticaria: raised wheals with pale centres and a red flare, irregular, merging into
+    polycyclic plaques in places. Tiles every ~7.5 cm on the skin; coverage is broken up further by
+    vertex alpha on the skinned overlay."""
+    u, v = (xx + 1) / 2, (yy + 1) / 2
+    field = np.zeros((N, N))
+    r = np.random.default_rng(31)
+    warp = (periodic_noise(3, 32, 3) - .5)
+    for _ in range(34):
+        cx, cy = r.uniform(0, 1), r.uniform(0, 1)
+        rad = r.uniform(.035, .10)
+        stretch = r.uniform(.75, 1.35)
+        dx = (u - cx + .5) % 1 - .5
+        dy = (v - cy + .5) % 1 - .5
+        d = np.sqrt((dx * stretch) ** 2 + (dy / stretch) ** 2) / rad + warp * 1.1
+        field += np.exp(-d ** 2 * 1.6)
+    fine = periodic_noise(4, 33, 6)
+    field = field * (.85 + .3 * fine)
+    wheal = smooth(.55, .70, field)                      # the raised, oedematous wheal
+    centre = smooth(.95, 1.4, field)                     # paler, blanched centre of larger wheals
+    flare = smooth(.18, .55, field)                      # surrounding red flare (erythema)
+    erythema = np.array([.80, .26, .26])
+    colour = np.broadcast_to(erythema, (N, N, 3)).copy()
+    colour = mix(colour, [.90, .50, .46], wheal)         # raised skin: pink-red
+    colour = mix(colour, [.97, .82, .76], centre * .85)  # blanched centre
+    colour = mix(colour, [.74, .22, .24], wheal * (1 - smooth(.65, .9, field)) * .6)   # red margin of the wheal
+    alpha = np.clip(flare * .55 + wheal * .35, 0, 1)
+    height = wheal * .8 + centre * .2 + flare * .1
+    gloss = .18 + wheal * .22
+    save(folder, 'HivesTile', colour, alpha, height, gloss, 30)
+
+
+def gauze_roll(folder):
+    """Cotton gauze roller bandage, one tile = one full turn (x) by one bandage width (y). Open weave
+    with soft yarn relief, and the overlapping edge of the next turn at y = 0: a folded selvedge
+    and the slight shadow it casts on the turn beneath."""
+    u, v = (xx + 1) / 2, (yy + 1) / 2
+    warp_threads = .5 + .5 * np.cos(2 * np.pi * u * 160)
+    weft_threads = .5 + .5 * np.cos(2 * np.pi * v * 42)
+    lumpy = periodic_noise(4, 41, 8)
+    yarn = np.maximum(warp_threads ** 2, weft_threads ** 2)
+    holes = (1 - smooth(.15, .45, warp_threads)) * (1 - smooth(.15, .45, weft_threads))
+    shade = .93 + .05 * lumpy - holes * .12
+    selvedge = 1 - smooth(.0, .035, v)
+    shadow = smooth(.90, 1.0, v)
+    shade = shade * (1 - shadow * .22) + selvedge * .04
+    colour = np.dstack([shade * .99, shade * .975, shade * .945])
+    height = yarn * .35 + lumpy * .15 + selvedge * .6 - shadow * .3
+    rgba = np.dstack([np.clip(colour, 0, 1), np.ones((N, N))])
+    Image.fromarray((rgba * 255).astype(np.uint8), 'RGBA').save(os.path.join(folder, 'GauzeRoll.png'))
+    Image.fromarray((normal_map(height, 25) * 255).astype(np.uint8), 'RGB').save(os.path.join(folder, 'GauzeRoll_n.png'))
+    print('wrote GauzeRoll')
+
+
 if __name__ == '__main__':
     folder = sys.argv[1]
     os.makedirs(folder, exist_ok=True)
@@ -198,3 +270,5 @@ if __name__ == '__main__':
     blood_soak(folder)
     blood_pool(folder)
     water_shapes(folder)
+    hives_tile(folder)
+    gauze_roll(folder)
