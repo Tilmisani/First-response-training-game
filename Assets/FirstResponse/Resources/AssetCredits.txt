@@ -63,3 +63,11 @@ texture	Painted Concrete 02	Rob Tuytel	polyhaven.com/a/painted_concrete_02
 texture	Painted Plaster Wall	Amal Kumar	polyhaven.com/a/painted_plaster_wall
 texture	Plastered Wall	Amal Kumar	polyhaven.com/a/plastered_wall
 texture	Rubber Tiles	Amal Kumar	polyhaven.com/a/rubber_tiles
+sound	Kitchen Faucet / Water Tap / Running Water Sound	olehenriksen	freesound.org/s/771248
+sound	Pouring a glass of water	giddster	freesound.org/s/336526
+sound	Breathing, calm, mouth exhale	giddster	freesound.org/s/336532
+sound	Gasping for breath sound effects (free to use)	DontCallMeTwinky	freesound.org/s/877938
+sound	Heavy Breath Wheezing	Borgory	freesound.org/s/353663
+sound	Man Coughing	ckvoiceover	freesound.org/s/401334
+sound	60Hz electrical mains hum	chungus43A	freesound.org/s/733737
+sound	ELECArc_Sparking Electricity Bed	harrisonlace	freesound.org/s/871766

@@ -14,6 +14,11 @@ namespace FirstResponse
         public Transform upperArm, forearm, wrist, injuryContact;
         public Transform coolingTarget, coolingFeet, waterImpact;
         public ParticleSystem splashes, bleeding;
+        public Renderer woundDecal;
+        public Transform bloodPool;
+        float wet, poolSize;
+        public float Wetness => wet;
+        MaterialPropertyBlock decalBlock;
         public GameObject consequenceProp;
         public GameObject[] jewelry;
         public GameObject removedJewelry;
@@ -36,6 +41,8 @@ namespace FirstResponse
         bool activeCase;
         bool restingOnFloor;
         AudioSource airwaySound;
+        AudioSource wheezeSound;
+        public bool Wheezing => wheezeSound && wheezeSound.isPlaying;
         public Station assessment, coolingStation;
         public CasualtyModel model;
         public bool CoolingContact { get; private set; }
@@ -56,6 +63,27 @@ namespace FirstResponse
             airwaySound.playOnAwake = false;
             airwaySound.spatialBlend = 0;
             airwaySound.volume = .42f;
+            if (room == 6)
+            {
+                // Audible wheeze in the room until adrenaline has been given.
+                wheezeSound = gameObject.AddComponent<AudioSource>();
+                wheezeSound.playOnAwake = false;
+                wheezeSound.loop = true;
+                wheezeSound.clip = SoundBank.Load("Wheeze");
+                wheezeSound.spatialBlend = 1;
+                wheezeSound.minDistance = .8f;
+                wheezeSound.maxDistance = 9;
+                wheezeSound.volume = .55f;
+            }
+            if (pourJug)
+            {
+                var pour = pourJug.gameObject.AddComponent<AudioSource>();
+                pour.clip = SoundBank.Load("PourWater");
+                pour.loop = true;
+                pour.playOnAwake = true;   // plays whenever the jug is shown pouring
+                pour.spatialBlend = .7f;
+                pour.volume = .6f;
+            }
             standingRotation = transform.localRotation;
             if (rescuerHands) handsRest = rescuerHands.localPosition;
             var skins = new System.Collections.Generic.List<HandSkin>(GetComponentsInChildren<HandSkin>(true));
@@ -75,6 +103,8 @@ namespace FirstResponse
             nextCough = Time.time + 3f;
             pose = (CasualtyPose)(-1);
             seenBlows = seenThrusts = 0;
+            wet = poolSize = 0;
+            if (bloodPool) bloodPool.gameObject.SetActive(false);
             strikeUntil = 0;
             Sync(attempt, null);
             animator.Play(attempt.Pose.ToString(), 0, 0);
@@ -92,7 +122,12 @@ namespace FirstResponse
             if (injectorAtThigh) injectorAtThigh.SetActive(attempt.Has("autoThigh") && !attempt.Has("autoTime"));
             if (usedInjector) usedInjector.SetActive(attempt.Has("autoTime"));
             // Hoarse coughing and wheeze continue until adrenaline has been given.
-            if (room == 6 && activeCase && !attempt.Has("autoHold") && Time.time >= nextCough)
+            bool wheezing = room == 6 && activeCase && !attempt.Has("autoHold");
+            if (wheezeSound && wheezing != wheezeSound.isPlaying)
+            {
+                if (wheezing) wheezeSound.Play(); else wheezeSound.Stop();
+            }
+            if (wheezing && Time.time >= nextCough)
             {
                 sound.PlayOneShot(SoundBank.Get(5), .22f);
                 nextCough = Time.time + Random.Range(6f, 9f);
@@ -125,6 +160,25 @@ namespace FirstResponse
                 emission.rateOverTime = Preview ? 6f : woundCovered ? 0 : pressure ? .35f : 4.2f + attempt.Condition.Stage;
                 if (!bleeding.isPlaying && (!woundCovered || Preview)) bleeding.Play();
             }
+            if (bloodPool)
+            {
+                // Uncontrolled bleeding collects under the arm; it stops growing once pressure or a dressing is on.
+                bool flowing = activeCase && !Preview && room == 1 && !woundCovered && !pressure;
+                if (flowing && poolSize == 0 && injuryContact)
+                    bloodPool.position = new Vector3(injuryContact.position.x, transform.parent.position.y + .003f, injuryContact.position.z);
+                if (flowing) poolSize = Mathf.Min(1, poolSize + Time.deltaTime / 75f);
+                bloodPool.gameObject.SetActive(poolSize > 0);
+                bloodPool.localScale = Vector3.one * Mathf.Lerp(.05f, .46f, Mathf.Sqrt(poolSize));
+            }
+            if (woundDecal && room == 0)
+            {
+                // Cooled skin stays visibly wet for a while after it leaves the stream.
+                wet = CoolingContact ? Mathf.Min(1, wet + Time.deltaTime * 1.5f) : Mathf.Max(0, wet - Time.deltaTime * .04f);
+                decalBlock ??= new MaterialPropertyBlock();
+                woundDecal.GetPropertyBlock(decalBlock);
+                decalBlock.SetFloat("_Wet", wet);
+                woundDecal.SetPropertyBlock(decalBlock);
+            }
             if (room == 0)
             {
                 Vector3 target = cooling && coolingFeet ? transform.parent.InverseTransformPoint(coolingFeet.position) : standingPosition;
@@ -149,7 +203,8 @@ namespace FirstResponse
             pose = next;
             animator.SetInteger("Pose", (int)pose);
             if (pose == CasualtyPose.Choking) sound.PlayOneShot(SoundBank.Get(5), .35f);
-            if (pose == CasualtyPose.Controlled && room == 2) sound.PlayOneShot(SoundBank.Get(2), .45f);
+            // The obstruction clears with a forceful cough.
+            if (pose == CasualtyPose.Controlled && room == 2) sound.PlayOneShot(SoundBank.Get(5), .5f);
         }
 
         void LateUpdate()
@@ -276,9 +331,10 @@ namespace FirstResponse
             SetPreview(false);
         }
 
-        public void PlayBreathing(bool normal)
+        public void PlayBreathing(bool normal, bool wheeze = false)
         {
-            airwaySound.clip = SoundBank.Breathing(normal);
+            if (wheezeSound) wheezeSound.Stop();
+            airwaySound.clip = wheeze ? SoundBank.Load("Wheeze") : SoundBank.Breathing(normal);
             airwaySound.loop = true;
             airwaySound.Play();
         }

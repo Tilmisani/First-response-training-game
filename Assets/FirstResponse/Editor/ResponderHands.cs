@@ -29,6 +29,25 @@ namespace FirstResponse
             uniformSleeve = Paint("Responder uniform navy", new Color(.07f, .10f, .19f), .14f);
         }
 
+        // A static prop modelled in Blender (Art/Props), with each FBX material slot mapped to a builder material.
+        static Transform AuthoredProp(Transform parent, string name, string file, Vector3 at, System.Func<string, Material> slot)
+        {
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/FirstResponse/Art/Props/" + file + ".fbx");
+            Require(source, "authored prop " + file);
+            var model = Object.Instantiate(source, parent, false);
+            model.name = name;
+            model.transform.localPosition = at;
+            model.transform.localRotation = Quaternion.identity;
+            foreach (var collider in model.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(collider);
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
+            {
+                var slots = renderer.sharedMaterials;
+                for (int i = 0; i < slots.Length; i++) slots[i] = slot(slots[i] ? slots[i].name : "");
+                renderer.sharedMaterials = slots;
+            }
+            return model.transform;
+        }
+
         // One posed hand with its sleeve. gloved: null follows the attempt (HandSkin), true/false is fixed.
         static Transform ResponderHand(Transform parent, string name, string pose, bool left, Vector3 at, Quaternion rotation, bool? gloved = null)
         {

@@ -244,11 +244,9 @@ namespace FirstResponse
             faucet.water = system;
             var stream = Node(faucet.transform, "Water stream", Spot(0, -.097f, -.035f)).gameObject.AddComponent<LineRenderer>();
             stream.useWorldSpace = false;
-            stream.positionCount = 3;
-            stream.SetPositions(new[] { Vector3.zero, Spot(0, -.12f, 0), Spot(0, -.25f, -.006f) });
-            stream.startWidth = .010f;
-            stream.endWidth = .006f;
-            stream.sharedMaterial = Fluid("Tap water", 0xb0ecff, .62f, false);
+            stream.positionCount = 6;
+            stream.SetPositions(new[] { Vector3.zero, Spot(0, -.05f, 0), Spot(0, -.10f, -.001f), Spot(0, -.15f, -.002f), Spot(0, -.20f, -.004f), Spot(0, -.25f, -.006f) });
+            TaperStream(stream, .0115f, .0068f);
             stream.enabled = false;
             faucet.waterStream = stream;
             var kitchenCasualty = game.casualties[0];
@@ -259,6 +257,16 @@ namespace FirstResponse
             kitchenCasualty.waterImpact = Node(r, "Water impact on forearm", kitchenCasualty.coolingTarget.localPosition);
             kitchenCasualty.splashes = TreatmentParticles(kitchenCasualty.waterImpact, "Water rebound", .013f, .17f, droplets.sharedMaterial, 45);
             kitchenCasualty.splashes.Play();
+            Swirl(kitchenCasualty.waterImpact, "Foam where the stream lands", Spot(0, .004f, 0), "FoamRing", new Color(1, 1, 1, .75f), .045f, 220, 26);
+            // Plughole with water swirling into it while the tap runs (a child of the emitter, so it starts and stops with it).
+            Vector3 plug = Spot(-.26f, 1.1366f, .74f);
+            Shape(r, "Plughole", plug, Size(.046f, .001f, .046f), chrome, PrimitiveType.Cylinder);
+            Shape(r, "Plughole grate", plug + Spot(0, .0006f, 0), Size(.030f, .001f, .030f), dark, PrimitiveType.Cylinder);
+            var drain = Swirl(water, "Water swirling into the drain", water.InverseTransformPoint(r.TransformPoint(plug + Spot(0, .0012f, 0))),
+                "DrainSwirl", new Color(.85f, .95f, 1, .55f), .16f, -260, 4);
+            var drainMain = drain.main;
+            drainMain.playOnAwake = false;
+            drainMain.startLifetime = 1.4f;
             faucet.waterImpact = kitchenCasualty.waterImpact;
             game.faucet = faucet;
             var cooling = StationAt(r, "cool", Spot(.03f, 1.31f, .534f), StationKind.Hold, Size(.42f, .13f, .23f));

@@ -9,6 +9,15 @@ namespace FirstResponse
 
         static readonly AudioClip[] Airway = new AudioClip[2];
 
+        static readonly System.Collections.Generic.Dictionary<string, AudioClip> Recorded = new();
+
+        // CC0 field recordings in Resources (see ASSET_CREDITS.md), loaded once.
+        public static AudioClip Load(string name)
+        {
+            if (Recorded.TryGetValue(name, out var clip) && clip) return clip;
+            return Recorded[name] = Resources.Load<AudioClip>(name);
+        }
+
         public static AudioClip Breathing(bool normal)
         {
             int index = normal ? 0 : 1;

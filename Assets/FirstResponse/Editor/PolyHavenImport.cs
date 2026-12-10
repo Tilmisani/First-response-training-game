@@ -16,13 +16,14 @@ namespace FirstResponse
         };
 
         // Bump when the rules change so Unity reimports the library.
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 6;
 
         void OnPreprocessModel()
         {
-            if (assetPath.StartsWith("Assets/FirstResponse/Art/ResponderHands/"))
+            if (assetPath.StartsWith("Assets/FirstResponse/Art/ResponderHands/") || assetPath.StartsWith("Assets/FirstResponse/Art/Props/"))
             {
-                // Static posed hands from Tools/responder_hands.py; materials are assigned in ResponderHands.cs.
+                // Static meshes authored in Blender (Tools/responder_hands.py, Tools/laundry_props.py);
+                // materials are assigned by the builder.
                 var hand = (ModelImporter)assetImporter;
                 hand.importCameras = hand.importLights = hand.addCollider = hand.importAnimation = false;
                 hand.animationType = ModelImporterAnimationType.None;
@@ -48,8 +49,41 @@ namespace FirstResponse
             model.meshCompression = ModelImporterMeshCompression.Off;
         }
 
+        // Recorded clips are levelled by Tools/prepare_sounds.py; import normalisation would undo the mix.
+        void OnPreprocessAudio()
+        {
+            if (!assetPath.StartsWith("Assets/FirstResponse/Resources/")) return;
+            var audio = (AudioImporter)assetImporter;
+            audio.forceToMono = true;
+            var settings = audio.defaultSampleSettings;
+            settings.loadType = UnityEngine.AudioClipLoadType.DecompressOnLoad;
+            bool music = assetPath.EndsWith("HubMusic.wav");
+            settings.compressionFormat = music || assetPath.Contains("Airway") || assetPath.Contains("Water") || assetPath.Contains("Wheeze")
+                ? UnityEngine.AudioCompressionFormat.Vorbis : UnityEngine.AudioCompressionFormat.PCM;
+            settings.quality = .7f;
+            settings.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate;
+            audio.defaultSampleSettings = settings;
+            // Normalisation is only exposed through the serialized importer.
+            var serialized = new SerializedObject(audio);
+            serialized.FindProperty("m_Normalize").boolValue = false;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         void OnPreprocessTexture()
         {
+            if (assetPath.StartsWith("Assets/FirstResponse/Art/Effects/"))
+            {
+                // Wound decals and water shapes from Tools/make_effect_textures.py.
+                var effect = (TextureImporter)assetImporter;
+                bool normal = assetPath.EndsWith("_n.png"), gloss = assetPath.EndsWith("_g.png");
+                effect.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                effect.sRGBTexture = !normal && !gloss;
+                effect.alphaIsTransparency = !normal && !gloss;
+                effect.wrapMode = UnityEngine.TextureWrapMode.Clamp;
+                effect.maxTextureSize = 512;
+                effect.mipmapEnabled = true;
+                return;
+            }
             if (!assetPath.StartsWith(Folder)) return;
             var texture = (TextureImporter)assetImporter;
             string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);

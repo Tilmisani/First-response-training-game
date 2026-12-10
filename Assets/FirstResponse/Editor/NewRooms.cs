@@ -30,8 +30,10 @@ namespace FirstResponse
             };
             Appliance(r, "Tumble dryer", Spot(.80f, 0, 5.26f), enamel, trim, rim, porthole);
             var spill = Paint("Leaked water", new Color(.18f, .20f, .22f), 1f);
-            Transparent(spill, .16f);
-            Shape(r, "Water leak on floor", Spot(.2f, .003f, 4.55f), Size(1.05f, .003f, .62f), spill, PrimitiveType.Sphere);
+            Transparent(spill, .34f);
+            spill.mainTexture = Effect("PuddleMask");
+            spill.SetFloat("_Glossiness", .97f);
+            FloorDecal(r, "Water leak on floor", Spot(.2f, .004f, 4.55f), new Vector2(1.15f, .72f), spill);
 
             // Damaged extension lead between the wall socket and the washer, running past the casualty's hand.
             var cable = Paint("Extension lead insulation", new Color(.88f, .88f, .86f), .35f);
@@ -121,17 +123,12 @@ namespace FirstResponse
             Transparent(clear, .38f);
             var water = Paint("Jug water", new Color(.62f, .80f, .92f), .95f);
             Transparent(water, .45f);
-            Shape(jug, "Jug body", Spot(0, .085f, 0), Size(.11f, .085f, .11f), clear, PrimitiveType.Cylinder);
-            Shape(jug, "Jug water", Spot(0, .06f, 0), Size(.10f, .055f, .10f), water, PrimitiveType.Cylinder);
-            Box(jug, "Jug spout", 0, .165f, .055f, .04f, .02f, .03f, clear);
-            Box(jug, "Jug handle", 0, .10f, -.07f, .016f, .11f, .02f, clear);
+            AuthoredProp(jug, "Jug model", "WaterJug", Vector3.zero, slot => slot.Contains("Water") ? water : clear);
             JugHand(jug, Spot(0, .10f, -.072f));
             var stream = Node(jug, "Poured water", Vector3.zero).gameObject.AddComponent<LineRenderer>();
             stream.useWorldSpace = true;
             stream.positionCount = 3;
-            stream.startWidth = .014f;
-            stream.endWidth = .009f;
-            stream.sharedMaterial = Fluid("Tap water", 0xb0ecff, .62f, false);
+            TaperStream(stream, .014f, .0085f);
             actor.pourStream = stream;
             jug.gameObject.SetActive(false);
         }
@@ -170,11 +167,11 @@ namespace FirstResponse
             Seat(bagChair, Vector3.zero, navy);
             var bag = Node(r, "Casualty's backpack", Spot(-.25f, .50f, 1.95f));
             bag.localEulerAngles = Spot(0, 70, 0);
-            Box(bag, "Backpack body", 0, .19f, 0, .32f, .38f, .17f, fabric, true);
-            Box(bag, "Backpack front pocket", 0, .12f, -.095f, .26f, .18f, .04f, fabric);
-            Box(bag, "Backpack top handle", 0, .40f, 0, .10f, .02f, .02f, strap);
-            Box(bag, "Backpack zip", 0, .21f, -.117f, .22f, .008f, .004f, strap);
-            foreach (int s in new[] { -1, 1 }) Box(bag, "Shoulder strap", s * .09f, .2f, .095f, .045f, .34f, .02f, strap);
+            var zip = Paint("Backpack zip pulls", new Color(.55f, .56f, .58f), .6f, 1);
+            AuthoredProp(bag, "Backpack model", "Backpack", Vector3.zero, slot => slot.Contains("Zip") ? zip : slot.Contains("Webbing") ? strap : fabric);
+            var bagCollider = bag.gameObject.AddComponent<BoxCollider>();
+            bagCollider.center = Spot(0, .19f, 0);
+            bagCollider.size = Size(.32f, .38f, .17f);
 
             // The casualty's own adrenaline auto-injector, lying on top of the bag.
             var pen = StationAt(r, "injector", r.InverseTransformPoint(bag.TransformPoint(0, .405f, -.02f)), StationKind.Supply, Size(.19f, .05f, .06f));

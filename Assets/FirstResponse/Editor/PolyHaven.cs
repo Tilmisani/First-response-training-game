@@ -110,12 +110,26 @@ namespace FirstResponse
             return true;
         }
 
+        // CC0 Freesound recordings prepared by Tools/prepare_sounds.py (title, author, source).
+        static readonly string[] SoundCredits =
+        {
+            "Kitchen Faucet / Water Tap / Running Water Sound\tolehenriksen\tfreesound.org/s/771248",
+            "Pouring a glass of water\tgiddster\tfreesound.org/s/336526",
+            "Breathing, calm, mouth exhale\tgiddster\tfreesound.org/s/336532",
+            "Gasping for breath sound effects (free to use)\tDontCallMeTwinky\tfreesound.org/s/877938",
+            "Heavy Breath Wheezing\tBorgory\tfreesound.org/s/353663",
+            "Man Coughing\tckvoiceover\tfreesound.org/s/401334",
+            "60Hz electrical mains hum\tchungus43A\tfreesound.org/s/733737",
+            "ELECArc_Sparking Electricity Bed\tharrisonlace\tfreesound.org/s/871766",
+        };
+
         // Resources/AssetCredits.txt: type, name, authors and source for each asset in the build.
         static void WriteAssetCredits()
         {
             var lines = usedAssets.Select(id => library[id])
                 .OrderBy(a => a.type == "model" ? 0 : 1).ThenBy(a => a.name, StringComparer.OrdinalIgnoreCase)
-                .Select(a => a.type + "\t" + a.name + "\t" + a.authors + "\t" + a.url.Replace("https://", ""));
+                .Select(a => a.type + "\t" + a.name + "\t" + a.authors + "\t" + a.url.Replace("https://", ""))
+                .Concat(SoundCredits.Select(c => "sound\t" + c));
             string path = "Assets/FirstResponse/Resources/AssetCredits.txt";
             string text = string.Join("\n", lines) + "\n";
             if (!File.Exists(path) || File.ReadAllText(path) != text)

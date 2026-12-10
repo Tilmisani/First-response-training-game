@@ -77,6 +77,8 @@ namespace FirstResponse
                     {
                         actor.bleeding = TreatmentParticles(actor.injuryContact, "Small blood droplets", .012f, .32f,
                             Fluid("Training blood droplets", 0x761e2c, .86f, true), 2.4f);
+                        actor.bloodPool = FloorDecal(room, "Pooled blood on floor", Vector3.zero, Vector2.one, DecalMaterial("BloodPool", .9f));
+                        actor.bloodPool.gameObject.SetActive(false);
                     }
                     actor.dressing = Node(actor.injuryContact, index == 1 ? "Contoured sterile gauze" : "Loose burn covering", Vector3.zero);
                     var cloth = Mat("Woven dressing", 0xf0ece1, .11f);

@@ -6,7 +6,22 @@
 
 **Game creator:** MOSTAFA AL-TILMISANI.
 
-The continuous faucet, folding slip-warning pictogram, handsaw and credits wardrobe were modeled for this game. The original instrumental hub music and synthesized breathing, gasp, cough, tap and hinge recordings were created for this release and are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The objective-confirmation and caution tones are synthesized at runtime in `SoundBank.cs` and fall under the same CC0 dedication. The visual revision of December 2026 adds the CC0 Poly Haven furniture, props and surface textures listed below, and Unity's Post Processing package (com.unity.postprocessing, Unity Companion License) for tonemapping, bloom, ambient occlusion and anti-aliasing. The clinic sheet vinyl, acoustic ceiling tiles, painted blockwork, area rug and AED location sign are generated in code by `Assets/FirstResponse/Editor/Procedural.cs` and fall under the same CC0 dedication. The in-game Credits page (main menu) lists every Poly Haven model and texture that the scene builder places; the builder writes that list to `Assets/FirstResponse/Resources/AssetCredits.txt` on each generation, so it always matches the build.
+The continuous faucet, folding slip-warning pictogram, handsaw and credits wardrobe were modeled for this game. The original instrumental hub music and the synthesized door-hinge sound were created for this release and are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The objective-confirmation and caution tones are synthesized at runtime in `SoundBank.cs` and fall under the same CC0 dedication. The visual revision of December 2026 adds the CC0 Poly Haven furniture, props and surface textures listed below, and Unity's Post Processing package (com.unity.postprocessing, Unity Companion License) for tonemapping, bloom, ambient occlusion and anti-aliasing. The clinic sheet vinyl, acoustic ceiling tiles, painted blockwork, area rug and AED location sign are generated in code by `Assets/FirstResponse/Editor/Procedural.cs` and fall under the same CC0 dedication. The in-game Credits page (main menu) lists every Poly Haven model and texture that the scene builder places; the builder writes that list to `Assets/FirstResponse/Resources/AssetCredits.txt` on each generation, so it always matches the build.
+
+## Sound recordings (Freesound, CC0 1.0)
+
+Real recordings from [Freesound](https://freesound.org), each released by its author under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (licence checked on each sound's page in December 2026). The HQ previews were trimmed, looped with an equal-power crossfade and levelled by `Tools/prepare_sounds.py`; the results are in `Assets/FirstResponse/Resources`. Credit is given as a courtesy.
+
+| Game clip | Used for | Title | Author | Source |
+| --- | --- | --- | --- | --- |
+| TapWater | Kitchen tap (burn cooling) | Kitchen Faucet / Water Tap / Running Water Sound | olehenriksen | https://freesound.org/s/771248/ |
+| PourWater | Jug rinse in the laundry | Pouring a glass of water | giddster | https://freesound.org/s/336526/ |
+| RegularAirway | Normal breathing check | Breathing, calm, mouth exhale | giddster | https://freesound.org/s/336532/ |
+| AgonalAirway | Agonal gasps in cardiac arrest | Gasping for breath sound effects (free to use) | DontCallMeTwinky | https://freesound.org/s/877938/ |
+| Wheeze | Anaphylaxis wheeze | Heavy Breath Wheezing | Borgory | https://freesound.org/s/353663/ |
+| Cough | Choking and anaphylaxis cough | Man Coughing | ckvoiceover | https://freesound.org/s/401334/ |
+| MainsHum | Faulty washer hum | 60Hz electrical mains hum | chungus43A | https://freesound.org/s/733737/ |
+| ElectricCrackle | Arcing at the damaged lead | ELECArc_Sparking Electricity Bed | harrisonlace | https://freesound.org/s/871766/ |
 
 ## Poly Haven (CC0 1.0)
 

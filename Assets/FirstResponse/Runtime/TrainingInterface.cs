@@ -98,11 +98,15 @@ namespace FirstResponse
                 text.Append(T(key)).Append("\n\n");
             var rows = (Resources.Load<UnityEngine.TextAsset>("AssetCredits")?.text ?? "").Split('\n')
                 .Select(row => row.TrimEnd('\r').Split('\t')).Where(cells => cells.Length >= 3).ToList();
-            foreach (var (type, heading) in new[] { ("model", "creditsModels"), ("texture", "creditsTextures") })
+            foreach (var (type, heading) in new[] { ("model", "creditsModels"), ("texture", "creditsTextures"), ("sound", "creditsSounds") })
             {
                 text.Append(T(heading)).Append('\n');
                 foreach (var cells in rows.Where(cells => cells[0] == type))
-                    text.Append(cells[1]).Append("  ·  ").Append(cells[2]).Append('\n');
+                {
+                    text.Append(cells[1]).Append("  ·  ").Append(cells[2]);
+                    if (type == "sound" && cells.Length >= 4) text.Append("  ·  ").Append(cells[3]);
+                    text.Append('\n');
+                }
                 text.Append('\n');
             }
             creditsArabic = Ar;

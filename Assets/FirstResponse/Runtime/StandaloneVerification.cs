@@ -141,6 +141,7 @@ namespace FirstResponse
             Check(game.Mode == ScreenMode.Consequence && game.ActiveCasualty.Preview, "toothpaste consequence preview");
             float frozen = game.Attempt.Condition.Elapsed;
             yield return Snapshot("04c-consequence-ar.png");
+            yield return CloseCapture(game.ActiveCasualty.injuryContact.position, game.ActiveCasualty.injuryContact.up * .15f + Vector3.up * .05f, "04d-scald.png");
             Check(Mathf.Approximately(game.Attempt.Condition.Elapsed, frozen) && game.Attempt.Mistakes == 2 && !game.Attempt.Has("cool"),
                 "preview freezes clock and preserves live treatment");
             game.Back();
@@ -149,6 +150,7 @@ namespace FirstResponse
             At("faucet"); At("faucet");
             Check(!game.faucet.water.isPlaying, "tap switched off"); At("faucet");
             Check(game.faucet.water.isPlaying && game.faucet.cue.isPlaying, "faucet particles and audio");
+            Check(game.faucet.cue.clip.name == "TapWater" && game.faucet.cue.clip.length > 10, "recorded tap loop");
             var cool = Find("cool");
             game.TickHold(cool, true, 4f);
             Check(game.HoldFraction == 0, "cooling cannot progress before skin contact");
@@ -163,8 +165,17 @@ namespace FirstResponse
                 " m, joint " + actor.injuryContact.position.ToString("F3") + ", target " + actor.coolingTarget.position.ToString("F3"));
             game.TickHold(cool, true, 4f);
             yield return Snapshot("05-cooling-ar.png");
+            Check(actor.woundDecal && actor.woundDecal.gameObject.activeInHierarchy, "scald decal on the forearm");
+            Check(game.faucet.water.transform.Find("Water swirling into the drain").GetComponent<ParticleSystem>().isPlaying, "water swirls into the drain");
+            Check(actor.waterImpact.gameObject.activeInHierarchy, "foam where the stream meets the skin");
+            yield return CloseCapture(actor.injuryContact.position, actor.injuryContact.up * .15f + Vector3.up * .12f, "05e-stream-on-burn.png");
+            Check(actor.Wetness > .5f, "skin under the stream is wet (" + actor.Wetness.ToString("F2") + ")");
+            var swirl = game.faucet.water.transform.Find("Water swirling into the drain");
+            yield return CloseCapture(swirl.position, new Vector3(.12f, .38f, -.10f), "05f-drain-swirl.png");
             game.TickHold(cool, true, 8.2f);
             Check(game.Attempt.Has("cool") && !game.faucet.water.isPlaying, "cooling ends at the physical timer");
+            Check(actor.Wetness > .3f, "cooled skin stays wet (" + actor.Wetness.ToString("F2") + ")");
+
             Check(actor.jewelry != null && actor.jewelry.Length == 2 && Array.TrueForAll(actor.jewelry, item => item.activeInHierarchy) &&
                 !actor.removedJewelry.activeSelf, "bracelet and ring visible on the casualty before removal");
             yield return CloseCapture(actor.wrist.position, new Vector3(.32f, .22f, -.32f), "05b-jewelry-worn-a.png");
@@ -196,6 +207,11 @@ namespace FirstResponse
             yield return Snapshot("06a-workshop-bleed.png");
             game.AdvanceScenario(34);
             Check(game.Attempt.Condition.Delayed && game.Attempt.Condition.Stage == 1, "simulated untreated bleeding deterioration");
+            yield return new WaitForSeconds(2f);
+            var workshop = game.ActiveCasualty;
+            Check(workshop.bloodPool && workshop.bloodPool.gameObject.activeSelf, "blood collects on the floor while bleeding is uncontrolled");
+            yield return CloseCapture(workshop.injuryContact.position, workshop.injuryContact.up * .17f + Vector3.up * .05f, "06c-laceration.png");
+            yield return CloseCapture(workshop.bloodPool.position, new Vector3(.35f, .55f, -.35f), "06d-blood-pool.png");
             At("gloves");
             Check(game.Attempt.GlovesWorn && game.player.FirstPersonGlovesVisible, "gloves are visibly equipped");
             At("pressure", hold: true);
@@ -206,6 +222,9 @@ namespace FirstResponse
             yield return Snapshot("06b-gloved-pressure.png");
             game.TickHold(pressure, true, pressure.seconds);
             Check(game.Attempt.Has("pressure") && !game.Attempt.Has("call") && game.Attempt.Condition.Controlled, "direct pressure available immediately");
+            var poolScale = workshop.bloodPool.localScale.x;
+            yield return new WaitForSeconds(.5f);
+            Check(Mathf.Approximately(poolScale, workshop.bloodPool.localScale.x), "pool stops growing once pressure is applied");
             At("call"); At("machineStop"); At("inspect"); game.Choose("severeBleeding"); game.Choose("pressure"); At("monitor");
             yield return Snapshot("06-workshop-en.png");
             Finish(1);
@@ -359,9 +378,11 @@ namespace FirstResponse
             game.TickHold(rinse, true, .4f);
             yield return new WaitForSeconds(.4f);
             Check(shock.pourJug.gameObject.activeSelf && game.CloseView, "clean water poured over the hand burn");
+            Check(shock.pourJug.GetComponent<AudioSource>().isPlaying && shock.pourJug.GetComponent<AudioSource>().clip.name == "PourWater", "recorded pour plays with the jug");
             yield return Snapshot("12b-shock-rinse.png");
             game.TickHold(rinse, true, rinse.seconds);
             Check(game.Attempt.Has("rinse") && game.Attempt.Condition.Controlled, "hand burn cooled");
+            yield return CloseCapture(shock.injuryContact.position, shock.injuryContact.up * .13f + Vector3.up * .04f, "12d-entry-burn.png");
             yield return null;
             At("cover");
             Check(game.Feedback == "need.coverpack" && !game.Attempt.Has("cover"), "covering needs the non-adherent dressing");
@@ -371,6 +392,10 @@ namespace FirstResponse
             Check(game.Attempt.Has("cover"), "hand burn covering recorded (" + game.Feedback + ")");
             yield return null;
             Check(shock.dressing.gameObject.activeSelf, "hand burn covering shown");
+            var exit = shock.rig.Find("Electrical exit wound");
+            Check(exit && exit.GetComponentInChildren<MeshRenderer>(), "smaller exit burn on the other side of the hand");
+            yield return CloseCapture(exit.position, exit.up * .13f + Vector3.up * .04f, "12e-exit-burn.png");
+
             yield return CloseCapture(shock.injuryContact.position, new Vector3(.34f, .40f, -.30f), "12c-shock-covered.png");
             At("monitor");
             Finish(5);
@@ -382,6 +407,8 @@ namespace FirstResponse
             yield return ArrivalCapture("room6");
             var allergic = game.ActiveCasualty;
             At("inspect");
+            yield return null;
+            Check(allergic.Wheezing, "recorded wheeze audible before adrenaline");
             Check(game.Mode == ScreenMode.Identify, "anaphylaxis assessment");
             game.Choose("asthma");
             Check(game.DiagnosisFeedback == "wrong.asthma", "asthma is rejected for hives and swelling after food");
@@ -397,6 +424,9 @@ namespace FirstResponse
             yield return new WaitForSeconds(1.4f);
             Check(allergic.animator.GetCurrentAnimatorStateInfo(0).IsName("Seated"), "casualty helped to sit down, never left standing");
             yield return Snapshot("13a-anaphylaxis-seated.png");
+            var hives = allergic.rig.Find("Hives on neck") ?? allergic.rig.Find("Hives on left forearm");
+            Check(hives && hives.GetComponentInChildren<MeshRenderer>() && allergic.rig.Find("Hives on forearm"), "hives on the skin of both visible areas");
+            yield return CloseCapture(hives.position, hives.up * .28f + Vector3.up * .05f, "13c-hives.png");
             CheckHint("injector");
             At("autoCap");
             Check(game.Feedback == "need.injector" && !game.Attempt.Has("autoCap"), "cap step needs the casualty's own pen");
@@ -411,6 +441,8 @@ namespace FirstResponse
             yield return CloseCapture(allergic.thighContact.position, new Vector3(.45f, .40f, -.35f), "13b-injector-thigh.png");
             At("autoHold", hold: true);
             Check(game.Attempt.Has("autoHold") && game.Attempt.Condition.Controlled, "pen held for the stated time");
+            yield return null;
+            Check(!allergic.Wheezing, "wheeze stops once adrenaline is given");
             At("autoTime");
             yield return null;
             Check(game.Attempt.Has("autoTime") && allergic.usedInjector.activeSelf && !allergic.injectorAtThigh.activeSelf, "pen removed and time noted");

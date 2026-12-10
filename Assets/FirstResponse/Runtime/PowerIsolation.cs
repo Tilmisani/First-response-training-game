@@ -22,7 +22,7 @@ namespace FirstResponse
             foreach (var light in indicators) if (light) light.enabled = live;
             if (hum)
             {
-                hum.clip = humClip ??= Hum();
+                hum.clip = humClip ??= SoundBank.Load("MainsHum") ?? Hum();
                 hum.loop = true;
                 if (live && !hum.isPlaying) hum.Play();
                 if (!live) hum.Stop();
@@ -36,7 +36,7 @@ namespace FirstResponse
             if (!Live || !arc || Time.time < nextArc) return;
             nextArc = Time.time + Random.Range(1.6f, 3.4f);
             arc.Emit(Random.Range(9, 18));
-            if (crackle) crackle.PlayOneShot(crackleClip ??= Crackle(), .55f);
+            if (crackle) crackle.PlayOneShot(crackleClip ??= SoundBank.Load("ElectricCrackle") ?? Crackle(), .55f);
         }
 
         // 60 Hz mains hum with its harmonics, as a faulty appliance would buzz.

@@ -452,7 +452,7 @@ namespace FirstResponse
                         if (!Attempt.Has("response")) { Feedback = "need.response"; return; }
                         var actor = ActiveCasualty;
                         OpenView(actor.observationView, actor.breathingContact);
-                        actor.PlayBreathing(Room is 3 or 5);
+                        actor.PlayBreathing(Room is 3 or 5 || (Room == 6 && Attempt.Has("autoHold")), Room == 6 && !Attempt.Has("autoHold"));
                         SetMode(ScreenMode.Breathing);
                         return;
                     }
