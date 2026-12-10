@@ -1,5 +1,18 @@
 # Validation and testing
 
+## 10 December 2026 round 4 (alignment, modelled props, injuries, Saudi Arabic)
+
+| Area | Result |
+| --- | --- |
+| Unity | Batch `GenerateValidateBuild` generated 45 signs and 71 stations. Scene validation passed. The Windows x86-64 build succeeded (342,339,835 bytes). |
+| Runs | `FIRST RESPONSE SMOKE PASSED` (exit 0) in an English run and in an Arabic playthrough (`-fr-arabic-playthrough`), all seven rooms, no failed checks. |
+| Alignment | Wounds, hives, flushing, the toothpaste smear and the gauze wraps are skinned overlays built from the casualty's own skin triangles. Checks confirm the gauze wrap is skinned, the pressure bandage is shown, the exit burn is on the back of the hand and the three hive patches are skinned and active. The drain swirl sits on the plughole. |
+| Injuries | Close-ups of the scald, toothpaste, laceration, pressure bandage, entry and exit burns, hives, facial swelling (front and side) and the face after adrenaline were captured in room light and under an examination lamp (`r4-01` to `r4-15`). A check confirms that the lip and eyelid swelling is present and drops after adrenaline. |
+| Props | Each modelled prop is checked as shown in its room and captured (`r4-16` to `r4-25`): range cooker (hot-hob lamp lit on arrival), pan with hot oil, gauze pack, toothpaste tube, table saw, emergency stop, washing machine, damaged lead, extension socket and biscuit packet. |
+| Arabic | 153 strings rewritten in common Saudi terms (see `ARABIC_GLOSSARY.md`). Handbook, credits, results and in-room screens were reviewed in the Arabic run with no clipping. The casualty's speech has its own panel and the timer has a backing, which fixes the break-room overlap. |
+
+Captures and logs are in `Builds/QA/round4-review` (`english/`, `arabic/`, both player logs and the build log). The stage reviews are in `Builds/QA/round4-stage1-review` to `round4-stage4-review`.
+
 ## 10 December 2026 realism release
 
 | Area | Result |

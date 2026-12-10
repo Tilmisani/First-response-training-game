@@ -524,7 +524,8 @@ namespace FirstResponse
             if (game.InRoom)
             {
                 ConditionPanel(Mirror(new Rect(829, 22, 428, 117)));
-                Text(Mirror(new Rect(830, 147, 425, 34)), T("elapsed") + "  " + Clock(game.Attempt.Condition.Elapsed), 17, White);
+                Bar(Mirror(new Rect(829, 145, 428, 34)), new Color(.047f, .09f, .14f, .82f));   // keeps the timer off wall signs
+                Text(Mirror(new Rect(842, 147, 405, 30)), T("elapsed") + "  " + Clock(game.Attempt.Condition.Elapsed), 17, White);
                 string equipment = game.Attempt.GlovesWorn ? T("glovesOn") : "";
                 if (game.Attempt.Equipment != null) equipment += "  " + T(game.Attempt.Equipment);
                 if (equipment.Length > 0)
