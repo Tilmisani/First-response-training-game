@@ -496,7 +496,9 @@ namespace FirstResponse
                         Bar(new Rect(cx + sx * r - (sx > 0 ? 10 : 0), cy + sy * r - (sy > 0 ? 2 : 0), 10, 2), Teal);
                         Bar(new Rect(cx + sx * r - (sx > 0 ? 2 : 0), cy + sy * r - (sy > 0 ? 10 : 0), 2, 10), Teal);
                     }
-                Text(new Rect(cx - 70, cy + r + 4, 140, 24), T("hintNext"), 13, Teal, false, true);
+                float label = cy + r + 4;
+                if (label + 24 > SpeechTop && SpeechShown) label = cy - r - 28;   // keep clear of the speech panel
+                Text(new Rect(cx - 70, label, 140, 24), T("hintNext"), 13, Teal, false, true);
                 return;
             }
             Vector2 direction = new(view.x - .5f, view.y - .5f);
@@ -506,8 +508,14 @@ namespace FirstResponse
             float ex = (.5f + direction.x) * W, ey = (.5f - direction.y) * H;
             Bar(new Rect(ex - 9, ey - 9, 18, 18), Teal);
             Bar(new Rect(ex - 5, ey - 5, 10, 10), Navy);
-            Text(new Rect(Mathf.Clamp(ex - 70, 10, W - 150), ey + 12 + pulse, 140, 24), T("hintNext"), 13, Teal, false, true);
+            float edgeLabel = ey + 12 + pulse;
+            if (edgeLabel + 24 > SpeechTop && SpeechShown) edgeLabel = ey - 38;
+            Text(new Rect(Mathf.Clamp(ex - 70, 10, W - 150), edgeLabel, 140, 24), T("hintNext"), 13, Teal, false, true);
         }
+
+        const float SpeechTop = 497;
+        // The hold timer uses the same band, and matters more while a hold is under way.
+        bool SpeechShown => !string.IsNullOrEmpty(game.Subtitle) && game.HoldFraction <= 0;
 
         static string Clock(float seconds) => TimeSpan.FromSeconds(seconds).ToString(@"mm\:ss");
 
@@ -557,8 +565,14 @@ namespace FirstResponse
                     Text(new Rect(370, 470, 540, 46), T(target.key == "cool" ? "coolInfo" : "pressureInfo") + " · " + Clock(target.seconds * (1 - game.HoldFraction)), 16, White, true, true);
                 }
             }
-            if (!string.IsNullOrEmpty(game.Subtitle))
-                Text(new Rect(160, 516, 960, 45), T(game.Subtitle), 19, White, true, true);
+            if (SpeechShown)
+            {
+                // What the casualty says, on its own panel above the feedback bar so it never runs into the
+                // world behind it or the hint labels (long Arabic lines wrap onto a second line inside it).
+                Bar(new Rect(140, SpeechTop, 1000, 60), new Color(.047f, .09f, .14f, .88f));
+                Bar(new Rect(Ar ? 1136 : 140, SpeechTop, 4, 60), Teal);
+                Text(new Rect(162, SpeechTop + 4, 956, 52), T(game.Subtitle), 18, White, true, true);
+            }
             Bar(new Rect(23, 563, 1234, 132), Navy);
             int tone = TrainingGame.FeedbackTone(game.Feedback);
             if (tone != 0)
