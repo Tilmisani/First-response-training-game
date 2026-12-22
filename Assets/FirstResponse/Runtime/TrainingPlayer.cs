@@ -12,6 +12,8 @@ namespace FirstResponse
         public Transform gloveView;
         float glovesUntil;
         CharacterController motor;
+        AudioSource feet;
+        float walked;
         Vector3 standingCamera;
         Quaternion standingLook;
         Quaternion viewBase;
@@ -25,6 +27,8 @@ namespace FirstResponse
         void Awake()
         {
             motor = GetComponent<CharacterController>();
+            feet = gameObject.AddComponent<AudioSource>();
+            feet.playOnAwake = false;
             standingCamera = eyes.transform.localPosition;
             if (gloveView) gloveView.gameObject.SetActive(false);
         }
@@ -101,6 +105,12 @@ namespace FirstResponse
         {
             fall = motor.isGrounded && fall < 0 ? -2f : fall - 20f * seconds;
             motor.Move((transform.TransformDirection(move) * 3.5f + Vector3.up * fall) * seconds);
+            if (!motor.isGrounded) return;
+            walked += move.magnitude * 3.5f * seconds;
+            if (walked < 1.9f) return;
+            walked = 0;
+            feet.pitch = UnityEngine.Random.Range(.9f, 1.1f);
+            feet.PlayOneShot(SoundBank.Get(9), .25f);
         }
 
         internal void RefreshFocus() => Focused = FindStation();

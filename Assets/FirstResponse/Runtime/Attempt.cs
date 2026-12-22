@@ -30,6 +30,8 @@ namespace FirstResponse
         public string Equipment { get; set; }
         public bool GlovesWorn => Has("gloves");
         public int Mistakes { get; private set; }
+        // What the player got wrong, listed on the handover report.
+        public readonly List<string> Corrections = new();
         public int Blows { get; private set; }
         public int Thrusts { get; private set; }
         public bool ChokingUnresponsive { get; private set; }
@@ -96,7 +98,12 @@ namespace FirstResponse
             }
         }
 
-        public string Wrong(string key) { Mistakes++; return "wrong." + key; }
+        public string Wrong(string key)
+        {
+            Mistakes++;
+            if (!Corrections.Contains(key)) Corrections.Add(key);
+            return "wrong." + key;
+        }
 
         // True when this key would touch a casualty who may still be in contact with a live supply.
         public bool IsLiveContact(string key) => Room == 5 && !Has("isolate") && Array.IndexOf(LiveContacts, key) >= 0;
@@ -104,7 +111,7 @@ namespace FirstResponse
         // Touching before isolation is a serious error: it counts double, once per attempt.
         public string TouchLive()
         {
-            if (!touchedLive) { touchedLive = true; Mistakes += 2; }
+            if (!touchedLive) { touchedLive = true; Mistakes += 2; Corrections.Add("live"); }
             return "wrong.live";
         }
 

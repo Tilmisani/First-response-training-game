@@ -26,6 +26,14 @@ The application runs offline on the Windows x86-64 versions supported by Unity 6
 
 The guided simulation shows objectives, context-sensitive prompts, the casualty’s simulated condition, and elapsed time. Use the room’s physical safety controls to isolate hazards and clear space for treatment. You can call for help and take available urgent actions immediately. Identify the condition, choose treatment in the following window, then perform it at the physical action point. Breathing checks, wound care and CPR open their close-ups automatically. When the AED is brought to the casualty, prepare the chest and place each pad on an open outline. The kneeling view stays in place through AED use and resumed CPR. Open the handbook during training to review the longer guidance. Use Settings to adjust sound, mouse sensitivity, language or reset progress. Progress is saved locally when handing over a case.
 
+## Learning features
+
+The condition panel shows breathing and response only after you check them, and room titles leave out the diagnosis. The handover report lists what to improve. The CPR view shows your rate against the 100 to 120 a minute band. The order of answers changes between rooms and replays.
+
+## Created by
+
+Mostafa Altilmisani, Yazid Alsaidi, Muhannad Alzahrani, Rayan Alghamdi, Abdulmalik Hawsawi.
+
 ## Rooms
 
 | # | Room | Emergency |

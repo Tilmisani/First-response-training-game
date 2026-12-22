@@ -343,9 +343,12 @@ namespace FirstResponse
             BackButton();
         }
 
+        // The room without its diagnosis, which the player is there to work out.
+        string Place => T("room" + game.Room).Split('·')[0].Trim();
         string Objective => game.Attempt.Objective switch
         {
             "resume" => "resumeCpr",
+            "oil" or "severeBleeding" or "normal" or "arrest" or "electrical" or "anaphylaxis" => "findCause",
             "scene" => game.Room switch { 1 => "machineStop", 2 => "clearChair", 3 => "clearTable", _ => "clearWeights" },
             _ => game.Attempt.Objective
         };
@@ -367,7 +370,9 @@ namespace FirstResponse
         {
             Frame(identify ? "identifyCondition" : "chooseTreatment");
             string[] choices = identify ? game.Lesson.Diagnoses : game.Lesson.Treatments(game.Room);
-            if (!identify && game.Room != 0) Array.Reverse(choices);
+            // The right answer moves between rooms and replays, so position never gives it away.
+            int shift = (game.Room * 2 + game.Data.attempts[game.Room] + 1) % choices.Length;
+            choices = choices.Skip(shift).Concat(choices.Take(shift)).ToArray();
             string key = identify ? game.DiagnosisFeedback ?? game.Subtitle ?? game.Choice.key : "treatmentSelect";
             Text(new Rect(326, 183, 628, 67), T(key), 20, Teal, true);
             ConditionPanel(new Rect(326, 263, 628, 106));
@@ -387,7 +392,7 @@ namespace FirstResponse
             Text(label, T("simCondition") + " · " + T(condition.Level), 17, Teal, true);
             Meter(new Rect(label.x, area.y + 49, label.width, 6), condition.Bar);
             Text(new Rect(label.x, area.y + 60, label.width, 45),
-                T(condition.Responsive) + " · " + T(condition.Breathing) + " · " + T(condition.Bleeding), 15, White, true);
+                T(condition.Responsive) + " · " + T(condition.Breathing) + " · " + T(condition.Bleeding), 14, White, true);
         }
 
         void Consequence()
@@ -433,9 +438,14 @@ namespace FirstResponse
             var rate = game.Rhythm.Rate;
             Bar(new Rect(323, 532, 634, 133), Navy);
             Text(new Rect(344, 542, 592, 34), T("rhythm"), 20, Teal, false, true);
-            Meter(new Rect(367, 588, 546, 7), game.BeatFraction);
+            Meter(new Rect(367, 580, 546, 7), game.BeatFraction);
+            // 80 to 140 a minute, with the 100 to 120 target band.
+            Bar(new Rect(367, 599, 546, 10), Slate);
+            Bar(Mirror(new Rect(367 + 546 / 3f, 599, 546 / 3f, 10)), Teal);
+            if (rate > 0)
+                Bar(Mirror(new Rect(364 + 546 * Mathf.Clamp01((rate - 80) / 60), 594, 6, 20)), rate < 100 || rate > 120 ? Amber : White);
             string indicator = rate == 0 ? "rhythmInfoShort" : rate < 100 ? "slow" : rate > 120 ? "fast" : "target";
-            Text(new Rect(344, 610, 592, 38), (rate > 0 ? Mathf.RoundToInt(rate).ToString() + " · " : "") +
+            Text(new Rect(344, 621, 592, 38), (rate > 0 ? Mathf.RoundToInt(rate).ToString() + " · " : "") +
                 T(indicator), 16, Quiet, true, true);
         }
 
@@ -481,8 +491,10 @@ namespace FirstResponse
         string Debrief()
         {
             var attempt = game.Attempt;
-            return
-                T("elapsed") + " " + Clock(attempt.Condition.Elapsed) + "\n" + T(attempt.Condition.Delayed ? "debriefDelay" : "ok.handover");
+            string review = attempt.Corrections.Count == 0 ? T("reviewNone") :
+                T("reviewTitle") + string.Concat(attempt.Corrections.Select(key => "\n• " + T("wrong." + key)));
+            return T("elapsed") + " " + Clock(attempt.Condition.Elapsed) + "\n" +
+                T(attempt.Condition.Delayed ? "debriefDelay" : "ok.handover") + "\n\n" + review;
         }
 
         // Corner brackets around the next useful object, or an edge marker pointing toward it.
@@ -503,7 +515,7 @@ namespace FirstResponse
                         Bar(new Rect(cx + sx * r - (sx > 0 ? 2 : 0), cy + sy * r - (sy > 0 ? 10 : 0), 2, 10), Teal);
                     }
                 float label = cy + r + 4;
-                if (label + 24 > SpeechTop && SpeechShown) label = cy - r - 28;   // keep clear of the speech panel
+                if (label + 24 > 566 || label + 24 > SpeechTop && SpeechShown) label = cy - r - 28;   // keep clear of the speech panel
                 Text(new Rect(cx - 70, label, 140, 24), T("hintNext"), 13, Teal, false, true);
                 return;
             }
@@ -519,14 +531,18 @@ namespace FirstResponse
             Text(new Rect(Mathf.Clamp(ex - 70, 10, W - 150), edgeLabel, 140, 24), T("hintNext"), 13, Teal, false, true);
         }
 
-        const float SpeechTop = 497;
+        const float SpeechTop = 502;
+        string spoken;
+        float spokenAt;
         // The hold timer uses the same band, and matters more while a hold is under way.
-        bool SpeechShown => !string.IsNullOrEmpty(game.Subtitle) && game.HoldFraction <= 0;
+        bool SpeechShown => !string.IsNullOrEmpty(game.Subtitle) && game.HoldFraction <= 0 &&
+            (game.Verifying || Time.unscaledTime - spokenAt < 9);
 
         static string Clock(float seconds) => TimeSpan.FromSeconds(seconds).ToString(@"mm\:ss");
 
         void Hud()
         {
+            if (spoken != game.Subtitle) { spoken = game.Subtitle; spokenAt = Time.unscaledTime; }
             if (game.InRoom)
             {
                 ConditionPanel(Mirror(new Rect(829, 22, 428, 117)));
@@ -539,7 +555,7 @@ namespace FirstResponse
             }
             var top = Mirror(new Rect(23, 22, 466, 133));
             Bar(top, Navy);
-            Text(Mirror(new Rect(39, 34, 434, 41)), T(game.InRoom ? "room" + game.Room : "facility"), 22, Teal, true);
+            Text(Mirror(new Rect(39, 34, 434, 41)), game.InRoom ? Place : T("facility"), 22, Teal, true);
             if (game.InRoom)
             {
                 Text(Mirror(new Rect(39, 76, 434, 50)), T(Objective), 18, White, true);
@@ -568,6 +584,7 @@ namespace FirstResponse
                 Text(new Rect(x + 10, y + 44, 282, 25), T(verb), 14, White);
                 if (game.HoldFraction > 0)
                 {
+                    Bar(new Rect(360, 440, 560, 82), Navy);
                     Meter(new Rect(395, 456, 490, 5), game.HoldFraction);
                     Text(new Rect(370, 470, 540, 46), T(target.key == "cool" ? "coolInfo" : target.key == "rinse" ? "rinseInfo" : "pressureInfo") + " · " + Clock(target.seconds * (1 - game.HoldFraction)), 16, White, true, true);
                 }
@@ -580,18 +597,23 @@ namespace FirstResponse
                 Bar(new Rect(Ar ? 1136 : 140, SpeechTop, 4, 60), Teal);
                 Text(new Rect(162, SpeechTop + 4, 956, 52), T(game.Subtitle), 18, White, true, true);
             }
-            Bar(new Rect(23, 563, 1234, 132), Navy);
+            Bar(new Rect(23, 603, 1234, 92), Navy);
             int tone = TrainingGame.FeedbackTone(game.Feedback);
             if (tone != 0)
             {
                 // A short flash marks new feedback; the thin accent stays to show whether it confirms or corrects.
                 float flash = 1 - Mathf.Clamp01((Time.unscaledTime - game.FeedbackChangedAt) / .7f);
                 Color accent = tone > 0 ? Teal : Amber;
-                Bar(new Rect(23, 563, 1234, 3 + 5 * flash), accent);
+                Bar(new Rect(23, 603, 1234, 3 + 5 * flash), accent);
             }
-            Text(new Rect(42, 572, 1196, 74), T(game.Feedback), 19, White, true);
+            Text(new Rect(42, 611, 1196, 82), T(game.Feedback), 19, White, true);
             string footer = game.Room >= 1 ? T("phoneKey") + "   •   " + T("controls") : T("controls");
-            Text(new Rect(42, 650, 1196, 40), footer, 15, Quiet, true);
+            // The controls line is a reminder, not a fixture: hub only, and the first seconds of a room.
+            if (!game.InRoom || Time.unscaledTime - game.RoomEnteredAt < 12)
+            {
+                Bar(new Rect(23, 566, 1234, 34), Navy);
+                Text(new Rect(42, 567, 1196, 30), footer, 15, Quiet);
+            }
             if (game.InRoom && game.Attempt.Progress > 0 && Time.unscaledTime - game.ObjectiveDoneAt < 2.2f)
             {
                 Bar(new Rect(470, 196, 340, 44), Navy);
@@ -600,16 +622,17 @@ namespace FirstResponse
             }
             if (game.InRoom && game.Attempt.Progress == 0 && !game.CloseView && !target && Time.unscaledTime - game.RoomEnteredAt < 4.5f)
             {
-                Bar(new Rect(340, 214, 600, 128), new Color(.047f, .09f, .14f, .92f));
+                Bar(new Rect(340, 214, 600, 128), Navy);
                 Bar(new Rect(340, 214, 600, 4), Teal);
-                Text(new Rect(362, 228, 556, 44), T("room" + game.Room), 28, White, false, true);
+                Text(new Rect(362, 228, 556, 44), Place, 28, White, false, true);
                 Text(new Rect(362, 276, 556, 56), T("firstStep") + " " + T(Objective), 18, Teal, true, true);
             }
             if (game.Room == 2 && game.Attempt.Blows > 0)
+            {
+                Bar(Mirror(new Rect(23, 164, 466, 38)), Navy);
                 Text(Mirror(new Rect(39, 170, 428, 40)), string.Format(T("chokingCount"), game.Attempt.Blows, game.Attempt.Thrusts),
                     17, Teal);
-
-
+            }
         }
     }
 }

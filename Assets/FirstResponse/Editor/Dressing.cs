@@ -16,7 +16,7 @@ namespace FirstResponse
         {
             // Shared timber everywhere in the facility (tables, worktops, frames).
             var wood = Surfacing("oak_veneer_01", 1.0f, null, .7f);
-            var ceilingPaint = Bounce(Paint("Ceiling matt white", new Color(.93f, .93f, .92f), .06f), .55f);
+            var ceilingPaint = Bounce(Paint("Ceiling matt white", new Color(.93f, .93f, .92f), .06f), .75f);
             metal.SetFloat("_Metallic", .55f);
             metal.SetFloat("_Glossiness", .58f);
             EditorUtility.SetDirty(metal);

@@ -5,7 +5,7 @@ namespace FirstResponse
 {
     public static class SoundBank
     {
-        static readonly AudioClip[] Clips = new AudioClip[9];
+        static readonly AudioClip[] Clips = new AudioClip[11];
 
         static readonly AudioClip[] Airway = new AudioClip[2];
 
@@ -31,6 +31,7 @@ namespace FirstResponse
             if (index == 0 || index == 3 || index == 5)
                 return Clips[index] = Resources.Load<AudioClip>(index == 0 ? "DoorHinge" : index == 3 ? "TapWater" : "Cough");
             const int sampleRate = 22050;
+            if (index >= 9) return Clips[index] = index == 9 ? Step(sampleRate) : Siren(sampleRate);
             if (index >= 7) return Clips[index] = Tone(index == 7, sampleRate);
             float duration = index == 3 || index == 6 ? 2f : index == 0 ? .46f : .19f;
             var samples = new float[(int)(sampleRate * duration)];
@@ -49,6 +50,39 @@ namespace FirstResponse
             var clip = AudioClip.Create("Training cue " + index, samples.Length, 1, sampleRate, false);
             clip.SetData(samples, 0);
             return Clips[index] = clip;
+        }
+
+        // 9: a soft, muffled footfall.
+        static AudioClip Step(int sampleRate)
+        {
+            var samples = new float[(int)(sampleRate * .14f)];
+            var noise = new System.Random(17);
+            double smooth = 0;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float time = i / (float)sampleRate;
+                smooth = .93 * smooth + .07 * (noise.NextDouble() * 2 - 1);
+                samples[i] = (float)(smooth * Math.Exp(-time * 38) * Math.Min(time * 500, 1) * 1.6);
+            }
+            var clip = AudioClip.Create("Footstep", samples.Length, 1, sampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
+        // 10: an ambulance arriving at handover, two tones fading in and out over three seconds.
+        static AudioClip Siren(int sampleRate)
+        {
+            var samples = new float[sampleRate * 3];
+            double phase = 0;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float time = i / (float)sampleRate;
+                phase += Math.PI * 2 * (time % 1f < .5f ? 660 : 880) / sampleRate;
+                samples[i] = (float)(Math.Sin(phase) * Math.Sin(Math.PI * time / 3) * .18);
+            }
+            var clip = AudioClip.Create("Arrival siren", samples.Length, 1, sampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
         }
 
         // 7: rising two-note confirmation when an objective completes. 8: soft low caution.

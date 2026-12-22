@@ -255,6 +255,7 @@ namespace FirstResponse
         {
             if (!activeCase) return;
             if (model) model.Apply();
+            LookAtPlayer();
             if (bodySurface)
             {
                 bodySurface.Align();
@@ -304,6 +305,23 @@ namespace FirstResponse
                 rescuerHands.localPosition = handsRest + Vector3.down * (Mathf.Sin(age * Mathf.PI) * .014f);
                 TurnHandsTowardCasualty(rescuerHands, sternum, treatmentView);
             }
+        }
+
+        Transform headBone;
+        Quaternion look = Quaternion.identity;
+
+        // A casualty who is awake turns their head to whoever is helping, up to 40 degrees.
+        void LookAtPlayer()
+        {
+            var view = Camera.main;
+            if (!view || !model || room is 3 or 4 or 5 || restingOnFloor) { look = Quaternion.identity; return; }
+            if (!headBone) headBone = System.Array.Find(model.joints, joint => joint.skin && joint.skin.name == "head").skin;
+            if (!headBone) return;
+            Vector3 forward = -rig.forward, toPlayer = view.transform.position - headBone.position;
+            var wanted = Vector3.Angle(forward, toPlayer) > 100 ? Quaternion.identity :
+                Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(forward, toPlayer), 40);
+            look = Quaternion.Slerp(look, wanted, Time.deltaTime * 3);
+            headBone.rotation = look * headBone.rotation;
         }
 
         static void TurnHandsTowardCasualty(Transform hands, Transform contact, Transform viewpoint)

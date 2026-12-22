@@ -61,10 +61,15 @@ namespace FirstResponse
             0 => attempt.Has("cool"), 1 => attempt.Has("pressure"), 2 => attempt.Has("clear"), 3 => attempt.Has("recovery"),
             5 => attempt.Has("rinse"), 6 => attempt.Has("autoHold"), _ => false
         };
-        public string Breathing => attempt.Room == 4 ? "sign.gasp" : attempt.ChokingUnresponsive ? "sign.absent" :
+        // Signs stay hidden until the player has checked them, so the panel never gives the answer away.
+        public string Breathing => attempt.ChokingUnresponsive ? "sign.absent" : Unchecked(attempt.Room switch
+            { 2 => "airway", 3 or 4 or 5 => "breathing", 6 => "anaphylaxis", _ => null }) ? "sign.unchecked" :
+            attempt.Room == 4 ? "sign.gasp" :
             attempt.Room == 2 && !attempt.Has("clear") ? "sign.obstructed" :
             attempt.Room == 6 && !attempt.Has("autoHold") ? "sign.wheeze" : "sign.normal";
-        public string Responsive => attempt.Room is 3 or 4 || attempt.ChokingUnresponsive ? "sign.unresponsive" :
+        bool Unchecked(string check) => check != null && !attempt.Has(check);
+        public string Responsive => attempt.ChokingUnresponsive ? "sign.unresponsive" :
+            Unchecked(attempt.Room is 3 or 4 or 5 ? "response" : null) ? "sign.unchecked" : attempt.Room is 3 or 4 ? "sign.unresponsive" :
             attempt.Room == 5 ? "sign.drowsy" : "sign.responsive";
         public string Bleeding => attempt.Room != 1 ? "sign.noBleeding" : Controlled ? "sign.controlledBleeding" : "sign.bleeding";
 

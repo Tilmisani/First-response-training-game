@@ -352,3 +352,13 @@ shockSay	My hand… I touched the machine and it threw me back.	يدي… لمس
 allergySay	My lips feel huge… I can't breathe properly. There were peanuts in that biscuit. My pen is in my bag.	أشعر أن شفتيّ متورمتان… لا أستطيع التنفس جيدًا. كان في البسكويت فول سوداني. قلمي في حقيبتي.
 sign.wheeze	Wheeze, hoarse voice	صفير وبحة في الصوت
 sign.drowsy	Drowsy, responds to voice	نعسان ويستجيب للصوت
+sign.unchecked	Not checked yet	لم يُفحص بعد
+findCause	Work out what is wrong	حدّد المشكلة
+reviewTitle	What to improve	ما يمكن تحسينه
+reviewNone	No corrections were needed.	لم تكن هناك حاجة إلى تصحيحات.
+dispatch1	997: Help is on the way. Press firmly on the wound and do not lift the dressing.	997: المساعدة في الطريق. اضغط بقوة على الجرح ولا ترفع الضمادة.
+dispatch2	997: Help is on the way. Give up to 5 back blows, then up to 5 abdominal thrusts. Tell me if they stop responding.	997: المساعدة في الطريق. وجّه حتى 5 ضربات على الظهر ثم حتى 5 ضغطات على البطن. أخبرني إذا توقف المصاب عن الاستجابة.
+dispatch3	997: Help is on the way. Put me on speaker and check whether they are breathing normally.	997: المساعدة في الطريق. شغّل مكبر الصوت وتحقق مما إذا كان المصاب يتنفس طبيعيًا.
+dispatch4	997: Help is on the way. If they are not breathing normally, start compressions and send someone for an AED.	997: المساعدة في الطريق. إذا لم يكن المصاب يتنفس طبيعيًا فابدأ الضغطات واطلب من أحد الحاضرين إحضار مزيل الرجفان.
+dispatch5	997: Help is on the way. Do not touch them until the power is off. Then check their breathing.	997: المساعدة في الطريق. لا تلمس المصاب قبل فصل التيار، ثم تحقق من تنفسه.
+dispatch6	997: Help is on the way. Use their adrenaline pen now. Do not let them stand or walk.	997: المساعدة في الطريق. استخدم قلم الأدرينالين الخاص بالمصاب الآن. لا تدعه يقف أو يمشي.

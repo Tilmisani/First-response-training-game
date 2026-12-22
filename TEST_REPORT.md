@@ -1,5 +1,13 @@
 # Validation and testing
 
+## 22 December 2026 round 6 (team credits, placement and pose fixes, learning changes)
+
+| Area | Result |
+| --- | --- |
+| Unity | Batch `GenerateValidateBuild` generated 42 signs and 70 stations. Validation passed and the Windows x86-64 build succeeded. |
+| Runs | `FIRST RESPONSE SMOKE PASSED` in an English run and in an Arabic playthrough. New checks: all five creators listed, hands outside a rough body outline in eight poses, breathing and response hidden until checked. |
+| Review | Captures were reviewed by eye. Sound (footsteps, arrival siren) and mouse play were not tested by a person. |
+
 ## 10 December 2026 round 5 (agonal gasp, electric shock clarity, laundry water sound, Arabic restored)
 
 | Area | Result |

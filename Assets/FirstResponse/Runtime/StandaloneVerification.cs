@@ -298,6 +298,8 @@ namespace FirstResponse
 
             game.Enter(4);
             CheckHint("clearWeights");
+            Check(game.Attempt.Condition.Breathing == "sign.unchecked" && game.Attempt.Condition.Responsive == "sign.unchecked",
+                "signs stay hidden until checked");
             yield return ArrivalCapture("room4");
             yield return CheckHands("arrest");
             At("response");

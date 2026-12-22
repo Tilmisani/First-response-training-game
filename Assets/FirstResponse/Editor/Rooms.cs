@@ -113,8 +113,8 @@ namespace FirstResponse
                 var station = Instance(doorPrefab, hub, new Vector3(x, 0, 6.17f));
                 station.key = "room" + i;
                 station.destination = i;
-                Box(hub, "Room directory panel", x, 2.51f, 6.19f, 2.58f, .47f, .13f, navy);
-                station.sign = Sign(hub, "room" + i, new Vector3(x, 2.51f, 6.11f), .019f, true, i);
+                Box(hub, "Room directory panel", x, 2.51f, 6.19f, 2.66f, .52f, .13f, navy);
+                station.sign = Sign(hub, "room" + i, new Vector3(x, 2.51f, 6.11f), .024f, true, i);
                 game.doors[i] = station;
                 Box(hub, "Colour wayfinding tile", x, .008f, 4.45f, 1.32f, .016f, 2.96f, i % 2 == 0 ? teal : metal);
             }
@@ -134,7 +134,7 @@ namespace FirstResponse
             Shell(room, 12.2f, 11.4f, floor, accent, index is 2 or 3 ? new Color(1, .88f, .70f) : new Color(.87f, .97f, 1));
             game.roomSpawns[index] = Node(room, "Scenario arrival", Spot(0, .035f, -4.2f));
             game.ambience[index + 1] = Ambience(room);
-            Sign(room, "room" + index, Spot(0, 2.75f, 5.57f), .05f);
+            Sign(room, "room" + index, Spot(0, 2.75f, 5.57f), .05f).placeOnly = true;
             Box(room, "Room identifier background", 0, 2.74f, 5.59f, 8.2f, .50f, .068f, navy);
             var exit = StationAt(room, "exitRoom", Spot(-4.95f, 1.42f, -4.9f), StationKind.Exit, Size(.72f, .65f, .3f));
             exit.transform.localRotation = Quaternion.Euler(0, 130, 0);

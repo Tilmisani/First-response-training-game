@@ -55,6 +55,7 @@ namespace FirstResponse
         public int Room => Attempt?.Room ?? -1;
         Station holding;
         bool verifying;
+        internal bool Verifying => verifying;
         Station rhythmStation;
         float nextBeat;
         ScreenMode settingsBack = ScreenMode.Menu;
@@ -709,6 +710,8 @@ namespace FirstResponse
                 }
             }
             if (key == "airway") Subtitle = "chokeSay";
+            if (key == "call" && Feedback == "ok.call") Subtitle = "dispatch" + Room;
+            if (key == "handover" && Feedback == "ok.handover" && Room > 0) uiCue.PlayOneShot(SoundBank.Get(10), .5f);
             if (key == PlannedStation) PlannedStation = null;
             if (Feedback == "ok.clear") Subtitle = "clearSay";
             if (key == "stove") stoveLight.enabled = false;

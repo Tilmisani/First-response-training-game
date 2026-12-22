@@ -22,7 +22,7 @@ namespace FirstResponse
             QualitySettings.antiAliasing = 0;
             QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(.80f, .80f, .82f);
+            RenderSettings.ambientSkyColor = new Color(.92f, .92f, .94f);
             RenderSettings.ambientEquatorColor = new Color(.64f, .62f, .60f);
             RenderSettings.ambientGroundColor = new Color(.50f, .50f, .50f);
             RenderSettings.ambientIntensity = 1;
@@ -82,7 +82,7 @@ namespace FirstResponse
             occlusion.intensity.Override(.6f);
             occlusion.thicknessModifier.Override(1.4f);
             var vignette = Add<Vignette>();
-            vignette.intensity.Override(.25f);
+            vignette.intensity.Override(.15f);
             vignette.smoothness.Override(.42f);
             vignette.rounded.Override(false);
             EditorUtility.SetDirty(profile);
