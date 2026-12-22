@@ -4,9 +4,9 @@
 - **Adult characters** by the MakeHuman community, exported under CC0 with MPFB 2.0.18 and Blender. The FBX exports use the Game Engine rig and MakeHuman system assets. Clothing includes male_casualsuit04, male_worksuit01, male_casualsuit01, female_casualsuit01, male_casualsuit06 and shoes01. The skins, short hairstyles, bob and eyes are from the same system pack. [Export workflow](https://static.makehumancommunity.org/mpfb/docs/exporting/index.html) · [CC0 system assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html)
 - **Room geometry, finishes, equipment meshes, injury and water effects, skeletal control rig animation, and audio** were authored for the project. The room material textures were generated with `Tools/build_room_materials.py`. Built-in Unity shaders and the included fluid shader are used.
 
-**Game creator:** MOSTAFA AL-TILMISANI.
+**Created by:** Mostafa Altilmisani, Yazid Alsaidi, Muhannad Alzahrani, Rayan Alghamdi, Abdulmalik Hawsawi.
 
-The continuous faucet, folding slip-warning pictogram, handsaw and credits wardrobe were modeled for this game. The original instrumental hub music and the synthesized door-hinge sound were created for this release and are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The objective-confirmation and caution tones are synthesized at runtime in `SoundBank.cs` and fall under the same CC0 dedication. The visual revision of December 2026 adds the CC0 Poly Haven furniture, props and surface textures listed below, and Unity's Post Processing package (com.unity.postprocessing, Unity Companion License) for tonemapping, bloom, ambient occlusion and anti-aliasing. The clinic sheet vinyl, acoustic ceiling tiles, painted blockwork, area rug and AED location sign are generated in code by `Assets/FirstResponse/Editor/Procedural.cs` and fall under the same CC0 dedication. The in-game Credits page (main menu) lists every Poly Haven model and texture that the scene builder places; the builder writes that list to `Assets/FirstResponse/Resources/AssetCredits.txt` on each generation, so it always matches the build.
+The continuous faucet, folding slip-warning pictogram and handsaw were modeled for this game. The original instrumental hub music and the synthesized door-hinge sound were created for this release and are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The objective-confirmation and caution tones are synthesized at runtime in `SoundBank.cs` and fall under the same CC0 dedication. The visual revision of December 2026 adds the CC0 Poly Haven furniture, props and surface textures listed below, and Unity's Post Processing package (com.unity.postprocessing, Unity Companion License) for tonemapping, bloom, ambient occlusion and anti-aliasing. The clinic sheet vinyl, acoustic ceiling tiles, painted blockwork and area rug are generated in code by `Assets/FirstResponse/Editor/Procedural.cs` and fall under the same CC0 dedication. The in-game Credits page (main menu) lists the Poly Haven models and textures in the build from `Assets/FirstResponse/Resources/AssetCredits.txt`. The builder rewrites that file on each generation; after deleting objects from the scene by hand, update it by hand too.
 
 ## Made for this project (December 2026 realism pass)
 
@@ -49,7 +49,6 @@ Models and textures downloaded by `Tools/fetch_polyhaven.py` into `Assets/FirstR
 | Jug 01 | model | Kuutti Siitonen | https://polyhaven.com/a/jug_01 |
 | Multi Cleaner Bottle | model | James Ray Cock | https://polyhaven.com/a/multi_cleaner_bottle |
 | Potted Plant 04 | model | James Ray Cock | https://polyhaven.com/a/potted_plant_04 |
-| Wall Clock | model | PierreB3D | https://polyhaven.com/a/wall_clock |
 | Korean Fire Extinguisher 01 | model | UM JOORIN | https://polyhaven.com/a/korean_fire_extinguisher_01 |
 | Metal Tool Chest | model | Yann Kervran, John Hutcheson | https://polyhaven.com/a/metal_tool_chest |
 | Metal Toolbox | model | Mateusz Sadek | https://polyhaven.com/a/metal_toolbox |
@@ -63,7 +62,6 @@ Models and textures downloaded by `Tools/fetch_polyhaven.py` into `Assets/FirstR
 | Adjustable Wrench | model | Mateusz Sadek | https://polyhaven.com/a/adjustable_wrench |
 | Drill 01 | model | Fernando Quinn | https://polyhaven.com/a/Drill_01 |
 | Measuring Tape 01 | model | Kuutti Siitonen | https://polyhaven.com/a/measuring_tape_01 |
-| Hanging Industrial Lamp | model | Kuutti Siitonen | https://polyhaven.com/a/hanging_industrial_lamp |
 | Spray Paint Bottles | model | James Ray Cock | https://polyhaven.com/a/spray_paint_bottles |
 | Industrial Wall Lamp | model | Kuutti Siitonen | https://polyhaven.com/a/industrial_wall_lamp |
 | Painted Wooden Chair 01 | model | Kuutti Siitonen | https://polyhaven.com/a/painted_wooden_chair_01 |
@@ -87,9 +85,7 @@ Models and textures downloaded by `Tools/fetch_polyhaven.py` into `Assets/FirstR
 | Side Table Tall 01 | model | James Ray Cock | https://polyhaven.com/a/side_table_tall_01 |
 | Book Encyclopedia Set 01 | model | John Malcolm | https://polyhaven.com/a/book_encyclopedia_set_01 |
 | Ceramic Vase 01 | model | James Ray Cock | https://polyhaven.com/a/ceramic_vase_01 |
-| Painted Wooden Bench | model | Kirill Sannikov | https://polyhaven.com/a/painted_wooden_bench |
 | Medical Box | model | Ulan Cabanilla | https://polyhaven.com/a/medical_box |
-| Classic Laptop | model | Arrangemonk | https://polyhaven.com/a/classic_laptop |
 | Wheelchair 01 | model | Garreth Dean | https://polyhaven.com/a/wheelchair_01 |
 | Fire Alarm | model | Slinc | https://polyhaven.com/a/fire_alarm |
 | Binder Notebook | model | DaDrood | https://polyhaven.com/a/binder_notebook |

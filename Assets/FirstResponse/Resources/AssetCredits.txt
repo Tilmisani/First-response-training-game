@@ -15,7 +15,6 @@ model	Fancy Picture Frame 01	Rob Tuytel, Rico Cilliers	polyhaven.com/a/fancy_pic
 model	Fire Alarm	Slinc	polyhaven.com/a/fire_alarm
 model	Food Apple 01	Oliver Harries	polyhaven.com/a/food_apple_01
 model	Hamburger Buns	Alexander Shulha	polyhaven.com/a/hamburger_buns
-model	Hanging Industrial Lamp	Kuutti Siitonen	polyhaven.com/a/hanging_industrial_lamp
 model	Hanging Picture Frame 02	James Ray Cock	polyhaven.com/a/hanging_picture_frame_02
 model	Industrial Wall Lamp	Kuutti Siitonen	polyhaven.com/a/industrial_wall_lamp
 model	Jug 01	Kuutti Siitonen	polyhaven.com/a/jug_01
@@ -30,7 +29,6 @@ model	Modern Ceiling Lamp 01	James Ray Cock	polyhaven.com/a/modern_ceiling_lamp_
 model	Modern Coffee Table 01	Amin	polyhaven.com/a/modern_coffee_table_01
 model	Multi Cleaner Bottle	James Ray Cock	polyhaven.com/a/multi_cleaner_bottle
 model	Old Drill Press	Harsh Vardhan Singh	polyhaven.com/a/old_drill_press
-model	Painted Wooden Bench	Kirill Sannikov	polyhaven.com/a/painted_wooden_bench
 model	Painted Wooden Chair 01	Kuutti Siitonen	polyhaven.com/a/painted_wooden_chair_01
 model	Plastic Crate 02	Fabi_G	polyhaven.com/a/plastic_crate_02
 model	Pliers	PierreB3D	polyhaven.com/a/pliers

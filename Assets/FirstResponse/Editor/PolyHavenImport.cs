@@ -12,7 +12,7 @@ namespace FirstResponse
         {
             "sofa_02", "modern_arm_chair_01", "dining_chair_02", "wooden_display_shelves_01", "steel_frame_shelves_02",
             "metal_tool_chest", "old_drill_press", "potted_plant_01", "potted_plant_02", "standing_chalkboard_01",
-            "wheelchair_01", "modern_coffee_table_01", "painted_wooden_bench", "hanging_picture_frame"
+            "wheelchair_01", "modern_coffee_table_01", "hanging_picture_frame"
         };
 
         // Bump when the rules change so Unity reimports the library.

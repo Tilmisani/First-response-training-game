@@ -122,18 +122,6 @@
    ]
   },
   {
-   "id": "wall_clock",
-   "name": "Wall Clock",
-   "type": "model",
-   "authors": "PierreB3D",
-   "url": "https://polyhaven.com/a/wall_clock",
-   "dimensions": [
-    320.4909861087799,
-    47.2230945505423,
-    320.4909861087799
-   ]
-  },
-  {
    "id": "korean_fire_extinguisher_01",
    "name": "Korean Fire Extinguisher 01",
    "type": "model",
@@ -287,18 +275,6 @@
     40.56626558303833,
     169.41863298416138,
     73.41387253836729
-   ]
-  },
-  {
-   "id": "hanging_industrial_lamp",
-   "name": "Hanging Industrial Lamp",
-   "type": "model",
-   "authors": "Kuutti Siitonen",
-   "url": "https://polyhaven.com/a/hanging_industrial_lamp",
-   "dimensions": [
-    549.6065020561218,
-    549.606442451477,
-    1355.3501134738326
    ]
   },
   {
@@ -578,18 +554,6 @@
    ]
   },
   {
-   "id": "painted_wooden_bench",
-   "name": "Painted Wooden Bench",
-   "type": "model",
-   "authors": "Kirill Sannikov",
-   "url": "https://polyhaven.com/a/painted_wooden_bench",
-   "dimensions": [
-    1164.9435758590698,
-    496.5430945158005,
-    889.2914750613272
-   ]
-  },
-  {
    "id": "medical_box",
    "name": "Medical Box",
    "type": "model",
@@ -599,18 +563,6 @@
     525.4814624786377,
     350.16927123069763,
     97.5121483206749
-   ]
-  },
-  {
-   "id": "classic_laptop",
-   "name": "Classic Laptop",
-   "type": "model",
-   "authors": "Arrangemonk",
-   "url": "https://polyhaven.com/a/classic_laptop",
-   "dimensions": [
-    651.9346237182617,
-    485.9423041343689,
-    542.8108091000468
    ]
   },
   {

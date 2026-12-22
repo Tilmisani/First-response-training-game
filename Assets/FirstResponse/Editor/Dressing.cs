@@ -347,11 +347,6 @@ namespace FirstResponse
             Prop(r, "Drill_01", new Vector3(.75f, top, 4.52f), 70);
             Prop(r, "metal_toolbox", new Vector3(1.85f, top, 4.72f), 0);
             Prop(r, "spray_paint_bottles", new Vector3(2.85f, top, 4.62f), -10);
-            foreach (float x in new[] { -1.8f, 1.8f })
-            {
-                Prop(r, "hanging_industrial_lamp", new Vector3(x, 2.27f, 4.25f), 0, 1.0f);
-                Fill(r, "Workbench pendant light", new Vector3(x, 2.25f, 4.2f), new Color(1, .88f, .70f), .9f, 3.6f);
-            }
             Solid(Prop(r, "metal_tool_chest", new Vector3(5.78f, 0, 2.25f), 90));
             Solid(Prop(r, "steel_frame_shelves_02", new Vector3(5.74f, 0, -3.75f), 90));
             Prop(r, "cardboard_box_01", new Vector3(5.72f, .02f, -3.75f), 90, .30f);
@@ -519,7 +514,6 @@ namespace FirstResponse
             HideWithin(r, new Vector3(4.2f, .6f, 4.42f), new Vector3(1.35f, .7f, .45f));
             DumbbellRack(r, new Vector3(4.2f, 0, 4.42f));
 
-            Prop(r, "painted_wooden_bench", new Vector3(-5.72f, 0, -1.2f), -90);
             Prop(r, "korean_fire_extinguisher_01", new Vector3(-5.78f, 0, 3.7f), -90);
 
             // AED location sign and first-aid cabinet on the side wall nearest the AED.

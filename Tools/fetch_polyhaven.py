@@ -19,16 +19,16 @@ AGENT = {"User-Agent": "FirstResponse-asset-fetch/1.0"}
 
 MODELS = """
 vintage_electric_kettle pot_enamel_01 wooden_cutting_board wooden_bowl_01 lemon food_apple_01 vintage_microwave
-jug_01 multi_cleaner_bottle potted_plant_04 wall_clock korean_fire_extinguisher_01
+jug_01 multi_cleaner_bottle potted_plant_04 korean_fire_extinguisher_01
 metal_tool_chest metal_toolbox old_drill_press bench_vice_01 steel_frame_shelves_02 cardboard_box_01 plastic_crate_02
-cross_pein_hammer pliers adjustable_wrench Drill_01 measuring_tape_01 hanging_industrial_lamp
+cross_pein_hammer pliers adjustable_wrench Drill_01 measuring_tape_01 
 spray_paint_bottles industrial_wall_lamp
 painted_wooden_chair_01 CashRegister_01 tea_set_01 carved_wooden_plate croissant hamburger_buns potted_plant_02
 modern_ceiling_lamp_01 bar_chair_round_01 hanging_picture_frame_02
 sofa_02 modern_arm_chair_01 modern_coffee_table_01 potted_plant_01 throw_pillows_01 wooden_display_shelves_01
 fancy_picture_frame_01 ceiling_fan side_table_tall_01 book_encyclopedia_set_01 ceramic_vase_01
-painted_wooden_bench medical_box
-classic_laptop wheelchair_01 fire_alarm binder_notebook
+medical_box
+wheelchair_01 fire_alarm binder_notebook
 """.split()
 
 FLOORS = {"marble_01", "painted_concrete_02", "herringbone_parquet", "laminate_floor_02", "rubber_tiles"}
