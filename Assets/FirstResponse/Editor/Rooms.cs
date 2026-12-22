@@ -102,21 +102,6 @@ namespace FirstResponse
             var dashboard = StationAt(board, "results", Spot(0, 2.07f, -.14f), StationKind.Report, Size(3.56f, 1.27f, .18f));
             Sign(board, "results", Spot(0, 2.12f, -.22f), .035f).showCount = true;
             for (int i = 0; i < 3; i++) Seat(Node(hub, "Waiting seat", new Vector3(5.6f + i * .68f, 0, .32f)), Vector3.zero, navy);
-            var cabinet = StationAt(hub, "creditsCabinet", Spot(-9.60f,0,1.4f), StationKind.Cabinet, Size(1.30f,1.86f,.60f));
-            cabinet.transform.localEulerAngles = Spot(0,-90,0);
-            cabinet.GetComponent<BoxCollider>().center = Spot(0,.93f,0);
-            Box(cabinet.transform,"Cabinet backing",0,.93f,.22f,1.3f,1.86f,.07f,chalk);
-            foreach (int side in new[] {-1,1})
-                Box(cabinet.transform,"Cabinet side",side*.63f,.93f,0,.055f,1.86f,.51f,chalk);
-            foreach (float y in new[] {.035f,1.825f})
-                Box(cabinet.transform,"Cabinet shelf",0,y,0,1.30f,.07f,.51f,chalk);
-            var hinge = cabinet.movingDoor = Node(cabinet.transform,"Wardrobe hinge",Spot(-.63f,0,-.27f));
-            Box(hinge,"White cabinet door",.63f,.93f,0,1.26f,1.81f,.042f,chalk);
-            Box(hinge,"Brushed pull",1.14f,.94f,-.047f,.03f,.18f,.045f,metal);
-            Box(cabinet.transform,"Credits plaque",0,1.07f,.13f,1.20f,.68f,.04f,navy);
-            Sign(cabinet.transform,"createdBy",Spot(0,1.29f,.09f),.014f);
-            Sign(cabinet.transform,"creatorName",Spot(0,1.08f,.09f),.014f);
-            Sign(cabinet.transform,"cabinetCredits",Spot(0,.85f,.09f),.014f);
             Box(hub, "Wayfinding runner", 0, .005f, 2.25f, 17.6f, .012f, .94f, teal);
             // Seven entrances along the back wall, 2.72 m apart: each door has its own surround, directory panel and floor tile.
             const float pitch = 2.72f;

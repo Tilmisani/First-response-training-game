@@ -88,12 +88,18 @@ namespace FirstResponse
 
         // Scrollable credits: people and licences, then every Poly Haven model and texture in the build
         // (Resources/AssetCredits.txt is written by the scene builder from what it actually places).
+        // The team, spelled as they asked; Latin script in both languages.
+        internal static readonly string[] Creators =
+        {
+            "Mostafa Altilmisani", "Yazid Alsaidi", "Muhannad Alzahrani", "Rayan Alghamdi", "Abdulmalik Hawsawi"
+        };
         string creditsText;
         bool creditsArabic;
         string Credits()
         {
             if (creditsText != null && creditsArabic == Ar) return creditsText;
             var text = new System.Text.StringBuilder();
+            text.Append(T("createdBy")).Append('\n').Append(string.Join("\n", Creators)).Append("\n\n");
             foreach (string key in new[] { "creditbody", "creditsCharacters", "creditsFont", "creditsEngine", "creditsOriginal", "creditsProcedural" })
                 text.Append(T(key)).Append("\n\n");
             var rows = (Resources.Load<UnityEngine.TextAsset>("AssetCredits")?.text ?? "").Split('\n')

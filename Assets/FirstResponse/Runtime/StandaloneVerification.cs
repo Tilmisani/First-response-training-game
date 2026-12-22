@@ -75,6 +75,8 @@ namespace FirstResponse
             yield return Snapshot("credits-ar.png");
             game.Language(false);
             yield return Snapshot("credits-en.png");
+            var shown = game.GetComponent<TrainingInterface>().document.rootVisualElement.Q<ScrollView>().Q<Label>().text;
+            Check(TrainingInterface.Creators.Length == 5 && TrainingInterface.Creators.All(shown.Contains), "all five creators listed");
             var creditsPage = game.GetComponent<TrainingInterface>().document.rootVisualElement.Q<ScrollView>();
             Check(creditsPage != null, "scrollable credits page");
             creditsPage.scrollOffset = new Vector2(0, creditsPage.contentContainer.layout.height * .45f);
@@ -88,16 +90,6 @@ namespace FirstResponse
             game.ReturnHub();
             Check(game.Hint == game.doors[0] && game.Feedback == "hubTutorial", "hub tutorial and next-room hint");
             yield return ArrivalCapture("hub");
-            var cupboard = game.GetComponentsInChildren<Station>().Single(item => item.kind == StationKind.Cabinet);
-            MoveTo(cupboard.transform.position - cupboard.transform.forward * 1.6f, cupboard.transform.position + Vector3.up);
-            Check(game.player.FindStation() == cupboard, "cabinet reachable from aisle");
-            game.Interact(cupboard);
-            yield return new WaitForSeconds(.85f);
-            yield return Snapshot("credits-cabinet.png");
-            Check(Quaternion.Angle(cupboard.movingDoor.localRotation, Quaternion.identity) > 80, "credits cupboard opens");
-            game.Interact(cupboard);
-            yield return new WaitForSeconds(.85f);
-            Check(Quaternion.Angle(cupboard.movingDoor.localRotation, Quaternion.identity) < 1, "credits cupboard closes");
             foreach (var entrance in game.doors)
                 foreach (int side in new[] {-1,1})
                 {

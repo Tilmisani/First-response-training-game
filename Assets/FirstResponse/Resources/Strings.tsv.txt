@@ -39,7 +39,7 @@ hold	Hold click to treat	اضغط باستمرار للعلاج
 phoneKey	C · Simulated emergency call	C · اتصال طوارئ محاكى
 remote	A dispatcher and a nearby bystander are simulated.	يحاكي التدريب موظف الطوارئ وشخصًا قريبًا للمساعدة.
 disclaimer	This simulation provides introductory first-aid education. It does not replace certified practical training, professional medical advice, or instructions from emergency services.	تقدم هذه المحاكاة تدريبًا تمهيديًا على الإسعافات الأولية. وهي لا تغني عن التدريب العملي المعتمد، أو المشورة الطبية المتخصصة، أو تعليمات خدمات الطوارئ.
-creditbody	CCAI431 Mixed Reality · University of Jeddah. Created by MOSTAFA AL-TILMISANI.	مقرر الواقع المختلط CCAI431 · جامعة جدة. من تصميم MOSTAFA AL-TILMISANI.
+creditbody	CCAI431 Mixed Reality · University of Jeddah.	مقرر الواقع المختلط CCAI431 · جامعة جدة.
 creditsCharacters	Casualty characters: MakeHuman community, exported with MPFB 2 under CC0 1.0 (makehumancommunity.org).	شخصيات المصابين: مجتمع MakeHuman، صُدّرت باستخدام MPFB 2 بموجب ترخيص CC0 1.0 (makehumancommunity.org).
 creditsFont	Font: Noto Sans Arabic by the Noto project, SIL Open Font License 1.1.	الخط: Noto Sans Arabic من مشروع Noto، بموجب ترخيص الخط المفتوح SIL 1.1.
 creditsEngine	Rendering effects: Unity Post Processing package, Unity Companion License.	مؤثرات العرض: حزمة Unity Post Processing، بموجب ترخيص Unity Companion.
@@ -276,10 +276,7 @@ ok.clearChair	The approach to the casualty's back is clear.	أصبح الوصو�
 ok.clearTable	There is room to turn the casualty safely.	توجد الآن مساحة لوضع المصاب على جانبه بأمان.
 ok.clearWeights	The floor around the AED is clear.	أصبحت الأرضية حول مزيل الرجفان خالية من الأوزان.
 chokingCount	Back blows {0}/5 · Thrusts {1}	ضربات الظهر {0}/5 · الضغطات البطنية {1}
-creditsCabinet	Open or close the credits cabinet	افتح خزانة فريق العمل أو أغلقها
 createdBy	Created by	من تصميم
-creatorName	MOSTAFA AL-TILMISANI	MOSTAFA AL-TILMISANI
-cabinetCredits	Characters · MakeHuman   |   Models · Poly Haven   |   Font · Noto	الشخصيات · MakeHuman   |   النماذج · Poly Haven   |   الخط · Noto
 tapOff	Water turned off.	تم إغلاق الصنبور.
 need.dressing	Pick up the workshop dressing to apply pressure.	التقط ضمادة الورشة لتضغط على الجرح.
 hubTutorial	Welcome to the training centre. Move with WASD and look with the mouse. Follow the teal marker to the Kitchen entrance, press E to open it, then walk through. Each room ends at its handover tablet.	مرحبًا بك في مركز التدريب. تحرّك بمفاتيح WASD وانظر بالفأرة. اتبع العلامة الفيروزية إلى مدخل المطبخ، واضغط E لفتحه ثم ادخل. تنتهي كل غرفة عند جهاز تسليم المصاب.

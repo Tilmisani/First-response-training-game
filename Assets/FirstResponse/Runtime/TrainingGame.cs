@@ -432,7 +432,6 @@ namespace FirstResponse
                     else Feedback = "locked";
                     return;
                 case StationKind.Exit: ReturnHub(); return;
-                case StationKind.Cabinet: target.ToggleCabinet(); return;
                 case StationKind.Report:
                     if (Data.Complete) SetMode(ScreenMode.Results);
                     else SetMode(ScreenMode.Levels);
