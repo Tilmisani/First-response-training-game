@@ -13,8 +13,8 @@ namespace FirstResponse
             new[] { "stove", "spillBarrier", "inspect", "oil", "faucet", "jewelry", "cool", "cover", "assessment" },
             new[] { "scene", "inspect", "call", "pressure", "monitor" },
             new[] { "scene", "airway", "call", "clear", "monitor" },
-            new[] { "scene", "response", "breathing", "normal", "call", "recovery", "monitor" },
-            new[] { "scene", "response", "breathing", "arrest", "call", "cpr", "shock", "resume" },
+            new[] { "scene", "response", "call", "breathing", "normal", "recovery", "monitor" },
+            new[] { "scene", "response", "call", "breathing", "arrest", "cpr", "shock", "resume" },
             new[] { "isolate", "response", "breathing", "call", "electrical", "rinse", "cover", "monitor" },
             new[] { "anaphylaxis", "call", "position", "autoCap", "autoThigh", "autoHold", "autoTime", "monitor" }
         };

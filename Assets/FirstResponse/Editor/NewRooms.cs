@@ -241,6 +241,8 @@ namespace FirstResponse
             Prop(r, "multi_cleaner_bottle", new Vector3(-1.95f, .905f, 5.35f), 20);
             Prop(r, "spray_paint_bottles", new Vector3(-1.15f, .905f, 5.38f), -10, .18f, false, "detergent bottles");
             Box(r, "Wall shelf", -.30f, 1.82f, 5.47f, 2.6f, .03f, .26f, white);
+            foreach (float x in new[] { -1.3f, .7f })
+                Box(r, "Shelf bracket", x, 1.75f, 5.52f, .03f, .13f, .16f, metal);
             Prop(r, "cardboard_box_01", new Vector3(-1.0f, 1.835f, 5.47f), 0, .22f);
             Prop(r, "multi_cleaner_bottle", new Vector3(.20f, 1.835f, 5.47f), 0);
             Prop(r, "plastic_crate_02", new Vector3(.75f, 1.835f, 5.47f), 0, .20f);
@@ -266,7 +268,6 @@ namespace FirstResponse
             Box(airer, "Drying shirt", .45f, .86f, 0, .02f, .28f, .45f, Paint("Towel 0", towels[0], .1f));
 
             Prop(r, "medical_box", new Vector3(-1.75f, .83f, .40f), 15);
-            Prop(r, "wall_clock", new Vector3(5.98f, 2.2f, 1.6f), 90);
             Prop(r, "korean_fire_extinguisher_01", new Vector3(5.78f, 0, -2.6f), 90);
             FirstAidCabinet(r, new Vector3(6.0f, 1.45f, -.6f), 90);
             Prop(r, "potted_plant_04", new Vector3(-5.6f, 0, 5.1f), 0, .5f);
@@ -293,7 +294,6 @@ namespace FirstResponse
             const float top = .92f;
             Prop(r, "vintage_microwave", new Vector3(-4.3f, top, 5.30f), 0, .31f);
             Prop(r, "vintage_electric_kettle", new Vector3(-3.4f, top, 5.25f), 20);
-            Prop(r, "tea_set_01", new Vector3(-1.6f, top, 5.22f), 0, .17f);
             for (int i = 0; i < 3; i++) WaterBottle(r, new Vector3(-2.85f + i * .08f, top, 5.40f));
             // Refrigerator at the end of the run.
             var fridgeWhite = Paint("Refrigerator white", new Color(.91f, .92f, .92f), .55f);
@@ -336,7 +336,6 @@ namespace FirstResponse
             Box(r, "Allergy poster", 5.965f, 1.62f, 2.40f, .006f, .30f, .22f, sheet);
             Box(r, "Allergy poster header", 5.962f, 1.73f, 2.40f, .006f, .07f, .22f, Paint("Poster red", new Color(.80f, .16f, .14f), .3f));
             FirstAidCabinet(r, new Vector3(6.0f, 1.45f, -.8f), 90);
-            Prop(r, "wall_clock", new Vector3(-5.98f, 2.2f, 1.6f), -90);
             Prop(r, "potted_plant_01", new Vector3(5.4f, 0, 5.05f), 0);
             Prop(r, "potted_plant_02", new Vector3(-5.4f, 0, -2.6f), 40);
             Prop(r, "korean_fire_extinguisher_01", new Vector3(5.78f, 0, -2.6f), 90);

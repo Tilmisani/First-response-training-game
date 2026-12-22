@@ -99,6 +99,8 @@ namespace FirstResponse
             Vector3 front = -rig.forward;
             Vector3 upperChest = shoulderCenter - rig.up * .10f;
             Vector3 midChest = shoulderCenter - rig.up * .235f;
+            // Lower half of the breastbone, the compression point (ERC 2025). midChest is kept for the thrusts.
+            Vector3 sternumPoint = shoulderCenter - rig.up * .135f;
             Bind(actor.breathingContact, upperChest, front, .012f, out _);
             Bind(actor.shoulderContact, Vector3.Lerp(shoulderCenter, right.position, .83f), front, .01f, out _);
             Bind(actor.hipContact, rig.TransformPoint(.15f, .99f, 0), front, .02f, out _);
@@ -107,8 +109,8 @@ namespace FirstResponse
             if (actor.sternum)
             {
                 actor.sternum.SetParent(rig, true);
-                if (!Bind(actor.sternum, midChest, front, .014f, out _))
-                    actor.sternum.SetPositionAndRotation(midChest + front * .11f, Quaternion.LookRotation(rig.up, front));
+                if (!Bind(actor.sternum, sternumPoint, front, .014f, out _))
+                    actor.sternum.SetPositionAndRotation(sternumPoint + front * .11f, Quaternion.LookRotation(rig.up, front));
             }
 
             if (actor.injuryContact && actor.forearm && actor.wrist)
@@ -160,10 +162,10 @@ namespace FirstResponse
                 actor.padRight = Node(rig, "Upper right chest surface", Spot(-.13f, 1.36f, -.11f));
                 actor.padLeft = Node(rig, "Lower left ribs surface", Spot(.18f, 1.14f, -.07f));
                 Vector3 victimLeft = Vector3.ProjectOnPlane(left.position - right.position, rig.up).normalized;
-                Vector3 rightChest = shoulderCenter - victimLeft * .071f - rig.up * .14f;
-                var leftRibs = shoulderCenter + victimLeft * .092f - rig.up * .266f;
+                Vector3 rightChest = shoulderCenter - victimLeft * .065f - rig.up * .055f;
+                var leftRibs = shoulderCenter + victimLeft * .10f - rig.up * .17f;
                 if (!Bind(actor.padRight, rightChest, front, .005f, out _) ||
-                    !Bind(actor.padLeft, leftRibs, front, .006f, out _))
+                    !Bind(actor.padLeft, leftRibs, (front * .7f + victimLeft * .7f).normalized, .006f, out _))
                     throw new System.InvalidOperationException("AED surface landmarks missed the skinned chest");
                 SplitShirt(actor, outfit);
             }

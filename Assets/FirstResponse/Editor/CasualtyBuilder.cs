@@ -104,6 +104,36 @@ namespace FirstResponse
             return actor;
         }
 
+        // The shoe mesh includes socks that poke through the trouser cuffs: keep only the part up to the ankle.
+        static void TrimSocks(SkinnedMeshRenderer shoes, int index)
+        {
+            var baked = new Mesh();
+            shoes.BakeMesh(baked);
+            var height = baked.vertices.Select(point => (shoes.transform.position + shoes.transform.rotation * point).y).ToArray();
+            UnityEngine.Object.DestroyImmediate(baked);
+            float top = height.Min() + .115f;
+            var trimmed = UnityEngine.Object.Instantiate(shoes.sharedMesh);
+            for (int sub = 0; sub < trimmed.subMeshCount; sub++)
+            {
+                var triangles = trimmed.GetTriangles(sub);
+                var kept = new System.Collections.Generic.List<int>();
+                for (int i = 0; i < triangles.Length; i += 3)
+                    if (height[triangles[i]] <= top || height[triangles[i + 1]] <= top || height[triangles[i + 2]] <= top)
+                        kept.AddRange(new[] { triangles[i], triangles[i + 1], triangles[i + 2] });
+                trimmed.SetTriangles(kept, sub, false);
+            }
+            string path = Generated + "/Trimmed shoes " + index + ".asset";
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (existing)
+            {
+                EditorUtility.CopySerialized(trimmed, existing);
+                UnityEngine.Object.DestroyImmediate(trimmed);
+                trimmed = existing;
+            }
+            else AssetDatabase.CreateAsset(trimmed, path);
+            shoes.sharedMesh = trimmed;
+        }
+
         static void SetSkin(CasualtyActor actor, int index)
         {
             const string folder = "Assets/FirstResponse/Art/Casualties/";
@@ -156,6 +186,7 @@ namespace FirstResponse
             if (bones.TryGetValue("ball_l", out var toes) && bones.TryGetValue("foot_l", out var ankle) &&
                 (toes.position - ankle.position).z > .02f)
                 model.transform.localRotation = Quaternion.Euler(0, 180, 0);
+            if (actor.shoes) TrimSocks(actor.shoes, index);
 
             foreach (var renderer in rig.GetComponentsInChildren<MeshRenderer>(true))
             {
@@ -382,10 +413,19 @@ namespace FirstResponse
             euler(clip, "Rig/Torso", new Vector3(choke ? -9 : wheeze ? -14 : seated ? 3 : injured ? -5 : 0, 0, injured ? 5 : 0),
                 gesture ? (choke ? -12 : 7) : breath, duration);
             euler(clip, "Rig/Torso/Head", new Vector3(choke ? -12 : wheeze ? 6 : seated ? 2 : injured ? -13 : 1, side ? -16 : 0, injured ? -7 : 0), lying ? 0 : 2, duration);
-            euler(clip, "Rig/Torso/LArm", new Vector3(choke ? 48 : wheeze ? 36 : seated ? 24 : injured ? 33 : treat ? 55 : side ? 39 : 3, -4, side ? 39 : seated ? -12 : -8), 0, duration);
-            euler(clip, "Rig/Torso/RArm", new Vector3(choke ? 55 : wheeze ? 12 : seated ? 22 : injured ? 47 : treat ? 66 : side ? 24 : 3, 5, side ? -28 : seated ? 12 : wheeze ? 14 : 8), 0, duration);
-            euler(clip, "Rig/Torso/LArm/Elbow", new Vector3(choke ? 119 : wheeze ? 112 : seated ? 38 : injured ? 98 : treat ? 11 : side ? 72 : 8, injured ? 34 : 8, 0), choke ? 6 : 0, duration);
-            euler(clip, "Rig/Torso/RArm/Elbow", new Vector3(choke ? 111 : wheeze ? 28 : seated ? 36 : injured ? 82 : treat ? 15 : side ? 54 : 8, injured ? -23 : 0, 0), choke ? 5 : 0, duration);
+            // Arm and elbow angles per pose. Hands must rest against the body, never inside it.
+            Vector3 lArm = new(3, -4, -8), rArm = new(3, 5, 8), lElbow = new(8, 8, 0), rElbow = new(8, 0, 0);
+            if (injured) { lArm = new(33, -4, -8); rArm = new(47, 5, 8); lElbow = new(98, 34, 0); rElbow = new(82, -23, 0); }
+            else if (choke) { lArm = new(14, -49.2f, -37); rArm = new(22, 53.3f, 40.3f); lElbow = new(136, 0, 0); rElbow = new(139, 0, 0); }
+            else if (wheeze) { lArm = new(-.9f, -41.4f, -34.1f); rArm = new(12, 5, 14); lElbow = new(132.5f, 0, 0); rElbow = new(28, 0, 0); }
+            else if (side) { lArm = new(45, -75.7f, -51.7f); rArm = new(63.8f, -32.7f, -24); lElbow = new(115, 0, 0); rElbow = new(115.6f, 0, 0); }
+            else if (lying) { lArm = new(-6, -4, -14); rArm = new(-6, 5, 12); lElbow = rElbow = Vector3.zero; }
+            else if (treat) { lArm = new(8, -4, -10); rArm = new(66, 5, 8); lElbow = new(14, 8, 0); rElbow = new(15, 0, 0); }
+            else if (seated) { lArm = new(24, -4, -12); rArm = new(22, 5, 12); lElbow = new(38, 8, 0); rElbow = new(36, 0, 0); }
+            euler(clip, "Rig/Torso/LArm", lArm, 0, duration);
+            euler(clip, "Rig/Torso/RArm", rArm, 0, duration);
+            euler(clip, "Rig/Torso/LArm/Elbow", lElbow, choke ? 2 : 0, duration);
+            euler(clip, "Rig/Torso/RArm/Elbow", rElbow, choke ? 2 : 0, duration);
             euler(clip, "Rig/LLeg", new Vector3(side ? 42 : seated ? 86 : 0, 0, seated ? -6 : -3), 0, duration);
             euler(clip, "Rig/RLeg", new Vector3(side ? -18 : seated ? 82 : 0, 0, seated ? 6 : 3), 0, duration);
             euler(clip, "Rig/LLeg/Knee", new Vector3(side ? -56 : seated ? -14 : 0, 0, 0), 0, duration);

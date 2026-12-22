@@ -8,7 +8,6 @@ model	Carved Wooden Plate	Jan Martens	polyhaven.com/a/carved_wooden_plate
 model	Cash Register 01	Joe Seabuhr	polyhaven.com/a/CashRegister_01
 model	Ceiling Fan	Ulan Cabanilla	polyhaven.com/a/ceiling_fan
 model	Ceramic Vase 01	James Ray Cock	polyhaven.com/a/ceramic_vase_01
-model	Classic Laptop	Arrangemonk	polyhaven.com/a/classic_laptop
 model	Croissant	Greg Zaal, Dario Barresi	polyhaven.com/a/croissant
 model	Cross Pein Hammer	Tics	polyhaven.com/a/cross_pein_hammer
 model	Drill 01	Fernando Quinn	polyhaven.com/a/Drill_01
@@ -47,7 +46,6 @@ model	Tea Set 01	James Ray Cock, Rico Cilliers, Jurita Burger	polyhaven.com/a/te
 model	Throw Pillows 01	Serhii Khromov	polyhaven.com/a/throw_pillows_01
 model	Vintage Electric Kettle	SV Garip	polyhaven.com/a/vintage_electric_kettle
 model	Vintage Microwave	Adam Nekola	polyhaven.com/a/vintage_microwave
-model	Wall Clock	PierreB3D	polyhaven.com/a/wall_clock
 model	Wheelchair 01	Garreth Dean	polyhaven.com/a/wheelchair_01
 model	Wooden Bowl 01	Oliver Harries	polyhaven.com/a/wooden_bowl_01
 model	Wooden Cutting Board	Kuutti Siitonen	polyhaven.com/a/wooden_cutting_board

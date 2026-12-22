@@ -86,7 +86,8 @@ namespace FirstResponse
             if (near != null)
             {
                 var site = sites[near == "padA" ? 0 : 1];
-                cursorPad.SetPositionAndRotation(site.position + site.up * .014f, site.rotation);
+                cursorPad.SetPositionAndRotation(site.position + site.up * .014f, Quaternion.LookRotation(
+                    Vector3.ProjectOnPlane(site.forward, Vector3.up), Vector3.Slerp(site.up, Vector3.up, .5f)));
             }
             else
             {

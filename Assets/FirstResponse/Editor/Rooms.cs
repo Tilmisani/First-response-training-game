@@ -138,7 +138,7 @@ namespace FirstResponse
             Box(room, "Room identifier background", 0, 2.74f, 5.59f, 8.2f, .50f, .068f, navy);
             var exit = StationAt(room, "exitRoom", Spot(-4.95f, 1.42f, -4.9f), StationKind.Exit, Size(.72f, .65f, .3f));
             exit.transform.localRotation = Quaternion.Euler(0, 130, 0);
-            Box(exit.transform, "Exit kiosk", 0, -.25f, .08f, .77f, 1.20f, .09f, navy, true);
+            Box(exit.transform, "Exit kiosk", 0, -.535f, .08f, .77f, 1.77f, .09f, navy, true);
             Sign(exit.transform, "hub", Spot(0, .24f, -.07f), .025f);
             CoffeeLine(room, index);
             game.casualties[index] = MakeCasualty(room, index, Standing(index) ? ChairCasualty : FloorCasualty + (index == 3 ? Vector3.back * .74f : Vector3.zero));
@@ -159,9 +159,9 @@ namespace FirstResponse
         {
             var console = Node(room, "Dispatch and handover counter", Spot(3.63f, 0, -1.22f));
             Table(console, Vector3.zero, 2.05f, .71f, navy, 1.05f);
-            Box(console, "Station face", 0, .64f, -.30f, 2.02f, .65f, .08f, teal);
+            Box(console, "Station face", 0, .64f, -.30f, 2.02f, .72f, .08f, teal);
             Cross(console, Spot(0, .68f, -.351f), .25f, chalk);
-            var handover = StationAt(console, "handover", Spot(.55f, 1.29f, -.20f), StationKind.Action, Size(.62f, .42f, .28f));
+            var handover = StationAt(console, "handover", Spot(.55f, 1.245f, -.20f), StationKind.Action, Size(.62f, .42f, .28f));
             Box(handover.transform, "Handover tablet", 0, 0, 0, .56f, .29f, .09f, dark);
             Box(handover.transform, "Handover display", 0, 0, -.055f, .49f, .21f, .014f, glass);
             Sign(handover.transform, "handover", Spot(0, 0, -.070f), .0067f);
@@ -191,12 +191,12 @@ namespace FirstResponse
             CautionPanels(cone);
             var marked = Node(r, "Caution zone dry edge", Spot(-3.88f, 0, 1.28f));
             HazardAt(r, "spillBarrier", cone.localPosition + Spot(0,.18f,0), Size(.26f,.33f,.25f), cone, marked);
-            Cabinet(r, Spot(-4.85f, 0, 5.02f), 1.03f, 2.35f, metal);
+            Cabinet(r, Spot(-4.85f, 0, 5.335f), 1.03f, 2.35f, metal);
             Cabinet(r, Spot(-2.5f, 0, 4.83f), 2.62f, .97f, cabinets);
             Cabinet(r, Spot(.60f, 0, 4.83f), 3.35f, .97f, cabinets);
-            Cabinet(r, Spot(-2.2f, 1.78f, 5.04f), 2.86f, .72f, cabinets);
-            Cabinet(r, Spot(1.25f, 1.78f, 5.04f), 2.70f, .72f, cabinets);
-            Box(r, "Pale worktop", -.44f, 1.02f, 4.67f, 7.2f, .12f, .92f, paper, true);
+            Cabinet(r, Spot(-2.2f, 1.78f, 5.335f), 2.86f, .72f, cabinets);
+            Cabinet(r, Spot(1.25f, 1.78f, 5.335f), 2.70f, .72f, cabinets);
+            Box(r, "Pale worktop", -.44f, 1.02f, 4.905f, 7.2f, .12f, 1.39f, paper, true);
             Box(r, "Island front", -.70f, .52f, .82f, 1.55f, 1.04f, .88f, teal, true);
             Box(r, "Island worktop", -.70f, 1.062f, .82f, 1.66f, .10f, .98f, paper, true);
             Box(r, "Sink basin", -.26f, 1.116f, .76f, .73f, .023f, .67f, metal);
@@ -275,7 +275,8 @@ namespace FirstResponse
             var cover = StationAt(r, "cover", ChairCasualty + Spot(.35f, 1.16f, -.26f), StationKind.Action, Size(.17f, .17f, .18f));
             cover.contact = kitchenCasualty.injuryContact;
             var assessment = StationAt(r, "assessment", Spot(3.24f, 1.35f, .62f), StationKind.Action, Size(.40f, .46f, .26f));
-            Box(assessment.transform, "Medical assessment kiosk", 0, -.23f, .08f, .47f, .90f, .10f, navy);
+            Box(assessment.transform, "Medical assessment kiosk", 0, -.565f, .08f, .47f, 1.57f, .10f, navy);
+            Box(assessment.transform, "Assessment sign board", 0, .32f, -.03f, .90f, .20f, .016f, navy);
             Sign(assessment.transform, "assessment", Spot(0, .33f, -.04f), .02f);
             for (int i = 0; i < 3; i++)
                 Box(r, "Hanging kitchen utensil", .8f + i * .31f, 1.5f, 5.27f, .075f, .47f, .04f, metal);
@@ -289,7 +290,7 @@ namespace FirstResponse
             WorkshopSafety(r);
             for (int i = 0; i < 3; i++)
             {
-                Cabinet(r, Spot(-4.35f, i * .50f, 4.95f), 1.64f, .49f, concrete);
+                Cabinet(r, Spot(-4.35f, i * .50f, 5.335f), 1.64f, .49f, concrete);
                 Box(r, "Parts bin", 4.32f, .27f + i * .52f, 4.61f, 1.34f, .5f, .78f, i % 2 == 0 ? navy : teal, true);
             }
             Table(r, Spot(-3.3f, 0, .73f), 1.53f, .86f, concrete, 1.07f);
@@ -355,10 +356,11 @@ namespace FirstResponse
             HazardAt(r, "clearTable", sideTable.localPosition + Spot(0,.50f,-.08f), Size(.77f,.15f,.54f),
                 sideTable, tableParking);
             Box(r, "TV console cabinet", -4.7f, .29f, -.18f, 1.37f, .58f, 2.41f, warmWood, true);
-            Box(r, "Flat panel television", -4.77f, 1.12f, -.18f, .13f, .91f, 1.65f, dark);
-            Box(r, "Display glass", -4.69f, 1.12f, -.18f, .031f, .82f, 1.55f, glass);
+            Box(r, "Flat panel television", -4.77f, 1.035f, -.18f, .13f, .91f, 1.65f, dark);
+            Box(r, "Display glass", -4.69f, 1.035f, -.18f, .031f, .82f, 1.55f, glass);
             Shape(r, "Floor lamp shade", Spot(-3.54f, 1.82f, 4.55f), Size(.50f, .35f, .50f), paper, PrimitiveType.Cylinder);
             Box(r, "Floor lamp stand", -3.54f, .81f, 4.55f, .08f, 1.62f, .08f, metal);
+            Shape(r, "Floor lamp base", Spot(-3.54f, .012f, 4.55f), Size(.32f, .012f, .32f), metal, PrimitiveType.Cylinder);
             var reading = Node(r, "Warm reading light", Spot(-3.54f, 1.57f, 4.55f)).gameObject.AddComponent<Light>();
             reading.color = new Color(1, .76f, .48f);
             reading.intensity = 1.1f;
@@ -383,8 +385,9 @@ namespace FirstResponse
                 float x = -4.35f + i * 2.4f;
                 Table(r, Spot(x, 0, 4.58f), 1.62f, .55f, navy, .48f);
                 Box(r, "Training mat", x, .011f, 3.02f, 1.50f, .027f, 1.48f, teal);
-                Box(r, "Equipment upright", x + .54f, 1.03f, 4.69f, .12f, 2.06f, .14f, metal, true);
-                Box(r, "Rack crossbar", x, 1.92f, 4.69f, 1.18f, .09f, .12f, metal);
+                foreach (float side in new[] { -.54f, .54f })
+                    Box(r, "Equipment upright", x + side, 1.03f, 4.95f, .12f, 2.06f, .14f, metal, true);
+                Box(r, "Rack crossbar", x, 1.92f, 4.95f, 1.18f, .09f, .12f, metal);
             }
             Table(r, Spot(4.2f, 0, 4.42f), 2.45f, .74f, metal, 1.03f);
             for (int i = 0; i < 5; i++)
@@ -406,6 +409,9 @@ namespace FirstResponse
             game.aedBesideCasualty.localRotation = Quaternion.Euler(0, -92, 0);
             game.aedTrainer = Instance(aedPrefab, r, game.aedHome.localPosition);
             Sign(r, "aed", Spot(3.52f, 1.68f, .78f), .031f);
+            Box(r, "AED sign board", 3.52f, 1.68f, .79f, 1.10f, .22f, .016f, navy);
+            foreach (float side in new[] { -.48f, .48f })
+                Box(r, "AED sign post", 3.52f + side, 1.27f, .80f, .03f, .60f, .03f, metal);
             var actor = game.casualties[4];
             game.gymResponse = AnatomyStation(r, "response", actor.shoulderContact, StationKind.Action, Size(.15f,.17f,.16f));
             game.gymBreathing = AnatomyStation(r, "breathing", actor.breathingContact, StationKind.Choice, Size(.21f,.19f,.16f));

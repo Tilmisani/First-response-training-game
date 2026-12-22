@@ -138,9 +138,10 @@ namespace FirstResponse
         // Electrode held by its top edge between thumb and index finger.
         static void PadHand(Transform pad)
         {
-            var rotation = Quaternion.LookRotation(new Vector3(0, -1, .25f), new Vector3(0, .25f, 1));
+            // The forearm comes in from the rescuer's side so it does not hide the chest.
+            var rotation = Quaternion.LookRotation(new Vector3(-1, -.45f, 0), new Vector3(-.45f, 1, 0));
             Vector3 pinch = new(-.036f, -.075f, .050f);
-            ResponderHand(pad, "Responder hand holding pad", "Pinch", false, new Vector3(0, .004f, .066f) - rotation * pinch, rotation);
+            ResponderHand(pad, "Responder hand holding pad", "Pinch", false, new Vector3(.048f, .004f, 0) - rotation * pinch, rotation);
         }
 
         // Back blows with the heel of the hand and abdominal thrusts with a fist and covering hand.
@@ -160,8 +161,8 @@ namespace FirstResponse
             var thrust = Node(actor.rig, "Abdominal thrust responder", actor.rig.InverseTransformPoint(point));
             thrust.rotation = Quaternion.LookRotation(Vector3.Cross(front, actor.rig.up), actor.rig.up);
             // Thumb side of the fist against the abdomen, just above the navel; the other hand wraps over it.
-            ResponderHand(thrust, "Fist", "Fist", false, new Vector3(.048f, 0, -.03f), Quaternion.identity);
-            ResponderHand(thrust, "Covering hand", "Handle", true, new Vector3(.055f, .035f, -.05f), Quaternion.Euler(0, 180, 0));
+            ResponderHand(thrust, "Fist", "Fist", false, new Vector3(.068f, 0, -.03f), Quaternion.Euler(0, 30, 0));
+            ResponderHand(thrust, "Covering hand", "Handle", true, new Vector3(.075f, .035f, -.05f), Quaternion.Euler(0, 150, 0));
             actor.thrustHands = thrust.gameObject;
             thrust.gameObject.SetActive(false);
         }

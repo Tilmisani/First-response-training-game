@@ -118,6 +118,7 @@ namespace FirstResponse
             for (int i = 0; i < 35; i++) game.player.Move(Vector3.back, .02f);
             Check(game.player.transform.position.z < start.z - .7f && game.player.transform.position.z > game.roomSpawns[0].position.z - 1.5f, "player movement and back-wall collision");
             yield return Snapshot("04-kitchen-ar.png");
+            yield return CheckHands("burn");
             Check(game.stoveLight.enabled, "hot-hob lamp lit on arrival");
             yield return PropCapture("Range body", new Vector3(.35f, .55f, -1.55f), "r4-16-range-cooker");
             yield return PropCapture("Hot oil", new Vector3(.22f, .32f, -.30f), "r4-17-pan-hot-oil");
@@ -211,6 +212,7 @@ namespace FirstResponse
             Check(game.ActiveCasualty.bleeding.isPlaying, "workshop blood droplets active");
             Find("pressure");
             yield return Snapshot("06a-workshop-bleed.png");
+            yield return CheckHands("bleeding");
             game.AdvanceScenario(34);
             Check(game.Attempt.Condition.Delayed && game.Attempt.Condition.Stage == 1, "simulated untreated bleeding deterioration");
             yield return new WaitForSeconds(2f);
@@ -243,6 +245,7 @@ namespace FirstResponse
             game.Enter(2);
             CheckHint("clearChair");
             yield return ArrivalCapture("room2");
+            yield return CheckHands("choking");
             At("call");
             At("blow");
             Check(game.Attempt.Blows == 0 && game.Feedback == "need.chair", "chair blocks unsafe back blows while calling remains available");
@@ -273,6 +276,7 @@ namespace FirstResponse
             game.Enter(3);
             CheckHint("clearTable");
             yield return ArrivalCapture("room3");
+            yield return CheckHands("breathing");
             At("call"); At("response");
             At("breathing");
             Check(game.Mode == ScreenMode.Breathing && game.CloseView, "breathing inspection opens a face-and-chest view");
@@ -288,12 +292,14 @@ namespace FirstResponse
             yield return SideCapture(game.ActiveCasualty.transform.position + Vector3.forward*.92f, "sofa-clearance.png");
             At("monitor");
             yield return Snapshot("08-recovery-en.png");
+            yield return CheckHands("recovery");
             Finish(3);
             yield return ResultsCapture(3);
 
             game.Enter(4);
             CheckHint("clearWeights");
             yield return ArrivalCapture("room4");
+            yield return CheckHands("arrest");
             At("response");
             At("breathing"); game.FinishBreathing(); game.Back();
             At("call");
@@ -425,6 +431,7 @@ namespace FirstResponse
             game.Enter(6);
             CheckHint("inspect");
             yield return ArrivalCapture("room6");
+            yield return CheckHands("wheeze");
             yield return PropCapture("Biscuit packet", new Vector3(.12f, .28f, -.24f), "r4-25-snack-packet");
             var allergic = game.ActiveCasualty;
             At("inspect");
@@ -445,6 +452,7 @@ namespace FirstResponse
             yield return new WaitForSeconds(1.4f);
             Check(allergic.animator.GetCurrentAnimatorStateInfo(0).IsName("Seated"), "casualty helped to sit down, never left standing");
             yield return Snapshot("13a-anaphylaxis-seated.png");
+            yield return CheckHands("seated");
             Check(allergic.hives != null && allergic.hives.Length == 3 && Array.TrueForAll(allergic.hives, h => h is SkinnedMeshRenderer && h.gameObject.activeInHierarchy),
                 "hives skinned to the neck and both forearms");
             var hives = allergic.hives[0].transform.parent;
@@ -640,6 +648,36 @@ namespace FirstResponse
             var renderer = room.GetComponentsInChildren<Renderer>(true).FirstOrDefault(r => r.name == part);
             Check(renderer && renderer.enabled && renderer.gameObject.activeInHierarchy, "modelled " + part + " shown in room " + game.Room);
             yield return ReviewCapture(renderer.bounds.center, offset, name);
+        }
+
+        // Arms must rest against the body: sample each hand against rough torso, thigh and neck capsules,
+        // and keep a front and side picture, since the capsules are narrower than the real body.
+        IEnumerator CheckHands(string pose)
+        {
+            yield return new WaitForSeconds(.6f);
+            var actor = game.ActiveCasualty;
+            var bones = actor.GetComponentsInChildren<Transform>().GroupBy(x => x.name).ToDictionary(x => x.Key, x => x.First().position);
+            Vector3 shoulders = (bones["upperarm_l"] + bones["upperarm_r"]) * .5f;
+            var capsules = new[] { (bones["spine_01"], shoulders, .115f), (bones["thigh_l"], bones["calf_l"], .085f),
+                (bones["thigh_r"], bones["calf_r"], .085f), (shoulders, bones["head"], .055f) };
+            foreach (string side in new[] { "l", "r" })
+            {
+                Vector3 wrist = bones["hand_" + side], along = (wrist - bones["lowerarm_" + side]).normalized;
+                float deepest = new[] { 0f, .07f, .15f }.Max(reach => capsules.Max(capsule =>
+                {
+                    Vector3 point = wrist + along * reach, axis = capsule.Item2 - capsule.Item1;
+                    float t = Mathf.Clamp01(Vector3.Dot(point - capsule.Item1, axis) / axis.sqrMagnitude);
+                    return capsule.Item3 - Vector3.Distance(point, capsule.Item1 + axis * t);
+                }));
+                Debug.Log("HANDS " + pose + " " + side + " inside by " + deepest.ToString("0.000") + " m");
+                Check(deepest < .03f, pose + " " + side + " hand inside the body");
+            }
+            var ui = game.GetComponent<TrainingInterface>().document.rootVisualElement;
+            ui.style.display = DisplayStyle.None;
+            Vector3 centre = shoulders + (bones["spine_01"] - shoulders) * .5f;
+            yield return ReviewShot("hands-" + pose + "-front.png", centre - actor.rig.forward * 1.25f + Vector3.up * .15f, centre);
+            yield return ReviewShot("hands-" + pose + "-side.png", centre + actor.rig.right * 1.25f + Vector3.up * .45f, centre);
+            ui.style.display = DisplayStyle.Flex;
         }
 
         IEnumerator CloseCapture(Vector3 target, Vector3 offset, string name)

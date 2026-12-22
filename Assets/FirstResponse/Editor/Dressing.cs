@@ -190,8 +190,7 @@ namespace FirstResponse
             Prop(hub, "side_table_tall_01", new Vector3(7.62f, 0, .45f), 0, .55f);
             Prop(hub, "potted_plant_04", new Vector3(7.62f, .55f, .45f), 20);
 
-            // Reception: laptop, paperwork and first-aid case on the desk; wheelchair parked by the wall.
-            Prop(hub, "classic_laptop", new Vector3(-5.05f, 1.04f, -.92f), 180, .25f);
+            // Reception: paperwork and first-aid case on the desk; wheelchair parked by the wall.
             Prop(hub, "binder_notebook", new Vector3(-4.55f, 1.04f, -1.25f), 12);
             Prop(hub, "medical_box", new Vector3(-7.05f, 1.04f, -1.3f), 8);
             Prop(hub, "wheelchair_01", new Vector3(-8.7f, 0, -4.9f), 35);
@@ -202,7 +201,6 @@ namespace FirstResponse
             Prop(hub, "potted_plant_02", new Vector3(-9.1f, 0, -6.1f), 40, 1.0f);
             Prop(hub, "korean_fire_extinguisher_01", new Vector3(9.78f, 0, -1.9f), 90);
             Prop(hub, "fire_alarm", new Vector3(9.97f, 1.45f, -1.9f), 90);
-            Prop(hub, "wall_clock", new Vector3(-9.96f, 2.25f, -2.6f), -90);
         }
 
         // Chrome-framed linked seating with vinyl seats, facing local -Z.
@@ -277,7 +275,6 @@ namespace FirstResponse
             Prop(r, "vintage_microwave", new Vector3(2.45f, top, 4.80f), 0, .31f);
             Prop(r, "multi_cleaner_bottle", new Vector3(-1.38f, 1.112f, 1.16f), 200);
             Prop(r, "pot_enamel_01", new Vector3(-3.58f, 1.14f, 2.92f), 15);
-            Prop(r, "wall_clock", new Vector3(-5.98f, 2.2f, .9f), -90);
             Prop(r, "korean_fire_extinguisher_01", new Vector3(-5.78f, 0, -2.4f), -90);
             Prop(r, "potted_plant_02", new Vector3(5.45f, 0, 5.1f), 0, .9f);
             Hide(r, "Hanging kitchen utensil");
@@ -433,7 +430,6 @@ namespace FirstResponse
             Prop(r, "potted_plant_02", new Vector3(-5.4f, 0, -2.9f), 60);
             Prop(r, "hanging_picture_frame_02", new Vector3(-5.98f, 1.25f, 1.8f), -90, .75f);
             Prop(r, "hanging_picture_frame_02", new Vector3(5.98f, 1.25f, 1.8f), 90, .75f);
-            Prop(r, "wall_clock", new Vector3(4.9f, 2.0f, 5.58f), 0);
             Prop(r, "korean_fire_extinguisher_01", new Vector3(5.78f, 0, -2.6f), 90);
         }
 
@@ -490,7 +486,7 @@ namespace FirstResponse
             Prop(r, "wooden_display_shelves_01", new Vector3(5.80f, 0, 2.4f), 90);
             Prop(r, "book_encyclopedia_set_01", new Vector3(5.82f, 1.556f, 2.4f), 90);
             Prop(r, "potted_plant_01", new Vector3(5.35f, 0, 5.05f), 0);
-            Prop(r, "potted_plant_04", new Vector3(-4.72f, .58f, -.95f), 0);
+            Prop(r, "potted_plant_04", new Vector3(-4.25f, .58f, -.95f), 0);
             Prop(r, "fancy_picture_frame_01", new Vector3(-.55f, 1.30f, 5.585f), 0, .62f);
             Prop(r, "ceiling_fan", new Vector3(0, 3.27f - .52f, 1.6f), 0);
             Prop(r, "korean_fire_extinguisher_01", new Vector3(5.78f, 0, -2.6f), 90);
@@ -524,7 +520,6 @@ namespace FirstResponse
             DumbbellRack(r, new Vector3(4.2f, 0, 4.42f));
 
             Prop(r, "painted_wooden_bench", new Vector3(-5.72f, 0, -1.2f), -90);
-            Prop(r, "wall_clock", new Vector3(5.0f, 2.1f, 5.58f), 0);
             Prop(r, "korean_fire_extinguisher_01", new Vector3(-5.78f, 0, 3.7f), -90);
 
             // AED location sign and first-aid cabinet on the side wall nearest the AED.

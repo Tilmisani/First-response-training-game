@@ -119,6 +119,8 @@ namespace FirstResponse
             var stop = HazardAt(room, "machineStop", room.InverseTransformPoint(bay.TransformPoint(.40f, .945f, -.52f)), Size(.16f, .16f, .12f));
             stop.warning = PartOf(saw, "Running indicator").gameObject;
             Sign(bay, "machineStop", Spot(0, 1.60f, -.19f), .009f);
+            Box(bay, "Stop sign board", 0, 1.60f, -.18f, .55f, .12f, .016f, navy);
+            Box(bay, "Stop sign post", 0, 1.24f, -.17f, .03f, .62f, .03f, metal);
         }
 
         static void MountWorkshopTools(Transform room)
@@ -178,7 +180,7 @@ namespace FirstResponse
             {
                 Box(bench, "Rack upright", .61f * side,.84f,.51f,.088f,1.68f,.09f,metal,true);
                 Box(bench, "Rack foot", .61f * side,.046f,.44f,.13f,.092f,.64f,navy);
-                Shape(bench, "Loaded barbell weight", Spot(.50f*side,1.29f,.46f), Size(.37f,.041f,.37f), dark, PrimitiveType.Cylinder)
+                Shape(bench, "Loaded barbell weight", Spot(.72f*side,1.29f,.46f), Size(.37f,.041f,.37f), dark, PrimitiveType.Cylinder)
                     .localEulerAngles = Spot(0,0,90);
             }
             Box(bench, "Barbell shaft", 0,1.29f,.46f,1.59f,.036f,.036f,metal);

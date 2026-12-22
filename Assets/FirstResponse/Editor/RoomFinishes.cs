@@ -29,7 +29,6 @@ namespace FirstResponse
             }
             else if (index == 1)
             {
-                Box(room, "Industrial task light", 0, 2.57f, 4.90f, 6.35f, .061f, .25f, Mat("Task light face", 0xe8f8f7, 0, "Unlit/Color"));
                 for (int i = 0; i < 5; i++)
                 {
                     Box(room, "Workbench parts drawer", -2.79f + 1.16f * i, .75f, 4.48f, 1.12f, .36f, .30f, concrete);
