@@ -7,6 +7,12 @@ A game that teaches people basic first aid.
 **المستجيب الأول — محاكي التدريب على الإسعافات الأولية**  
 University of Jeddah · CCAI431 Mixed Reality · Windows x86-64
 
+## How this game was made
+
+The game was built with AI coding assistants from written prompts. Our team used Gemini to refine those prompts: we talked the idea through with it, had it walk us through the scenarios, and had it answer unclear questions so the AI building the game did not have to guess much. The prompts are in [PROMPTS.md](PROMPTS.md).
+
+A [demo video](media/FirstResponse_DemoVideo.mp4) and the [presentation](media/FirstResponse_Presentation.pptx) are in `media/` (stored with Git LFS).
+
 ## Play
 
 Extract the entire Windows archive to a folder. Run `FirstResponse.exe` with its sibling data and runtime files in place. Choose English or Arabic at first launch, then enter the training hub. Only the kitchen is initially available. In the hub, interact with a doorway and walk through it. Each room ends at the handover tablet and unlocks the next room. Use Level Selection for replay or Continue Training for the first unfinished scenario. A first-visit hub tutorial explains movement and doors. A small teal **Next** marker frames the object that advances the current objective, or points to it from the screen edge. Each room opens with a short title card naming the first step. Completed objectives show a brief confirmation with a tone, and corrections use an amber accent with a soft caution tone. The handover report shows the score, a rating, objectives completed, corrections, best-score status, and a **Next room** button. The final report shows the best score for each room.
